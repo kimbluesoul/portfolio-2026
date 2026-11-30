@@ -23,14 +23,13 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| #120 | Home premium pass A (display type, option C), approved | Product Owner merge |
-| (new) | Docs: DESIGN_SYSTEM and HANDOFF for pass A | Product Owner merge |
+| (new) | Docs: page-transitions spec (pass B), ARCHITECTURE v1.23, DESIGN_SYSTEM tokens | Product Owner merge, then Codex brief |
 
 ## 下一個對話先做 (next conversation starts here)
-1. Check that #120 and this docs PR are merged and production shows the option C sizes (Home headline 104 px at 1920).
+1. If Codex has opened the pass B PR: review it against [`specs/page-transitions.md`](specs/page-transitions.md) (mid-transition screenshots at 1920 / 390 in the PR body, Chromium E2E, CSP E2E green).
 2. **Home "premium pass" (2026-11-30).** From the prototype https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6 the Product Owner chose (a) larger display type on Home, (b) a card-to-case shared-element View Transition. Rejected: smooth-scroll library (ADR-0007), cursor follower.
    - (a) **Done** (#119 / #121 spec, #120 implementation): option C, see Status. Figma `803:1799` updated to match.
-   - (b) **Next.** Claude writes the PR B brief; it needs no Figma: a separate small Codex PR, native cross-document View Transitions only (ARCHITECTURE §8), reduced motion off. Send when the Product Owner says go.
+   - (b) **In progress.** Spec [`specs/page-transitions.md`](specs/page-transitions.md) (PO 2026-11-30: other navigations crossfade, Back plays the morph in reverse, prototype timing 800 ms). Codex brief handed to the PO the same day.
 
 ## Next owner and next action
 1. **Product Owner**: new content or design changes as they come; no milestone is open.

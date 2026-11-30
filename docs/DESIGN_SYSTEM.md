@@ -169,8 +169,11 @@ Tokens:
 | `--motion-ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Elements leaving |
 | `--motion-distance-reveal` | 24px desktop, **16px below 48rem** (PO 2026-11-04) | Reveal translateY |
 | `--motion-stagger` | 80ms | Between siblings in a reveal group, max 4 steps (320ms) |
+| `--motion-duration-page-media` | 800ms | Home card ↔ case hero media morph (PO 2026-11-30, prototype value) |
+| `--motion-ease-page-media` | `cubic-bezier(0.7, 0, 0.2, 1)` | Same morph: slow start, fast middle, slow settle |
 
 Behavior rules:
+- **Page transitions** (PO 2026-11-30, [`specs/page-transitions.md`](specs/page-transitions.md)). Home card → case page: the card media morphs into the case hero showcase (`page-media` tokens); case page → Home plays it in reverse. Every other navigation is a whole-page crossfade (`base`, `standard`). Reduced motion: instant switch.
 - **Anchor scrolling is smooth** (PO 2026-11-06, #84). Same-page links scroll with the browser's native smooth scrolling (`html { scroll-behavior: smooth }`), so the browser sets duration and easing. These links are About, Work and Back to top (the home Hero's Work cue was removed in #113). Measured in Chromium: home top → About ≈ 1.1 s; Back to top from the end of a case page ≈ 1.5 s. Reduced motion jumps instantly. A link to another page (e.g. a case page's back link to `/#work`) lands without animation. Scripted scrolls that must not animate (`<scroll-restore>`, tests) pass `behavior: 'instant'`. If the PO later wants a set duration or curve, that needs a small script.
 - **Scroll reveal: fade + rise + stagger** (PO 2026-11-04). Elements reveal **once** when they enter view, with opacity 0 → 1 and translateY `--motion-distance-reveal` → 0 (`slow`, `emphasized`). They do not re-animate on scroll back.
 - **Reveal groups.** Each case section after the hero reveals as groups, not as one block:
