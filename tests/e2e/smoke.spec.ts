@@ -846,7 +846,7 @@ test('88Win renders the M2 case template and pending-media contract', async ({
     page.locator('.visual-extension .visual-grid > .media-frame'),
   ).toHaveCount(1);
   await expect(
-    page.locator('.story-title').filter({ hasText: '最難的地方' }),
+    page.locator('.story-title').filter({ hasText: '成果' }),
   ).toBeVisible();
   await expect(page.getByText('已上線', { exact: true })).toBeVisible();
   await expect(
@@ -1806,7 +1806,7 @@ const figmaSectionHeights390 = {
   // 88Win `475:953`.
   '/work/88win/': [
     ['Hero', 784],
-    // Site height after copy update 2026-11-30.
+    // Figma 475:953 = 843; site height after copy update 2026-11-30 = 764.
     ['Overview', 764],
     // Figma 475:1003 = 843 / 475:1037 = 812.14, copy update 2026-11-08
     ['Key Screens', 812],
