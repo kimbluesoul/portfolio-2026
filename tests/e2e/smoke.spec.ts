@@ -1806,7 +1806,8 @@ const figmaSectionHeights390 = {
   // 88Win `475:953`.
   '/work/88win/': [
     ['Hero', 784],
-    ['Overview', 843],
+    // Site height after copy update 2026-11-30.
+    ['Overview', 764],
     // Figma 475:1003 = 843 / 475:1037 = 812.14, copy update 2026-11-08
     ['Key Screens', 812],
     ['Mobile / RWD', 717],
