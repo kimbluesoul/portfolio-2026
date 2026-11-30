@@ -3,6 +3,34 @@
 @import url('./tokens.css') layer(tokens);
 @import url('./fonts.css');
 
+:root {
+  --motion-duration-page-media: 800ms;
+  --motion-ease-page-media: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(case-media) {
+  overflow: hidden;
+  animation-duration: var(--motion-duration-page-media);
+  animation-timing-function: var(--motion-ease-page-media);
+}
+
+::view-transition-old(case-media),
+::view-transition-new(case-media) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-duration-base);
+  animation-timing-function: var(--motion-ease-standard);
+}
+
 @layer reset {
   *,
   *::before,
