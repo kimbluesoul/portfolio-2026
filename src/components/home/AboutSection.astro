@@ -83,7 +83,8 @@ const lists = [
     font-family: var(--font-family-body);
     font-size: var(--font-size-about-display);
     font-weight: 700;
-    line-height: var(--line-height-display);
+    line-height: var(--line-height-home-display);
+    letter-spacing: var(--letter-spacing-home-display);
   }
 
   .about-content {
@@ -137,14 +138,19 @@ const lists = [
     }
 
     .about-inner {
-      grid-template-columns: 37% 50%;
+      grid-template-columns: 37.75% 50%;
       justify-content: space-between;
       gap: 0;
     }
 
     .about-intro {
+      container-type: inline-size;
       align-content: start;
       gap: var(--space-5);
+    }
+
+    h2 {
+      font-size: min(var(--font-size-about-display), 14.7cqi);
     }
 
     .about-content {

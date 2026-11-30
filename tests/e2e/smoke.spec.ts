@@ -2267,6 +2267,130 @@ test('home preserves the explicit Figma heading breaks', async ({ page }) => {
   await expect(page.locator('#about-heading br')).toHaveCount(1);
 });
 
+test('390 home premium type matches the approved geometry', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-desktop', 'Chromium-only.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+
+  const geometry = await page.evaluate(() => {
+    const label = document.querySelector<HTMLElement>('.hero-eyebrow')!;
+    const heading = document.querySelector<HTMLElement>('#home-heading')!;
+    const introduction =
+      document.querySelector<HTMLElement>('.hero-introduction')!;
+    const featured = document.querySelector<HTMLElement>(
+      '[data-featured-frame]',
+    )!;
+    const labelStyle = getComputedStyle(label);
+    const headingStyle = getComputedStyle(heading);
+    const labelBox = label.getBoundingClientRect();
+    const headingBox = heading.getBoundingClientRect();
+    const introductionBox = introduction.getBoundingClientRect();
+
+    return {
+      label: {
+        fontSize: Number.parseFloat(labelStyle.fontSize),
+        fontWeight: labelStyle.fontWeight,
+        letterSpacing: Number.parseFloat(labelStyle.letterSpacing),
+        color: labelStyle.color,
+      },
+      heading: {
+        fontSize: Number.parseFloat(headingStyle.fontSize),
+        lines: headingBox.height / Number.parseFloat(headingStyle.lineHeight),
+      },
+      gaps: {
+        labelToHeading: headingBox.top - labelBox.bottom,
+        headingToIntroduction: introductionBox.top - headingBox.bottom,
+      },
+      featuredBottom: featured.getBoundingClientRect().bottom,
+    };
+  });
+
+  expect(geometry.label.fontSize).toBeCloseTo(12, 1);
+  expect(geometry.label.fontWeight).toBe('500');
+  expect(geometry.label.letterSpacing).toBeCloseTo(1.68, 2);
+  expect(geometry.label.color).toBe('rgb(92, 92, 92)');
+  expect(geometry.heading.fontSize).toBeCloseTo(42, 1);
+  expect(geometry.heading.lines).toBeCloseTo(3, 1);
+  expect(geometry.gaps.labelToHeading).toBeCloseTo(14, 0);
+  expect(geometry.gaps.headingToIntroduction).toBeCloseTo(14, 0);
+  expect(geometry.featuredBottom).toBeLessThanOrEqual(844);
+
+  await page.locator('#about-heading').scrollIntoViewIfNeeded();
+  const about = await page.locator('#about-heading').evaluate((heading) => {
+    const style = getComputedStyle(heading);
+    return {
+      fontSize: Number.parseFloat(style.fontSize),
+      lines:
+        heading.getBoundingClientRect().height /
+        Number.parseFloat(style.lineHeight),
+    };
+  });
+  expect(about.fontSize).toBeCloseTo(35, 1);
+  expect(about.lines).toBeCloseTo(2, 1);
+});
+
+test('1920 home premium headings match the approved scale', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-desktop', 'Chromium-only.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+
+  const hero = await page.locator('#home-heading').evaluate((heading) => {
+    const style = getComputedStyle(heading);
+    return {
+      fontSize: Number.parseFloat(style.fontSize),
+      lines:
+        heading.getBoundingClientRect().height /
+        Number.parseFloat(style.lineHeight),
+    };
+  });
+  expect(hero.fontSize).toBeCloseTo(104, 0);
+  expect(hero.lines).toBeCloseTo(2, 1);
+
+  await page.locator('#about-heading').scrollIntoViewIfNeeded();
+  const about = await page.locator('#about-heading').evaluate((heading) => {
+    const style = getComputedStyle(heading);
+    return {
+      fontSize: Number.parseFloat(style.fontSize),
+      lines:
+        heading.getBoundingClientRect().height /
+        Number.parseFloat(style.lineHeight),
+    };
+  });
+  expect(about.fontSize).toBeCloseTo(70, 0);
+  expect(about.lines).toBeCloseTo(2, 1);
+});
+
+test('1024 home premium headings keep their two-line layout', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-desktop', 'Chromium-only.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+
+  const lineCount = async (selector: string) =>
+    page.locator(selector).evaluate((heading) => {
+      const style = getComputedStyle(heading);
+      return (
+        heading.getBoundingClientRect().height /
+        Number.parseFloat(style.lineHeight)
+      );
+    });
+
+  expect(await lineCount('#home-heading')).toBeCloseTo(2, 1);
+  await page.locator('#about-heading').scrollIntoViewIfNeeded();
+  expect(await lineCount('#about-heading')).toBeCloseTo(2, 1);
+});
+
 test('motion steps support roving keyboard navigation', async ({ page }) => {
   await page.goto('/work/88win/');
   const tabs = page.getByRole('tab');
