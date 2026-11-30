@@ -14,7 +14,7 @@ M1 home tokens transcribed from the approved Figma frames on 2026-10-30. Case-pa
 
 - Desktop home: `360:3` (1920 px frame)
 - Mobile home: `474:1057` (390 px frame)
-- Home premium pass A (2026-11-30): desktop `803:1799`, mobile `803:1883`. Home label and display sizes below come from [`specs/home-premium.md`](specs/home-premium.md) option C, which overrides the 142 / 96 px still drawn in `803:1799`
+- Home premium pass A (2026-11-30): desktop `803:1799`, mobile `803:1883`. Home label and display sizes below come from [`specs/home-premium.md`](specs/home-premium.md) option C; `803:1799` was updated to 104 / 70 px by Claude on 2026-11-30 (sections below the hero moved up 86 px, frame 4327 tall)
 - Interactive components and hover states: `465:662`
 
 Child-node citations are included beside each measured value. Values are direct Dev Mode measurements, not visual estimates.
