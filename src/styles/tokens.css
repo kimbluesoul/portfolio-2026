@@ -81,8 +81,8 @@
   --font-size-footer-action: 1rem;
   --font-size-footer-meta: 0.875rem;
   --font-size-home-eyebrow: clamp(0.75rem, 0.718rem + 0.131vw, 0.875rem);
-  --font-size-home-display: clamp(2.625rem, 7.396vw, 8.875rem);
-  --font-size-about-display: clamp(2.1875rem, 1.216rem + 3.987vw, 6rem);
+  --font-size-home-display: clamp(2.625rem, 5.417vw, 6.5rem);
+  --font-size-about-display: clamp(2.1875rem, 1.63rem + 2.288vw, 4.375rem);
   --line-height-home-display: 1.12;
   --letter-spacing-home-display: -0.035em;
   --letter-spacing-home-label: 0.14em;

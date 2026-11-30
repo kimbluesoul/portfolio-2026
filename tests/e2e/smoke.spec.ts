@@ -2351,7 +2351,7 @@ test('1920 home premium headings match the approved scale', async ({
         Number.parseFloat(style.lineHeight),
     };
   });
-  expect(hero.fontSize).toBeCloseTo(142, 1);
+  expect(hero.fontSize).toBeCloseTo(104, 0);
   expect(hero.lines).toBeCloseTo(2, 1);
 
   await page.locator('#about-heading').scrollIntoViewIfNeeded();
@@ -2364,7 +2364,7 @@ test('1920 home premium headings match the approved scale', async ({
         Number.parseFloat(style.lineHeight),
     };
   });
-  expect(about.fontSize).toBeGreaterThanOrEqual(94);
+  expect(about.fontSize).toBeCloseTo(70, 0);
   expect(about.lines).toBeCloseTo(2, 1);
 });
 
