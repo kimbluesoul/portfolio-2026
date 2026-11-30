@@ -572,7 +572,7 @@ test('home uses the approved copy, links, and card assets', async ({
     page.getByText('Thanks for scrolling.', { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('Based in Taiwan, Feel free to get in touch.', {
+    page.getByText('Based in Taiwan. Feel free to get in touch.', {
       exact: true,
     }),
   ).toBeVisible();
@@ -2574,14 +2574,8 @@ test('resume has semantic headings and working contact links', async ({
   );
   await expect(
     page.getByRole('heading', { level: 2 }).allTextContents(),
-  ).resolves.toEqual([
-    '工作經歷',
-    '其他經歷',
-    '專長與工具',
-    '學歷與語言',
-    '關於我',
-  ]);
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(5);
+  ).resolves.toEqual(['工作經歷', '專長與工具', '學歷與語言', '關於我']);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3);
 
   await expect(
     page.getByRole('link', { name: 'kimbluesoul@gmail.com' }),

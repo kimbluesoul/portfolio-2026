@@ -64,22 +64,6 @@ resume:
         industry: 電腦系統整合服務業
         body: 負責 APP 與網頁介面設計，並設計粉絲專頁標誌、繪製貼圖，以及製作商品 Banner。
 
-  earlier:
-    heading: 其他經歷
-    eyebrow: EARLIER
-    entries:
-      - period: 2020.06 – 2020.11
-        duration: 6 個月
-        title: 設計助理
-        org: 布丁牛企業社
-        industry: 餐館業
-        body: 為各分店設計海報、菜單與文宣，經營官方 LINE 的形象、選單與圖文宣傳，並協助主管處理事務與文件整理。
-      - period: 2015.11 – 2017.04
-        duration: 學生工讀
-        title: 影片剪輯
-        org: 東海大學
-        body: 拍攝並剪輯學校演講影片，上傳至學校平台。
-
   skills:
     heading: 專長與工具
     eyebrow: SKILLS
@@ -114,7 +98,7 @@ resume:
         title: 英文
         value: 聽、說、讀、寫：中等
       - label: LOOKING FOR
-        title: UI/UX 設計師、網頁設計師、產品設計師
+        title: 產品設計師、UI/UX 設計師
         lines:
           - 全職｜台中市或遠端工作
 
