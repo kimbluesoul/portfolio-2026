@@ -2,7 +2,8 @@
 
 > A status index, not a log (adopted 2026-11-05). Every agent reads it first and updates it when project state changes. Details live in specs, ADRs, ARCHITECTURE, and the PRs; link to them instead of copying them here. The M0–M2 implementation notes that used to be here are in the git history of this file (before PR #72).
 
-## Status (2026-11-28)
+## Status (2026-11-30)
+- **Home premium pass A** (PO 2026-11-30, spec #119 / #121, implementation #120): larger Home display type. The PO found the Figma 142 / 96 px too large on the preview and picked option C: Home headline 104 px, About heading 70 px at 1920; 390 stays 42 / 35. Figma `803:1799` still shows 142 / 96 (PO to update).
 - **Daily log**: [`DEVLOG.md`](DEVLOG.md) (started 2026-11-28, with a review of 11-08 → 11-28).
 - **Since 2026-11-17**: JHANYU Demo card copy says the demo was not made in Figma and may no longer open (#115, PO); its 390 link cards keep natural heights (#116, PO). The home / resume / 404 share card is v2, OG option A (#117, Figma 789:1831, home.v2.png), live on production.
 - **Home opening** (PO 2026-11-10, spec #112, implementation #113): the 「瞬間」 loop in the home headline and the featured-card scroll reveal; the hero's "SELECTED WORK ↓" cue is gone, with the card position unchanged.
@@ -22,14 +23,14 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| (new) | Spec: home premium pass A (larger display type) | Product Owner merge |
+| #120 | Home premium pass A (display type, option C), approved | Product Owner merge |
+| (new) | Docs: DESIGN_SYSTEM and HANDOFF for pass A | Product Owner merge |
 
 ## 下一個對話先做 (next conversation starts here)
-1. Merge the home-premium spec PR. Prototype for the premium pass: https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6
-2. **Home "premium pass" (2026-11-30).** The Product Owner tried the prototype https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6 and chose: (a) larger display type on Home (Hero, About), (b) a card-to-case shared-element View Transition. Rejected: smooth-scroll library (ADR-0007, no animation library), cursor follower. Scroll reveals and the featured reveal already ship.
-   - (a) **Figma adjusted by the PO and reviewed by Claude (2026-11-30); PO to confirm in the next conversation**, copies on page 「Portfolio｜整理版」: desktop `803:1799`, 390 `803:1883` (originals `360:3` / `474:1057` stay as history). Final values: hero headline Noto Sans TC Bold **142 / 42 px**, lh 112 %, tracking −3.5 % (390 wraps naturally to three lines); 「HELLO, I'M SYUAN CI」 becomes a label, Instrument Sans Medium **14 / 12 px**, +14 %, `#5c5c5c`; About heading **96 / 35 px**, lh 112 %, −3.5 %, desktop stays two columns (heading 652 w, body at x 960). The 「Selected Work」 heading blocks (`805:2007`, `805:2010`) are **hidden = rejected**; ignore hidden layers. Measured: desktop hero 165–676, featured card at 751 (frame 4413); 390 hero 66–588 (headline group 234, divider 298, credentials 327), Selected Work from 588, About 3242–3939, frame 4356.
-   - PO confirmed the Figma values 2026-11-30. Spec written: [`specs/home-premium.md`](specs/home-premium.md) (spec PR, PO merges). Then Codex PR A (type, brief: GPT-5.6 Sol · 中), then Codex PR B (transition).
-   - (b) needs no Figma: a separate small Codex PR, native cross-document View Transitions only (ARCHITECTURE §8), reduced motion off. Send when the Product Owner says go.
+1. Check that #120 and this docs PR are merged and production shows the option C sizes (Home headline 104 px at 1920).
+2. **Home "premium pass" (2026-11-30).** From the prototype https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6 the Product Owner chose (a) larger display type on Home, (b) a card-to-case shared-element View Transition. Rejected: smooth-scroll library (ADR-0007), cursor follower.
+   - (a) **Done** (#119 / #121 spec, #120 implementation): option C, see Status. Figma `803:1799` still shows 142 / 96; the PO updates it.
+   - (b) **Next.** Claude writes the PR B brief; it needs no Figma: a separate small Codex PR, native cross-document View Transitions only (ARCHITECTURE §8), reduced motion off. Send when the Product Owner says go.
 
 ## Next owner and next action
 1. **Product Owner**: new content or design changes as they come; no milestone is open.
