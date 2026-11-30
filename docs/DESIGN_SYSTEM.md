@@ -14,6 +14,7 @@ M1 home tokens transcribed from the approved Figma frames on 2026-10-30. Case-pa
 
 - Desktop home: `360:3` (1920 px frame)
 - Mobile home: `474:1057` (390 px frame)
+- Home premium pass A (2026-11-30): desktop `803:1799`, mobile `803:1883`. Home label and display sizes below come from [`specs/home-premium.md`](specs/home-premium.md) option C; `803:1799` was updated to 104 / 70 px by Claude on 2026-11-30 (sections below the hero moved up 86 px, frame 4327 tall)
 - Interactive components and hover states: `465:662`
 
 Child-node citations are included beside each measured value. Values are direct Dev Mode measurements, not visual estimates.
@@ -22,11 +23,11 @@ Child-node citations are included beside each measured value. Values are direct 
 
 | Use | Desktop | Mobile | Family / weight | Source |
 |---|---:|---:|---|---|
-| Home English display | 64 / 83 px | 26 / 31.2 px | Instrument Sans 600 | `360:7`, `474:1071` |
-| Home Chinese display | 64 / 83 px | 30 / 39.6 px | Noto Sans TC 700 | `360:8`, `474:1072` |
+| Home label 「HELLO, I'M SYUAN CI」 | 14 / 16.8 px, +0.14em, `#5c5c5c` | 12 / 14.4 px, same | Instrument Sans 500 | `803:1803`, `803:1887` |
+| Home Chinese display | 104 / 116.48 px (1.12), −0.035em; proportional `5.417vw`, 42 px floor | 42 / 47.04 px, −0.035em (3 lines) | Noto Sans TC 700 | spec option C; `803:1804`, `803:1888` |
 | Home introduction | 18 / 23 px | 15 / 24.75 px | Noto Sans TC 400 | `360:9`, `474:1073` |
 | Section cue | 14 / 18 px | 12 / 15 px | Instrument Sans 700 / 500 | `360:25`, `474:1258` |
-| About display | 52 / 68 px | 30 / 39.6 px | Noto Sans TC 700 | `451:667`, `474:1259` |
+| About display | 70 / 78.4 px (1.12), −0.035em; capped at `14.7cqi` of the heading column | 35 / 39.2 px, −0.035em | Noto Sans TC 700 | spec option C; `803:1858`, `803:2073` |
 | About body | 20 / 36 px | 15 / 26.25 px | Noto Sans TC 400 | `451:670`, `474:1261` |
 | Project card title | 30 / 39 px | 22 / 30 px | Instrument Sans 700 + Noto Sans TC 700 | `465:1040`, `474:1130` |
 | Project card summary | 20 / 26 px | 15 / 24.75 px | Noto Sans TC 400, text-primary | `465:1043`, `474:1133` |
@@ -35,7 +36,7 @@ Child-node citations are included beside each measured value. Values are direct 
 | Nav item | 16 / 18 px | 12.8 / 14.4 px | Instrument Sans 500 | `466:895`, `473:918` |
 | Footer title | 64 px | 38 / 1.1 | Instrument Sans 700 | `212:209`, `473:923` |
 
-Format is `font-size / line-height`. The About and section labels use `0.12em` letter spacing (`451:666`, `474:1258`).
+Format is `font-size / line-height`. The About and section labels use `0.12em` letter spacing; the Home label uses `0.14em` (`451:666`, `474:1258`).
 
 ### Case-study component type
 
