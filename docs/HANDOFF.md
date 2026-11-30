@@ -22,11 +22,14 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| #118 | Docs: record #115–#117, add DEVLOG | Product Owner merge |
+| (new) | Spec: home premium pass A (larger display type) | Product Owner merge |
 
 ## 下一個對話先做 (next conversation starts here)
-1. Merge #118 (this HANDOFF + [`DEVLOG.md`](DEVLOG.md)) if it is still open.
-2. Nothing else is queued. Ask the Product Owner whether there is new content or a design change; otherwise the site is done. If they want tidying, pick one P3 from the backlog below as a Codex brief.
+1. Merge the home-premium spec PR. Prototype for the premium pass: https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6
+2. **Home "premium pass" (2026-11-30).** The Product Owner tried the prototype https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6 and chose: (a) larger display type on Home (Hero, About), (b) a card-to-case shared-element View Transition. Rejected: smooth-scroll library (ADR-0007, no animation library), cursor follower. Scroll reveals and the featured reveal already ship.
+   - (a) **Figma adjusted by the PO and reviewed by Claude (2026-11-30); PO to confirm in the next conversation**, copies on page 「Portfolio｜整理版」: desktop `803:1799`, 390 `803:1883` (originals `360:3` / `474:1057` stay as history). Final values: hero headline Noto Sans TC Bold **142 / 42 px**, lh 112 %, tracking −3.5 % (390 wraps naturally to three lines); 「HELLO, I'M SYUAN CI」 becomes a label, Instrument Sans Medium **14 / 12 px**, +14 %, `#5c5c5c`; About heading **96 / 35 px**, lh 112 %, −3.5 %, desktop stays two columns (heading 652 w, body at x 960). The 「Selected Work」 heading blocks (`805:2007`, `805:2010`) are **hidden = rejected**; ignore hidden layers. Measured: desktop hero 165–676, featured card at 751 (frame 4413); 390 hero 66–588 (headline group 234, divider 298, credentials 327), Selected Work from 588, About 3242–3939, frame 4356.
+   - PO confirmed the Figma values 2026-11-30. Spec written: [`specs/home-premium.md`](specs/home-premium.md) (spec PR, PO merges). Then Codex PR A (type, brief: GPT-5.6 Sol · 中), then Codex PR B (transition).
+   - (b) needs no Figma: a separate small Codex PR, native cross-document View Transitions only (ARCHITECTURE §8), reduced motion off. Send when the Product Owner says go.
 
 ## Next owner and next action
 1. **Product Owner**: new content or design changes as they come; no milestone is open.
@@ -36,7 +39,7 @@
 ## Blockers and decisions pending
 | Item | Blocks | Owner |
 |---|---|---|
-| — | None (Q7 resolved 2026-11-06: no custom domain) | — |
+| — | None | — |
 
 ## Backlog (non-blocking review findings)
 | Source | Item |
