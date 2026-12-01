@@ -519,7 +519,7 @@ test('home uses the approved copy, links, and card assets', async ({
   await expect(page.getByText('HELLO, I’M SYUAN CI')).toBeVisible();
   await expect(
     page.getByText(
-      '專注於介面設計、互動與動態視覺，將靜態畫面延伸成清晰、直覺且富有節奏的數位體驗。',
+      'UI 設計師，擅長把介面整理成可以重複使用的規則，再用動態讓畫面更好懂、更有節奏。',
       { exact: true },
     ),
   ).toBeVisible();
@@ -531,7 +531,7 @@ test('home uses the approved copy, links, and card assets', async ({
     /EXPERIENCE\s*6 年以上 UI 與數位介面設計/u,
   );
   await expect(credentials.nth(1)).toContainText(
-    /FOCUS\s*介面設計・互動設計・動態設計・原型設計/u,
+    /FOCUS\s*介面設計・設計系統・互動設計・動態設計/u,
   );
   await expect(credentials.nth(2)).toContainText(
     /CURRENTLY\s*Available for opportunities/u,
@@ -1806,8 +1806,8 @@ const figmaSectionHeights390 = {
   // 88Win `475:953`.
   '/work/88win/': [
     ['Hero', 784],
-    // Figma 475:953 = 843; site height after copy update 2026-11-30 = 764.
-    ['Overview', 764],
+    // Figma 475:1003 = 921; measured site height after copy update = 943.
+    ['Overview', 943],
     // Figma 475:1003 = 843 / 475:1037 = 812.14, copy update 2026-11-08
     ['Key Screens', 812],
     ['Mobile / RWD', 717],
