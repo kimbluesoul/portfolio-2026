@@ -2,14 +2,15 @@
 
 > A status index, not a log (adopted 2026-11-05). Every agent reads it first and updates it when project state changes. Details live in specs, ADRs, ARCHITECTURE, and the PRs; link to them instead of copying them here. The M0–M2 implementation notes that used to be here are in the git history of this file (before PR #72).
 
-## Status (2026-11-30)
+## Status (2026-12-01)
+- **Positioning copy** (PO 2026-11-30 → 12-01): 88Win Overview rewritten as problem → rebuild → result with real numbers (#126: 6 brand templates, a new brand in about a week instead of a month); resume trimmed (#127). #128 updated the Home introduction, FOCUS (adds 設計系統) and About (three paragraphs; the third says the PO designed the site and built it with AI), and added the device trade-off and fewer revision rounds to 88Win. Claude updated Figma `803:1799` / `803:1883` / `360:251` / `475:953`. The job title stays UI designer; "product" shows through the system work, not the title (PO).
 - **Home premium pass B** (PO 2026-11-30, spec #123, implementation #124): clicking a Home card morphs its media into the case hero (800 ms); Back and the 「← 所有作品」 links play it in reverse; every other navigation is a 280 ms crossfade; reduced motion and Firefox switch instantly. Native cross-document View Transitions, no library.
 - **Home premium pass A** (PO 2026-11-30, spec #119 / #121, implementation #120): larger Home display type. The PO found the Figma 142 / 96 px too large on the preview and picked option C: Home headline 104 px, About heading 70 px at 1920; 390 stays 42 / 35. Claude updated Figma `803:1799` to 104 / 70 the same day.
 - **Daily log**: [`DEVLOG.md`](DEVLOG.md) (started 2026-11-28, with a review of 11-08 → 11-28).
 - **Since 2026-11-17**: JHANYU Demo card copy says the demo was not made in Figma and may no longer open (#115, PO); its 390 link cards keep natural heights (#116, PO). The home / resume / 404 share card is v2, OG option A (#117, Figma 789:1831, home.v2.png), live on production.
 - **Home opening** (PO 2026-11-10, spec #112, implementation #113): the 「瞬間」 loop in the home headline and the featured-card scroll reveal; the hero's "SELECTED WORK ↓" cue is gone, with the card position unchanged.
 - **Milestone**: **M1–M5 are done** (2026-11-06). M5 shipped the share preview (#85 / #86, checked on Facebook and LINE) and JSON-LD (#89, Google Rich Results Test: crawled, no errors; Person / WebSite / CreativeWork are not rich-result types, so "no items detected" is expected). The PO decided against a custom domain.
-- **Content**: 88Win's Promotion caption states the AI use (#90, PO 2026-11-06). The other case studies say nothing about AI, which is a PO decision.
+- **Content**: 88Win's Promotion caption states the AI use (#90, PO 2026-11-06). The other case studies say nothing about AI, which is a PO decision; Home About mentions it once (#128).
 - **Content**: no pending media and no `TODO(CONTENT)` remain.
 - **Content**: the case-copy pass with the PO is complete for all seven projects (#100, #104, #105, #107, #108, #109, #110). Figma Motion on HUIFA and JHANYU now shows the two steps the site has; the third step is hidden.
 - **Architecture**: ARCHITECTURE v1.22 records `<featured-reveal>` (#113). v1.21 records the mosaic `content-visibility` exception (#104). v1.20 records critical / deferred font faces (#101). v1.17 records the share preview and the cache-header fix (#86); v1.16 records `<scroll-restore>` (#81), the media manifest (#79) and CSS browser targets (#83).
@@ -27,7 +28,7 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-1. **Home premium pass is done** (a: #119–#122 display type; b: #123 / #124 page transitions, see Status). Rejected: smooth-scroll library (ADR-0007), cursor follower. No open work: treat the site as done unless the Product Owner brings a new goal or content.
+1. **Home premium pass is done** (a: #119–#122 display type; b: #123 / #124 page transitions) and **the positioning copy is done** (#126–#128, see Status). Rejected: smooth-scroll library (ADR-0007), cursor follower. No open work: treat the site as done unless the Product Owner brings a new goal or content.
 2. Optional: the backlog below, one Codex brief at a time, only if the Product Owner wants it.
 
 ## Next owner and next action
