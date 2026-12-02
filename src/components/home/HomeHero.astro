@@ -12,6 +12,130 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 ---
 
 <section class="hero" aria-labelledby="home-heading">
+  <div class="home-ambient" aria-hidden="true">
+    <div class="ambient-wash">
+      <div class="ambient-wash-position ambient-wash-position--a">
+        <div class="ambient-wash-patch ambient-wash-patch--a"></div>
+      </div>
+      <div class="ambient-wash-position ambient-wash-position--b">
+        <div class="ambient-wash-patch ambient-wash-patch--b"></div>
+      </div>
+      <div class="ambient-wash-position ambient-wash-position--c">
+        <div class="ambient-wash-patch ambient-wash-patch--c"></div>
+      </div>
+    </div>
+    <div class="ambient-hero-box">
+      <svg class="ambient-orbits" viewBox="0 0 1000 1000" focusable="false">
+        <g transform="rotate(-16 500 500)">
+          <g class="ambient-ring-turn ambient-ring-turn--1">
+            <ellipse
+              class="ambient-ring-line"
+              cx="500"
+              cy="500"
+              rx="420"
+              ry="200"
+            />
+            <g transform="rotate(0 500 500)">
+              <g class="ambient-dot-outer ambient-dot-outer--clockwise">
+                <g transform="translate(500 500)">
+                  <g transform="translate(310)">
+                    <g class="ambient-dot-inner ambient-dot-inner--clockwise">
+                      <circle
+                        class="ambient-orbit-dot"
+                        cx="110"
+                        cy="0"
+                        r="0.1"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="rotate(20 500 500)">
+          <g class="ambient-ring-turn ambient-ring-turn--2">
+            <ellipse
+              class="ambient-ring-line"
+              cx="500"
+              cy="500"
+              rx="360"
+              ry="270"
+            />
+            <g transform="rotate(120 500 500)">
+              <g class="ambient-dot-outer ambient-dot-outer--counterclockwise">
+                <g transform="translate(500 500)">
+                  <g transform="translate(315)">
+                    <g class="ambient-dot-inner ambient-dot-inner--counterclockwise">
+                      <g transform="rotate(-240)">
+                        <circle
+                          class="ambient-orbit-dot"
+                          cx="45"
+                          cy="0"
+                          r="0.1"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="rotate(5 500 500)">
+          <g class="ambient-ring-turn ambient-ring-turn--3">
+            <ellipse
+              class="ambient-ring-line"
+              cx="500"
+              cy="500"
+              rx="480"
+              ry="140"
+            />
+            <g transform="rotate(240 500 500)">
+              <g class="ambient-dot-outer ambient-dot-outer--clockwise">
+                <g transform="translate(500 500)">
+                  <g transform="translate(310)">
+                    <g class="ambient-dot-inner ambient-dot-inner--clockwise">
+                      <g transform="rotate(-480)">
+                        <circle
+                          class="ambient-orbit-dot"
+                          cx="170"
+                          cy="0"
+                          r="0.1"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="rotate(0 500 500)">
+          <g class="ambient-ring-turn ambient-ring-turn--4">
+            <ellipse
+              class="ambient-ring-line"
+              cx="500"
+              cy="500"
+              rx="300"
+              ry="300"
+            />
+          </g>
+        </g>
+        <g transform="rotate(-34 500 500)">
+          <g class="ambient-ring-turn ambient-ring-turn--5">
+            <ellipse
+              class="ambient-ring-line"
+              cx="500"
+              cy="500"
+              rx="520"
+              ry="240"
+            />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
   <div class="hero-copy">
     <p class="hero-eyebrow">{eyebrow}</p>
     <h1 id="home-heading">
@@ -31,12 +155,253 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 
 <style>
   .hero {
+    position: relative;
     width: min(
       calc(100% - (2 * var(--layout-page-gutter))),
       var(--layout-home-max)
     );
     margin-inline: auto;
     padding-block: var(--space-9) var(--space-12);
+  }
+
+  .home-ambient {
+    position: absolute;
+    z-index: 0;
+    inset-block: calc(var(--header-height) * -1) calc(var(--space-2) * -1);
+    inset-inline-start: 50%;
+    width: 100vw;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, var(--black) 70%, transparent 100%);
+    transform: translateX(-50%);
+  }
+
+  .ambient-wash {
+    position: absolute;
+    inset: 0;
+    opacity: var(--opacity-home-ambient-wash);
+  }
+
+  .ambient-wash-position {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+
+  .ambient-wash-position--a {
+    top: 25%;
+    left: 72%;
+    width: 55%;
+    height: 60%;
+  }
+
+  .ambient-wash-position--b {
+    top: 58%;
+    left: 18%;
+    width: 45%;
+    height: 55%;
+  }
+
+  .ambient-wash-position--c {
+    top: 78%;
+    left: 75%;
+    width: 40%;
+    height: 45%;
+  }
+
+  .ambient-wash-patch {
+    width: 100%;
+    height: 100%;
+    animation: ambient-wash-drift 26s ease-in-out infinite alternate;
+  }
+
+  .ambient-wash-patch--a {
+    background: radial-gradient(
+      ellipse at center,
+      var(--color-home-ambient-wash-a) 0%,
+      transparent 100%
+    );
+  }
+
+  .ambient-wash-patch--b {
+    background: radial-gradient(
+      ellipse at center,
+      var(--color-home-ambient-wash-b) 0%,
+      transparent 100%
+    );
+    animation-duration: 32s;
+    animation-direction: alternate-reverse;
+  }
+
+  .ambient-wash-patch--c {
+    background: radial-gradient(
+      ellipse at center,
+      var(--color-home-ambient-wash-c) 0%,
+      transparent 100%
+    );
+    animation-duration: 38s;
+  }
+
+  .ambient-hero-box {
+    position: absolute;
+    inset-block: var(--header-height) var(--space-2);
+    inset-inline: 0;
+  }
+
+  .ambient-orbits {
+    position: absolute;
+    top: 45%;
+    left: 68%;
+    width: max(100vw, 700px);
+    height: max(100vw, 700px);
+    overflow: visible;
+    transform: translate(-50%, -50%);
+  }
+
+  .ambient-ring-line {
+    fill: none;
+    stroke: var(--color-home-ambient-orbit);
+    stroke-opacity: var(--opacity-home-ambient-orbit-line);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ambient-orbit-dot {
+    fill: none;
+    stroke: var(--color-home-ambient-orbit);
+    stroke-linecap: round;
+    stroke-opacity: var(--opacity-home-ambient-orbit-dot);
+    stroke-width: 5.2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ambient-ring-turn,
+  .ambient-dot-outer {
+    transform-origin: 500px 500px;
+  }
+
+  .ambient-ring-turn--1 {
+    animation: ambient-turn-clockwise 262s linear infinite;
+  }
+
+  .ambient-ring-turn--2 {
+    animation: ambient-turn-counterclockwise 218s linear infinite;
+  }
+
+  .ambient-ring-turn--3 {
+    animation: ambient-turn-clockwise 187s linear infinite;
+  }
+
+  .ambient-ring-turn--4 {
+    animation: ambient-turn-counterclockwise 164s linear infinite;
+  }
+
+  .ambient-ring-turn--5 {
+    animation: ambient-turn-clockwise 145s linear infinite;
+  }
+
+  .ambient-dot-outer,
+  .ambient-dot-inner {
+    animation-duration: 71s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .ambient-dot-outer--clockwise {
+    animation-name: ambient-dot-outer-clockwise;
+  }
+
+  .ambient-dot-inner--clockwise {
+    animation-name: ambient-dot-inner-clockwise;
+  }
+
+  .ambient-dot-outer--counterclockwise {
+    animation-name: ambient-dot-outer-counterclockwise;
+  }
+
+  .ambient-dot-inner--counterclockwise {
+    animation-name: ambient-dot-inner-counterclockwise;
+  }
+
+  .hero-copy,
+  .credentials {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero[data-ambient-paused] .ambient-wash-patch,
+  .hero[data-ambient-paused] .ambient-ring-turn,
+  .hero[data-ambient-paused] .ambient-dot-outer,
+  .hero[data-ambient-paused] .ambient-dot-inner {
+    animation-play-state: paused;
+  }
+
+  @keyframes ambient-wash-drift {
+    from {
+      transform: translate(0, 0) scale(1);
+    }
+
+    to {
+      transform: translate(4%, 6%) scale(1.08);
+    }
+  }
+
+  @keyframes ambient-turn-clockwise {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ambient-turn-counterclockwise {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @keyframes ambient-dot-outer-clockwise {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ambient-dot-inner-clockwise {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(-720deg);
+    }
+  }
+
+  @keyframes ambient-dot-outer-counterclockwise {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @keyframes ambient-dot-inner-counterclockwise {
+    from {
+      transform: rotate(0);
+    }
+
+    to {
+      transform: rotate(720deg);
+    }
   }
 
   .hero-copy {
@@ -112,6 +477,15 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-4) var(--space-16);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-wash-patch,
+    .ambient-ring-turn,
+    .ambient-dot-outer,
+    .ambient-dot-inner {
+      animation: none;
     }
   }
 </style>
