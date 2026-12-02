@@ -3,17 +3,29 @@
 // Noto Sans TC weight usage is a design-system rule (docs/DESIGN_SYSTEM.md).
 // Each weight is subset to the text rendered inside the elements that use it;
 // 400 takes all rendered text as a safe superset. The selectors mirror the CSS
-// rules (or UA defaults) that set 700, so text inherits the weight of
+// rules (or UA defaults) that set 500 or 700, so text inherits the weight of
 // its nearest listed ancestor. A selector is a descendant chain of simple
 // compounds: `tag`, `.class` or `tag.class`.
 
-export const FONT_WEIGHTS = [400, 700];
+export const FONT_WEIGHTS = [400, 500, 700];
 
 export const WEIGHT_SELECTORS = {
+  500: [
+    '.hero-copy h1',
+    '.about-intro h2',
+    '.card-heading',
+    '.card-heading h3',
+    '.hero-headline',
+    '.hero-stats dd',
+    '.story-title',
+    '.case-study h2',
+    '.case-study h3',
+  ],
   700: [
-    'h1',
-    'h2',
-    'h3',
+    // Resume headings stay at UA-default bold (700).
+    '.resume-page h1',
+    '.resume-page h2',
+    '.resume-page h3',
     // UA-default bold: no CSS rule exists for the gate to find.
     'h4',
     'h5',
@@ -23,9 +35,6 @@ export const WEIGHT_SELECTORS = {
     'th',
     '.case-study strong',
     '.accent-emphasis',
-    '.hero-headline',
-    '.hero-stats dd',
-    '.story-title',
     '.pending-label',
     '.case-hero .case-eyebrow',
     '.resume-role',
@@ -37,13 +46,11 @@ export const WEIGHT_SELECTORS = {
 
 // Rules that set a non-400 weight but only ever render Latin text (Instrument
 // Sans or the ASCII core baseline). scripts/check-font-coverage.mjs fails on
-// any other weight rule in the built CSS. A new Chinese use of 700 must be
-// added to WEIGHT_SELECTORS; 500 is allowed only for selectors listed here.
-// The E2E
-// platform-font check catches a wrong claim.
+// any other weight rule in the built CSS. A new Chinese use of 500 or 700 must
+// be added to WEIGHT_SELECTORS. The E2E platform-font check catches a wrong
+// claim.
 export const LATIN_ONLY_WEIGHT_SELECTORS = [
   'a',
-  '.card-heading',
   '.case-eyebrow',
   '.contact-links a',
   '.contact-title',

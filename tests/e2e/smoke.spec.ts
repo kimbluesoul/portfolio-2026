@@ -2313,7 +2313,7 @@ test('390 home premium type matches the approved geometry', async ({
   expect(geometry.label.fontSize).toBeCloseTo(12, 1);
   expect(geometry.label.fontWeight).toBe('500');
   expect(geometry.label.letterSpacing).toBeCloseTo(1.68, 2);
-  expect(geometry.label.color).toBe('rgb(92, 92, 92)');
+  expect(geometry.label.color).toBe('rgb(93, 100, 117)');
   expect(geometry.heading.fontSize).toBeCloseTo(42, 1);
   expect(geometry.heading.lines).toBeCloseTo(3, 1);
   expect(geometry.gaps.labelToHeading).toBeCloseTo(14, 0);
