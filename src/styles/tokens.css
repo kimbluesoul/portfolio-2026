@@ -19,8 +19,8 @@
   --color-home-ambient-wash-c: #d6ecff;
   --color-home-ambient-orbit: var(--blue-600);
   --opacity-home-ambient-wash: 0.47;
-  --opacity-home-ambient-orbit-line: 0.21;
-  --opacity-home-ambient-orbit-dot: 0.46;
+  --opacity-home-ambient-orbit-line: 0.14;
+  --opacity-home-ambient-orbit-dot: 0.3;
 
   --color-bg-canvas: var(--gray-50);
   --color-bg-surface: var(--white);

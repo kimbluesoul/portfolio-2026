@@ -25,115 +25,78 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
       </div>
     </div>
     <div class="ambient-hero-box">
-      <svg class="ambient-orbits" viewBox="0 0 1000 1000" focusable="false">
-        <g transform="rotate(-16 500 500)">
-          <g class="ambient-ring-turn ambient-ring-turn--1">
+      <div class="ambient-orbit-stage">
+        <div class="ambient-orbit-track ambient-orbit-track--1">
+          <svg class="ambient-orbit" focusable="false">
             <ellipse
               class="ambient-ring-line"
-              cx="500"
-              cy="500"
-              rx="420"
-              ry="200"
+              cx="50%"
+              cy="50%"
+              rx="42%"
+              ry="20%"
             />
-            <g transform="rotate(0 500 500)">
-              <g class="ambient-dot-outer ambient-dot-outer--clockwise">
-                <g transform="translate(500 500)">
-                  <g transform="translate(310)">
-                    <g class="ambient-dot-inner ambient-dot-inner--clockwise">
-                      <circle
-                        class="ambient-orbit-dot"
-                        cx="110"
-                        cy="0"
-                        r="0.1"
-                      />
-                    </g>
-                  </g>
-                </g>
-              </g>
-            </g>
-          </g>
-        </g>
-        <g transform="rotate(20 500 500)">
-          <g class="ambient-ring-turn ambient-ring-turn--2">
+          </svg>
+          <div class="ambient-dot-outer ambient-dot-outer--clockwise">
+            <div class="ambient-dot-inner ambient-dot-inner--clockwise">
+              <div class="ambient-orbit-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--2">
+          <svg class="ambient-orbit" focusable="false">
             <ellipse
               class="ambient-ring-line"
-              cx="500"
-              cy="500"
-              rx="360"
-              ry="270"
+              cx="50%"
+              cy="50%"
+              rx="36%"
+              ry="27%"
             />
-            <g transform="rotate(120 500 500)">
-              <g class="ambient-dot-outer ambient-dot-outer--counterclockwise">
-                <g transform="translate(500 500)">
-                  <g transform="translate(315)">
-                    <g class="ambient-dot-inner ambient-dot-inner--counterclockwise">
-                      <g transform="rotate(-240)">
-                        <circle
-                          class="ambient-orbit-dot"
-                          cx="45"
-                          cy="0"
-                          r="0.1"
-                        />
-                      </g>
-                    </g>
-                  </g>
-                </g>
-              </g>
-            </g>
-          </g>
-        </g>
-        <g transform="rotate(5 500 500)">
-          <g class="ambient-ring-turn ambient-ring-turn--3">
+          </svg>
+          <div class="ambient-dot-outer ambient-dot-outer--counterclockwise">
+            <div class="ambient-dot-inner ambient-dot-inner--counterclockwise">
+              <div class="ambient-orbit-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--3">
+          <svg class="ambient-orbit" focusable="false">
             <ellipse
               class="ambient-ring-line"
-              cx="500"
-              cy="500"
-              rx="480"
-              ry="140"
+              cx="50%"
+              cy="50%"
+              rx="48%"
+              ry="14%"
             />
-            <g transform="rotate(240 500 500)">
-              <g class="ambient-dot-outer ambient-dot-outer--clockwise">
-                <g transform="translate(500 500)">
-                  <g transform="translate(310)">
-                    <g class="ambient-dot-inner ambient-dot-inner--clockwise">
-                      <g transform="rotate(-480)">
-                        <circle
-                          class="ambient-orbit-dot"
-                          cx="170"
-                          cy="0"
-                          r="0.1"
-                        />
-                      </g>
-                    </g>
-                  </g>
-                </g>
-              </g>
-            </g>
-          </g>
-        </g>
-        <g transform="rotate(0 500 500)">
-          <g class="ambient-ring-turn ambient-ring-turn--4">
+          </svg>
+          <div class="ambient-dot-outer ambient-dot-outer--clockwise">
+            <div class="ambient-dot-inner ambient-dot-inner--clockwise">
+              <div class="ambient-orbit-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--4">
+          <svg class="ambient-orbit" focusable="false">
             <ellipse
               class="ambient-ring-line"
-              cx="500"
-              cy="500"
-              rx="300"
-              ry="300"
+              cx="50%"
+              cy="50%"
+              rx="30%"
+              ry="30%"
             />
-          </g>
-        </g>
-        <g transform="rotate(-34 500 500)">
-          <g class="ambient-ring-turn ambient-ring-turn--5">
+          </svg>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--5">
+          <svg class="ambient-orbit" focusable="false">
             <ellipse
               class="ambient-ring-line"
-              cx="500"
-              cy="500"
-              rx="520"
-              ry="240"
+              cx="50%"
+              cy="50%"
+              rx="52%"
+              ry="24%"
             />
-          </g>
-        </g>
-      </svg>
+          </svg>
+        </div>
+      </div>
     </div>
   </div>
   <div class="hero-copy">
@@ -212,20 +175,23 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
     width: 100%;
     height: 100%;
     animation: ambient-wash-drift 26s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
   .ambient-wash-patch--a {
     background: radial-gradient(
-      ellipse at center,
+      closest-side,
       var(--color-home-ambient-wash-a) 0%,
+      color-mix(in srgb, var(--color-home-ambient-wash-a) 50%, transparent) 45%,
       transparent 100%
     );
   }
 
   .ambient-wash-patch--b {
     background: radial-gradient(
-      ellipse at center,
+      closest-side,
       var(--color-home-ambient-wash-b) 0%,
+      color-mix(in srgb, var(--color-home-ambient-wash-b) 50%, transparent) 45%,
       transparent 100%
     );
     animation-duration: 32s;
@@ -234,8 +200,9 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 
   .ambient-wash-patch--c {
     background: radial-gradient(
-      ellipse at center,
+      closest-side,
       var(--color-home-ambient-wash-c) 0%,
+      color-mix(in srgb, var(--color-home-ambient-wash-c) 50%, transparent) 45%,
       transparent 100%
     );
     animation-duration: 38s;
@@ -247,62 +214,118 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
     inset-inline: 0;
   }
 
-  .ambient-orbits {
+  .ambient-orbit-stage {
+    --ambient-orbit-size: max(100vw, 700px);
+
     position: absolute;
     top: 45%;
     left: 68%;
-    width: max(100vw, 700px);
-    height: max(100vw, 700px);
-    overflow: visible;
+    width: var(--ambient-orbit-size);
+    height: var(--ambient-orbit-size);
     transform: translate(-50%, -50%);
+  }
+
+  .ambient-orbit-track,
+  .ambient-orbit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ambient-orbit-track {
+    transform-origin: center;
+    transform: rotate(var(--ambient-ring-start));
+    will-change: transform;
+  }
+
+  .ambient-orbit {
+    overflow: visible;
   }
 
   .ambient-ring-line {
     fill: none;
     stroke: var(--color-home-ambient-orbit);
     stroke-opacity: var(--opacity-home-ambient-orbit-line);
-    vector-effect: non-scaling-stroke;
+    stroke-width: 1px;
   }
 
   .ambient-orbit-dot {
-    fill: none;
-    stroke: var(--color-home-ambient-orbit);
-    stroke-linecap: round;
-    stroke-opacity: var(--opacity-home-ambient-orbit-dot);
-    stroke-width: 5.2px;
-    vector-effect: non-scaling-stroke;
+    position: absolute;
+    top: 0;
+    left: var(--ambient-dot-inner-radius);
+    width: 5.2px;
+    height: 5.2px;
+    border-radius: 50%;
+    background: var(--color-home-ambient-orbit);
+    opacity: var(--opacity-home-ambient-orbit-dot);
+    transform: translate(-50%, -50%);
   }
 
-  .ambient-ring-turn,
-  .ambient-dot-outer {
-    transform-origin: 500px 500px;
-  }
+  .ambient-orbit-track--1 {
+    --ambient-ring-start: -16deg;
+    --ambient-dot-start: 0deg;
+    --ambient-dot-inner-start: 0deg;
+    --ambient-dot-outer-radius: max(31vw, 217px);
+    --ambient-dot-inner-radius: max(11vw, 77px);
 
-  .ambient-ring-turn--1 {
     animation: ambient-turn-clockwise 262s linear infinite;
   }
 
-  .ambient-ring-turn--2 {
+  .ambient-orbit-track--2 {
+    --ambient-ring-start: 20deg;
+    --ambient-dot-start: 120deg;
+    --ambient-dot-inner-start: -240deg;
+    --ambient-dot-outer-radius: max(31.5vw, 220.5px);
+    --ambient-dot-inner-radius: max(4.5vw, 31.5px);
+
     animation: ambient-turn-counterclockwise 218s linear infinite;
   }
 
-  .ambient-ring-turn--3 {
+  .ambient-orbit-track--3 {
+    --ambient-ring-start: 5deg;
+    --ambient-dot-start: 240deg;
+    --ambient-dot-inner-start: -480deg;
+    --ambient-dot-outer-radius: max(31vw, 217px);
+    --ambient-dot-inner-radius: max(17vw, 119px);
+
     animation: ambient-turn-clockwise 187s linear infinite;
   }
 
-  .ambient-ring-turn--4 {
+  .ambient-orbit-track--4 {
+    --ambient-ring-start: 0deg;
+
     animation: ambient-turn-counterclockwise 164s linear infinite;
   }
 
-  .ambient-ring-turn--5 {
+  .ambient-orbit-track--5 {
+    --ambient-ring-start: -34deg;
+
     animation: ambient-turn-clockwise 145s linear infinite;
   }
 
-  .ambient-dot-outer,
-  .ambient-dot-inner {
+  .ambient-dot-outer {
+    position: absolute;
+    inset: 0;
+    transform-origin: center;
+    transform: rotate(var(--ambient-dot-start));
     animation-duration: 71s;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
+    will-change: transform;
+  }
+
+  .ambient-dot-inner {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + var(--ambient-dot-outer-radius));
+    width: 0;
+    height: 0;
+    transform: rotate(var(--ambient-dot-inner-start));
+    animation-duration: 71s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
   }
 
   .ambient-dot-outer--clockwise {
@@ -328,7 +351,7 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
   }
 
   .hero[data-ambient-paused] .ambient-wash-patch,
-  .hero[data-ambient-paused] .ambient-ring-turn,
+  .hero[data-ambient-paused] .ambient-orbit-track,
   .hero[data-ambient-paused] .ambient-dot-outer,
   .hero[data-ambient-paused] .ambient-dot-inner {
     animation-play-state: paused;
@@ -346,61 +369,61 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 
   @keyframes ambient-turn-clockwise {
     from {
-      transform: rotate(0);
+      transform: rotate(var(--ambient-ring-start));
     }
 
     to {
-      transform: rotate(360deg);
+      transform: rotate(calc(var(--ambient-ring-start) + 360deg));
     }
   }
 
   @keyframes ambient-turn-counterclockwise {
     from {
-      transform: rotate(0);
+      transform: rotate(var(--ambient-ring-start));
     }
 
     to {
-      transform: rotate(-360deg);
+      transform: rotate(calc(var(--ambient-ring-start) - 360deg));
     }
   }
 
   @keyframes ambient-dot-outer-clockwise {
     from {
-      transform: rotate(0);
+      transform: rotate(var(--ambient-dot-start));
     }
 
     to {
-      transform: rotate(360deg);
+      transform: rotate(calc(var(--ambient-dot-start) + 360deg));
     }
   }
 
   @keyframes ambient-dot-inner-clockwise {
     from {
-      transform: rotate(0);
+      transform: rotate(var(--ambient-dot-inner-start));
     }
 
     to {
-      transform: rotate(-720deg);
+      transform: rotate(calc(var(--ambient-dot-inner-start) - 720deg));
     }
   }
 
   @keyframes ambient-dot-outer-counterclockwise {
     from {
-      transform: rotate(0);
+      transform: rotate(var(--ambient-dot-start));
     }
 
     to {
-      transform: rotate(-360deg);
+      transform: rotate(calc(var(--ambient-dot-start) - 360deg));
     }
   }
 
   @keyframes ambient-dot-inner-counterclockwise {
     from {
-      transform: rotate(0);
+      transform: rotate(var(--ambient-dot-inner-start));
     }
 
     to {
-      transform: rotate(720deg);
+      transform: rotate(calc(var(--ambient-dot-inner-start) + 720deg));
     }
   }
 
@@ -482,7 +505,7 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 
   @media (prefers-reduced-motion: reduce) {
     .ambient-wash-patch,
-    .ambient-ring-turn,
+    .ambient-orbit-track,
     .ambient-dot-outer,
     .ambient-dot-inner {
       animation: none;

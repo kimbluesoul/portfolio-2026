@@ -58,7 +58,7 @@ test('reduced motion leaves the home ambient layer fully still', async ({
   await page.goto('/');
 
   const animatedParts = page.locator(
-    '.ambient-wash-patch, .ambient-ring-turn, .ambient-dot-outer, .ambient-dot-inner',
+    '.ambient-wash-patch, .ambient-orbit-track, .ambient-dot-outer, .ambient-dot-inner',
   );
   const animationNames = await animatedParts.evaluateAll((elements) =>
     elements.map((element) => getComputedStyle(element).animationName),
@@ -83,7 +83,7 @@ test('home ambient animations pause after the hero leaves the viewport', async (
     'data-ambient-paused',
     '',
   );
-  await expect(page.locator('.ambient-ring-turn').first()).toHaveCSS(
+  await expect(page.locator('.ambient-orbit-track').first()).toHaveCSS(
     'animation-play-state',
     'paused',
   );

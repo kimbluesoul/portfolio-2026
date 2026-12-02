@@ -22,7 +22,7 @@ Home only. Case pages, Resume and 404 do not get it.
 | Layout | Absolutely positioned. Hero height, the 390 height gates and CLS must not change. |
 
 ## Wash
-Painted with `radial-gradient` (no `filter: blur`). Over `--color-bg-canvas` (`#f3f3f3`), the whole wash layer has **opacity 0.47**.
+Painted with `radial-gradient(closest-side, colour 0%, color-mix(in srgb, colour 50%, transparent) 45%, transparent 100%)` (no `filter: blur`). The `closest-side` sizing makes every patch reach full transparency at its box edge at every viewport width. Over `--color-bg-canvas` (`#f3f3f3`), the whole wash layer has **opacity 0.47**.
 
 | Patch | Colour | Size (of the layer box) | Centre (of the layer box) | Drift period |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Painted with `radial-gradient` (no `filter: blur`). Over `--color-bg-canvas` (`#
 | B | `#e4d9ff` | 45 % × 55 % | 18 %, 58 % | 32 s, reverse |
 | C | `#d6ecff` | 40 % × 45 % | 75 %, 78 % | 38 s |
 
-Each patch is an ellipse that is solid at its centre and transparent at its edge. Drift: `transform: translate(4%, 6%) scale(1.08)` and back (`alternate`, `ease-in-out`, infinite).
+Each patch is an ellipse that is solid at its centre, passes through a 50 % colour mix at 45 %, and reaches full transparency at its closest box edge. Drift: `transform: translate(4%, 6%) scale(1.08)` and back (`alternate`, `ease-in-out`, infinite).
 
 ## Orbits
 Centre: **68 % across, 45 % down** the hero box (to the right of the headline, so lines pass behind the text but never sit densely on it). Size base `B = max(viewport width, 700 px)`. At 390 the same rule applies; the right part of the rings simply leaves the screen.
@@ -43,12 +43,12 @@ Centre: **68 % across, 45 % down** the hero box (to the right of the headline, s
 | 4 | 0.30 B | 0.30 B | 0° | counter-clockwise | 164 s | no |
 | 5 | 0.52 B | 0.24 B | −34° | clockwise | 145 s | no |
 
-- Line: 1 px (non-scaling), colour `--blue-600` (`#1f3bd6`) at **opacity 0.21**.
-- Dot: 5.2 px diameter, `--blue-600` at **opacity 0.46**. Besides turning with its ring, each dot travels once around its ellipse every **71 s**, in the ring's direction.
+- Line: 1 px, colour `--blue-600` (`#1f3bd6`) at **opacity 0.14**.
+- Dot: 5.2 px diameter, `--blue-600` at **opacity 0.30**. Besides turning with its ring, each dot travels once around its ellipse every **71 s**, in the ring's direction.
 - The ellipses must stay true ellipses (no visible wobble or pulse).
 
 ## Motion rules (ARCHITECTURE §8)
-- CSS only. No canvas, no new script, no animation library. Animate `transform` (and nothing else). Markup is inline HTML / SVG in the hero.
+- CSS only. No canvas, no new script, no animation library. Each orbit is a B × B HTML `div` that rotates with `transform`; its inline SVG ellipse stays still and does not use `vector-effect`. Each dot uses nested HTML `div`s: the outer radius is `(a + b) / 2` and turns once every 71 s in the ring direction; the inner radius is `(a - b) / 2` and turns twice as fast in the opposite direction relative to the outer layer. Animate `transform` (and nothing else), and add `will-change: transform` to every moving element.
 - First paint shows the layer already at its start pose; nothing fades in on load, and the layer must never delay or become the LCP element.
 - `prefers-reduced-motion: reduce`: layer visible, every animation off (start pose).
 - Pause all its animations while the hero is off screen, using the signal `<featured-reveal>` already keeps for the 「瞬間」 loop (extend it to the hero if needed).
