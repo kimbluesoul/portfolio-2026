@@ -12,6 +12,93 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 ---
 
 <section class="hero" aria-labelledby="home-heading">
+  <div class="home-ambient" aria-hidden="true">
+    <div class="ambient-wash">
+      <div class="ambient-wash-position ambient-wash-position--a">
+        <div class="ambient-wash-patch ambient-wash-patch--a"></div>
+      </div>
+      <div class="ambient-wash-position ambient-wash-position--b">
+        <div class="ambient-wash-patch ambient-wash-patch--b"></div>
+      </div>
+      <div class="ambient-wash-position ambient-wash-position--c">
+        <div class="ambient-wash-patch ambient-wash-patch--c"></div>
+      </div>
+    </div>
+    <div class="ambient-hero-box">
+      <div class="ambient-orbit-stage">
+        <div class="ambient-orbit-track ambient-orbit-track--1">
+          <svg class="ambient-orbit" focusable="false">
+            <ellipse
+              class="ambient-ring-line"
+              cx="50%"
+              cy="50%"
+              rx="42%"
+              ry="20%"
+            />
+          </svg>
+          <div class="ambient-dot-outer ambient-dot-outer--clockwise">
+            <div class="ambient-dot-inner ambient-dot-inner--clockwise">
+              <div class="ambient-orbit-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--2">
+          <svg class="ambient-orbit" focusable="false">
+            <ellipse
+              class="ambient-ring-line"
+              cx="50%"
+              cy="50%"
+              rx="36%"
+              ry="27%"
+            />
+          </svg>
+          <div class="ambient-dot-outer ambient-dot-outer--counterclockwise">
+            <div class="ambient-dot-inner ambient-dot-inner--counterclockwise">
+              <div class="ambient-orbit-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--3">
+          <svg class="ambient-orbit" focusable="false">
+            <ellipse
+              class="ambient-ring-line"
+              cx="50%"
+              cy="50%"
+              rx="48%"
+              ry="14%"
+            />
+          </svg>
+          <div class="ambient-dot-outer ambient-dot-outer--clockwise">
+            <div class="ambient-dot-inner ambient-dot-inner--clockwise">
+              <div class="ambient-orbit-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--4">
+          <svg class="ambient-orbit" focusable="false">
+            <ellipse
+              class="ambient-ring-line"
+              cx="50%"
+              cy="50%"
+              rx="30%"
+              ry="30%"
+            />
+          </svg>
+        </div>
+        <div class="ambient-orbit-track ambient-orbit-track--5">
+          <svg class="ambient-orbit" focusable="false">
+            <ellipse
+              class="ambient-ring-line"
+              cx="50%"
+              cy="50%"
+              rx="52%"
+              ry="24%"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="hero-copy">
     <p class="hero-eyebrow">{eyebrow}</p>
     <h1 id="home-heading">
@@ -31,12 +118,313 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
 
 <style>
   .hero {
+    position: relative;
     width: min(
       calc(100% - (2 * var(--layout-page-gutter))),
       var(--layout-home-max)
     );
     margin-inline: auto;
     padding-block: var(--space-9) var(--space-12);
+  }
+
+  .home-ambient {
+    position: absolute;
+    z-index: 0;
+    inset-block: calc(var(--header-height) * -1) calc(var(--space-2) * -1);
+    inset-inline-start: 50%;
+    width: 100vw;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, var(--black) 70%, transparent 100%);
+    transform: translateX(-50%);
+  }
+
+  .ambient-wash {
+    position: absolute;
+    inset: 0;
+    opacity: var(--opacity-home-ambient-wash);
+  }
+
+  .ambient-wash-position {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+
+  .ambient-wash-position--a {
+    top: 25%;
+    left: 72%;
+    width: 55%;
+    height: 60%;
+  }
+
+  .ambient-wash-position--b {
+    top: 58%;
+    left: 18%;
+    width: 45%;
+    height: 55%;
+  }
+
+  .ambient-wash-position--c {
+    top: 78%;
+    left: 75%;
+    width: 40%;
+    height: 45%;
+  }
+
+  .ambient-wash-patch {
+    width: 100%;
+    height: 100%;
+    animation: ambient-wash-drift 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .ambient-wash-patch--a {
+    background: radial-gradient(
+      closest-side,
+      var(--color-home-ambient-wash-a) 0%,
+      color-mix(in srgb, var(--color-home-ambient-wash-a) 50%, transparent) 45%,
+      transparent 100%
+    );
+  }
+
+  .ambient-wash-patch--b {
+    background: radial-gradient(
+      closest-side,
+      var(--color-home-ambient-wash-b) 0%,
+      color-mix(in srgb, var(--color-home-ambient-wash-b) 50%, transparent) 45%,
+      transparent 100%
+    );
+    animation-duration: 32s;
+    animation-direction: alternate-reverse;
+  }
+
+  .ambient-wash-patch--c {
+    background: radial-gradient(
+      closest-side,
+      var(--color-home-ambient-wash-c) 0%,
+      color-mix(in srgb, var(--color-home-ambient-wash-c) 50%, transparent) 45%,
+      transparent 100%
+    );
+    animation-duration: 38s;
+  }
+
+  .ambient-hero-box {
+    position: absolute;
+    inset-block: var(--header-height) var(--space-2);
+    inset-inline: 0;
+  }
+
+  .ambient-orbit-stage {
+    --ambient-orbit-size: max(100vw, 700px);
+
+    position: absolute;
+    top: 45%;
+    left: 68%;
+    width: var(--ambient-orbit-size);
+    height: var(--ambient-orbit-size);
+    transform: translate(-50%, -50%);
+  }
+
+  .ambient-orbit-track,
+  .ambient-orbit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ambient-orbit-track {
+    transform-origin: center;
+    transform: rotate(var(--ambient-ring-start));
+    will-change: transform;
+  }
+
+  .ambient-orbit {
+    overflow: visible;
+  }
+
+  .ambient-ring-line {
+    fill: none;
+    stroke: var(--color-home-ambient-orbit);
+    stroke-opacity: var(--opacity-home-ambient-orbit-line);
+    stroke-width: 1px;
+  }
+
+  .ambient-orbit-dot {
+    position: absolute;
+    top: 0;
+    left: var(--ambient-dot-inner-radius);
+    width: 5.2px;
+    height: 5.2px;
+    border-radius: 50%;
+    background: var(--color-home-ambient-orbit);
+    opacity: var(--opacity-home-ambient-orbit-dot);
+    transform: translate(-50%, -50%);
+  }
+
+  .ambient-orbit-track--1 {
+    --ambient-ring-start: -16deg;
+    --ambient-dot-start: 0deg;
+    --ambient-dot-inner-start: 0deg;
+    --ambient-dot-outer-radius: max(31vw, 217px);
+    --ambient-dot-inner-radius: max(11vw, 77px);
+
+    animation: ambient-turn-clockwise 262s linear infinite;
+  }
+
+  .ambient-orbit-track--2 {
+    --ambient-ring-start: 20deg;
+    --ambient-dot-start: 120deg;
+    --ambient-dot-inner-start: -240deg;
+    --ambient-dot-outer-radius: max(31.5vw, 220.5px);
+    --ambient-dot-inner-radius: max(4.5vw, 31.5px);
+
+    animation: ambient-turn-counterclockwise 218s linear infinite;
+  }
+
+  .ambient-orbit-track--3 {
+    --ambient-ring-start: 5deg;
+    --ambient-dot-start: 240deg;
+    --ambient-dot-inner-start: -480deg;
+    --ambient-dot-outer-radius: max(31vw, 217px);
+    --ambient-dot-inner-radius: max(17vw, 119px);
+
+    animation: ambient-turn-clockwise 187s linear infinite;
+  }
+
+  .ambient-orbit-track--4 {
+    --ambient-ring-start: 0deg;
+
+    animation: ambient-turn-counterclockwise 164s linear infinite;
+  }
+
+  .ambient-orbit-track--5 {
+    --ambient-ring-start: -34deg;
+
+    animation: ambient-turn-clockwise 145s linear infinite;
+  }
+
+  .ambient-dot-outer {
+    position: absolute;
+    inset: 0;
+    transform-origin: center;
+    transform: rotate(var(--ambient-dot-start));
+    animation-duration: 71s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
+
+  .ambient-dot-inner {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + var(--ambient-dot-outer-radius));
+    width: 0;
+    height: 0;
+    transform: rotate(var(--ambient-dot-inner-start));
+    animation-duration: 71s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
+
+  .ambient-dot-outer--clockwise {
+    animation-name: ambient-dot-outer-clockwise;
+  }
+
+  .ambient-dot-inner--clockwise {
+    animation-name: ambient-dot-inner-clockwise;
+  }
+
+  .ambient-dot-outer--counterclockwise {
+    animation-name: ambient-dot-outer-counterclockwise;
+  }
+
+  .ambient-dot-inner--counterclockwise {
+    animation-name: ambient-dot-inner-counterclockwise;
+  }
+
+  .hero-copy,
+  .credentials {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero[data-ambient-paused] .ambient-wash-patch,
+  .hero[data-ambient-paused] .ambient-orbit-track,
+  .hero[data-ambient-paused] .ambient-dot-outer,
+  .hero[data-ambient-paused] .ambient-dot-inner {
+    animation-play-state: paused;
+  }
+
+  @keyframes ambient-wash-drift {
+    from {
+      transform: translate(0, 0) scale(1);
+    }
+
+    to {
+      transform: translate(4%, 6%) scale(1.08);
+    }
+  }
+
+  @keyframes ambient-turn-clockwise {
+    from {
+      transform: rotate(var(--ambient-ring-start));
+    }
+
+    to {
+      transform: rotate(calc(var(--ambient-ring-start) + 360deg));
+    }
+  }
+
+  @keyframes ambient-turn-counterclockwise {
+    from {
+      transform: rotate(var(--ambient-ring-start));
+    }
+
+    to {
+      transform: rotate(calc(var(--ambient-ring-start) - 360deg));
+    }
+  }
+
+  @keyframes ambient-dot-outer-clockwise {
+    from {
+      transform: rotate(var(--ambient-dot-start));
+    }
+
+    to {
+      transform: rotate(calc(var(--ambient-dot-start) + 360deg));
+    }
+  }
+
+  @keyframes ambient-dot-inner-clockwise {
+    from {
+      transform: rotate(var(--ambient-dot-inner-start));
+    }
+
+    to {
+      transform: rotate(calc(var(--ambient-dot-inner-start) - 720deg));
+    }
+  }
+
+  @keyframes ambient-dot-outer-counterclockwise {
+    from {
+      transform: rotate(var(--ambient-dot-start));
+    }
+
+    to {
+      transform: rotate(calc(var(--ambient-dot-start) - 360deg));
+    }
+  }
+
+  @keyframes ambient-dot-inner-counterclockwise {
+    from {
+      transform: rotate(var(--ambient-dot-inner-start));
+    }
+
+    to {
+      transform: rotate(calc(var(--ambient-dot-inner-start) + 720deg));
+    }
   }
 
   .hero-copy {
@@ -112,6 +500,15 @@ const { credentials, eyebrow, heading, introduction } = Astro.props;
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-4) var(--space-16);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-wash-patch,
+    .ambient-orbit-track,
+    .ambient-dot-outer,
+    .ambient-dot-inner {
+      animation: none;
     }
   }
 </style>
