@@ -1237,7 +1237,7 @@ test('390 case hero and next project match the mobile Figma geometry', async ({
   await expect(backLink).toHaveCSS('justify-self', 'center');
   expect((backBox?.x ?? 0) + (backBox?.width ?? 0) / 2).toBeCloseTo(195, 0);
   await expect(hero.locator('h1')).toHaveCSS('font-size', '76px');
-  await expect(hero.locator('h1')).toHaveCSS('letter-spacing', '-3.04px');
+  await expect(hero.locator('h1')).toHaveCSS('letter-spacing', '-1.52px');
   expect(
     await headline.evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBe(true);
@@ -1989,7 +1989,7 @@ test('390 Hwa Fong uses its project title size', async ({ page }, testInfo) => {
   await page.goto('/work/hwa-fong/');
   const title = page.locator('.case-hero h1');
   await expect(title).toHaveCSS('font-size', '56px');
-  await expect(title).toHaveCSS('letter-spacing', '-2.24px');
+  await expect(title).toHaveCSS('letter-spacing', '-1.12px');
 });
 
 // #33: Links cards (465:716 / 476:1906) and the Next row (360:1590 / 476:1929).
@@ -2313,7 +2313,7 @@ test('390 home premium type matches the approved geometry', async ({
   expect(geometry.label.fontSize).toBeCloseTo(12, 1);
   expect(geometry.label.fontWeight).toBe('500');
   expect(geometry.label.letterSpacing).toBeCloseTo(1.68, 2);
-  expect(geometry.label.color).toBe('rgb(92, 92, 92)');
+  expect(geometry.label.color).toBe('rgb(93, 100, 117)');
   expect(geometry.heading.fontSize).toBeCloseTo(42, 1);
   expect(geometry.heading.lines).toBeCloseTo(3, 1);
   expect(geometry.gaps.labelToHeading).toBeCloseTo(14, 0);

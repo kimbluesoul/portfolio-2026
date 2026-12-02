@@ -63,14 +63,15 @@ describe('ADR-0012 layout features', () => {
 
 describe('weightedText', () => {
   const html = `<html><head><title>標題列</title></head><body>
-    <h1>設計畫面</h1><p>內文</p><ul><li>已上線</li></ul>
+    <div class="hero-copy"><h1>設計畫面</h1></div><p>內文</p><ul><li>已上線</li></ul>
     <p class="next-meta" data-astro-cid-x>健身房 <span class="next-meta-separator">·</span> 品牌網站</p>
     <script>const ignored = '腳本';</script></body></html>`;
   const text = weightedText(html);
 
-  it('assigns headings to 700 and tag chips to 400', () => {
-    expect(text[700]).toContain('設計畫面');
-    expect(text[700]).not.toContain('內文');
+  it('assigns home/case headings to 500 and tag chips to 400', () => {
+    expect(text[500]).toContain('設計畫面');
+    expect(text[500]).not.toContain('內文');
+    expect(text[700]).not.toContain('設計畫面');
     expect(text[400]).toContain('已上線');
   });
 
@@ -96,18 +97,26 @@ describe('weightedText', () => {
           <dl class="hero-stats"><div><dt>STATUS</dt><dd>已上線</dd></div></dl>
         </section>
         <section class="case-section"><p class="case-eyebrow">OVERVIEW</p>
+          <h2>核心概念</h2>
           <figure><img src="a.jpg" alt="圖說"><figcaption><strong>遊戲列表</strong>說明</figcaption></figure>
         </section>
       </article>
+      <div class="resume-page"><h1>個人履歷</h1></div>
       <dl><dd>清單</dd></dl>
       <footer><strong>頁尾</strong></footer></body>`;
     const weighted = weightedText(caseHtml);
 
     expect(weighted[400]).toContain('所有作品');
     expect(weighted[700]).toContain('線上娛樂平台');
-    expect(weighted[700]).toContain('跨裝置');
-    expect(weighted[700]).toContain('已上線');
+    expect(weighted[500]).toContain('跨裝置');
+    expect(weighted[500]).toContain('已上線');
+    expect(weighted[500]).toContain('核心概念');
+    expect(weighted[700]).not.toContain('跨裝置');
+    expect(weighted[700]).not.toContain('已上線');
+    expect(weighted[700]).not.toContain('核心概念');
     expect(weighted[700]).toContain('遊戲列表');
+    expect(weighted[700]).toContain('個人履歷');
+    expect(weighted[500]).not.toContain('個人履歷');
     expect(weighted[700]).not.toContain('說明');
     expect(weighted[700]).not.toContain('STATUS');
     expect(weighted[700]).not.toContain('清單');
@@ -121,33 +130,46 @@ describe('criticalWeightedText', () => {
   it('extracts only the marked subtree while preserving weight rules', () => {
     const text = criticalWeightedText(`<body>
       <section class="case-section case-hero" data-font-critical>
-        <h1>關鍵標題</h1><p>關鍵內文</p>
+        <div class="hero-copy"><h1>關鍵標題</h1></div><p class="case-eyebrow">關鍵標籤</p><p>關鍵內文</p>
       </section>
-      <section><h2>延後標題</h2><p>延後內文</p></section>
+      <section class="case-study"><h2>延後標題</h2><p>延後內文</p></section>
     </body>`);
 
     expect(text[400]).toContain('關鍵標題');
     expect(text[400]).toContain('關鍵內文');
     expect(text[400]).not.toContain('延後');
-    expect(text[700]).toContain('關鍵標題');
-    expect(text[700]).not.toContain('關鍵內文');
+    expect(text[500]).toContain('關鍵標題');
+    expect(text[500]).not.toContain('關鍵內文');
+    expect(text[700]).toContain('關鍵標籤');
+    expect(text[700]).not.toContain('關鍵標題');
   });
 });
 
 describe('weight selectors', () => {
-  it('lists every Chinese 700 use found in the 2026-11-02 audit', () => {
-    expect(WEIGHT_SELECTORS[700]).toEqual(
+  it('lists every Chinese 500 heading selector and keeps bold accents in 700', () => {
+    expect(WEIGHT_SELECTORS[500]).toEqual(
       expect.arrayContaining([
-        'h1',
-        'h2',
-        'h3',
-        '.case-study strong',
+        '.hero-copy h1',
+        '.about-intro h2',
+        '.card-heading',
+        '.card-heading h3',
         '.hero-headline',
         '.hero-stats dd',
         '.story-title',
+        '.case-study h2',
+        '.case-study h3',
+      ]),
+    );
+    expect(WEIGHT_SELECTORS[700]).toEqual(
+      expect.arrayContaining([
+        '.resume-page h1',
+        '.resume-page h2',
+        '.resume-page h3',
+        '.case-study strong',
         '.pending-label',
         '.case-hero .case-eyebrow',
         '.next-arrow',
+        '.link-eyebrow',
       ]),
     );
   });
