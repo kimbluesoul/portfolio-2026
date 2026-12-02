@@ -2,7 +2,8 @@
 
 > A status index, not a log (adopted 2026-11-05). Every agent reads it first and updates it when project state changes. Details live in specs, ADRs, ARCHITECTURE, and the PRs; link to them instead of copying them here. The M0–M2 implementation notes that used to be here are in the git history of this file (before PR #72).
 
-## Status (2026-12-01)
+## Status (2026-12-02)
+- **Home ambient layer** (PO 2026-12-02, spec #133, implementation #134): soft colour wash plus five slowly turning orbit lines behind the Home hero, preset 「輕柔」 from the prototype. After the PO preview check: wash patches fade fully at their edges (closest-side), orbits rotate as HTML layers (no SVG repaint), lines 0.14 / dots 0.30. Home only; reduced motion keeps it still.
 - **Positioning copy** (PO 2026-11-30 → 12-01): 88Win Overview rewritten as problem → rebuild → result with real numbers (#126: 6 brand templates, a new brand in about a week instead of a month); resume trimmed (#127). #128 updated the Home introduction, FOCUS (adds 設計系統) and About (three paragraphs; the third says the PO designed the site and built it with AI), and added the device trade-off and fewer revision rounds to 88Win. Claude updated Figma `803:1799` / `803:1883` / `360:251` / `475:953`. The job title stays UI designer; "product" shows through the system work, not the title (PO).
 - **Home premium pass B** (PO 2026-11-30, spec #123, implementation #124): clicking a Home card morphs its media into the case hero (800 ms); Back and the 「← 所有作品」 links play it in reverse; every other navigation is a 280 ms crossfade; reduced motion and Firefox switch instantly. Native cross-document View Transitions, no library.
 - **Home premium pass A** (PO 2026-11-30, spec #119 / #121, implementation #120): larger Home display type. The PO found the Figma 142 / 96 px too large on the preview and picked option C: Home headline 104 px, About heading 70 px at 1920; 390 stays 42 / 35. Claude updated Figma `803:1799` to 104 / 70 the same day.
@@ -28,7 +29,7 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-1. **Home premium pass is done** (a: #119–#122 display type; b: #123 / #124 page transitions) and **the positioning copy is done** (#126–#128, see Status). Rejected: smooth-scroll library (ADR-0007), cursor follower. No open work: treat the site as done unless the Product Owner brings a new goal or content.
+1. **Home premium pass is done** (a: #119–#122 display type; b: #123 / #124 page transitions) **the positioning copy is done** (#126–#128) and **the Home ambient layer is done** (#133 / #134, see Status). Rejected: smooth-scroll library (ADR-0007), cursor follower. No open work: treat the site as done unless the Product Owner brings a new goal or content.
 2. Optional: the backlog below, one Codex brief at a time, only if the Product Owner wants it.
 
 ## Next owner and next action
@@ -56,6 +57,8 @@
 | #124 P3 | `BaseLayout.astro`: the page-transition head script is one minified line; add a short comment naming `pageswap` / `pagereveal` and the URL rule |
 | #124 P3 | `page-transitions.spec.ts`: the first test reads the hero's `case-media` name after the URL change; on a slow runner the 800 ms transition may already be over. If it flakes, record the name inside the pagereveal probe |
 | #113 P3 | `featured-reveal.ts`: finds the hero by the `.hero` class and owns the headline's off-screen observer; a data attribute and a separate small element would keep the boundaries clearer |
+| #134 P3 | `HomeHero.astro` `.ambient-hero-box`: the orbit centre is 68 % of the viewport width, the spec says 68 % of the hero box (about 35 px further right at 1920). PO accepted the look; align only if the PO asks |
+| #134 P3 | `featured-reveal.ts`: the ambient pause follows the headline leaving the screen, not the whole hero; the lower part of the layer may be visible while paused. Not noticeable at these speeds |
 
 ## Recorded decisions
 Decisions live where they apply. Start here:
