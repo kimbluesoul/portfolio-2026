@@ -86,6 +86,48 @@ test.describe('390 phone fan', () => {
     await expect(page).toHaveURL(/\/work\/hwa-fong\/$/);
   });
 
+  test('steps with prev and next arrows, keeps focus, and lowers mobile orbit line opacity', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const prev = fan(page).getByRole('button', { name: '上一件作品' });
+    const next = fan(page).getByRole('button', { name: '下一件作品' });
+    await expect(prev).toBeVisible();
+    await expect(next).toBeVisible();
+    await expect(prev).toBeEnabled();
+    await expect(next).toBeEnabled();
+
+    const prevBox = await prev.boundingBox();
+    const nextBox = await next.boundingBox();
+    expect(prevBox?.width).toBeCloseTo(44, 0);
+    expect(prevBox?.height).toBeCloseTo(44, 0);
+    expect(nextBox?.width).toBeCloseTo(44, 0);
+    expect(nextBox?.height).toBeCloseTo(44, 0);
+    expect(prevBox!.x + prevBox!.width / 2).toBeCloseTo(113, 0);
+    expect(prevBox!.y + prevBox!.height / 2).toBeCloseTo(684, 0);
+    expect(nextBox!.x + nextBox!.width / 2).toBeCloseTo(277, 0);
+    expect(nextBox!.y + nextBox!.height / 2).toBeCloseTo(684, 0);
+
+    await next.tap();
+    await atIndex(page, 1);
+    await prev.tap();
+    await atIndex(page, 0);
+    await prev.tap();
+    await atIndex(page, 6);
+
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await atIndex(page, 0);
+    await expect(next).toBeFocused();
+    await expect(page).toHaveURL(/\/$/);
+
+    const orbitOpacity = await page
+      .locator('.ambient-ring-line')
+      .first()
+      .evaluate((line) => getComputedStyle(line).strokeOpacity);
+    expect(orbitOpacity).toBe('0.08');
+  });
+
   test('uses roving focus and native activation with reduced motion', async ({
     page,
   }) => {
@@ -222,6 +264,7 @@ test.describe('390 phone fan', () => {
       await expect(staticPage.getByRole('heading', { level: 1 })).toHaveCount(
         1,
       );
+      await expect(fan(staticPage).getByRole('button')).toHaveCount(0);
     } finally {
       await staticContext.close();
     }
@@ -280,4 +323,9 @@ test('desktop shows one heading and never requests a fan image', async ({
   expect(fanSources.length).toBeGreaterThan(0);
   expect(fanSources.filter((url) => requests.has(url))).toEqual([]);
   expect([...requests].filter((url) => url.includes('fan-card'))).toEqual([]);
+  const orbitOpacity = await page
+    .locator('.ambient-ring-line')
+    .first()
+    .evaluate((line) => getComputedStyle(line).strokeOpacity);
+  expect(orbitOpacity).toBe('0.14');
 });

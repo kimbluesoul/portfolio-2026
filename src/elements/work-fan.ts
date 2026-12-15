@@ -5,6 +5,7 @@ const RELEASE_SPEED = 0.3;
 const VELOCITY_WINDOW = 80;
 const STEP_DURATION = 800;
 const CAPTION_FADE = 140;
+const PRESS_DURATION = 120;
 const WHEEL_IDLE = 180;
 
 // Offsets from the viewport centre, page y, clockwise degrees, opacity.
@@ -38,6 +39,7 @@ const clamp = (value: number, min: number, max: number) =>
 class WorkFan extends HTMLElement {
   private cards: HTMLAnchorElement[] = [];
   private dots: HTMLElement[] = [];
+  private arrows: HTMLButtonElement[] = [];
   private stage: HTMLElement | null = null;
   private caption: HTMLAnchorElement | null = null;
   private listeners?: AbortController;
@@ -46,6 +48,7 @@ class WorkFan extends HTMLElement {
   private index = 0;
   private captionIndex = 0;
   private captionTimer = 0;
+  private pressTimers = new Map<HTMLButtonElement, number>();
   private frame = 0;
   private wheelTime = -Infinity;
   private gesture: Gesture | null = null;
@@ -57,11 +60,16 @@ class WorkFan extends HTMLElement {
     this.stage = this.querySelector('.fan-cards');
     this.cards = Array.from(this.querySelectorAll('[data-fan-card]'));
     this.dots = Array.from(this.querySelectorAll('[data-fan-dot]'));
+    this.arrows = Array.from(this.querySelectorAll('[data-fan-step]'));
     this.caption = this.querySelector('[data-fan-caption]');
     if (!this.stage || !this.cards.length) return;
 
     this.listeners = new AbortController();
     const { signal } = this.listeners;
+    this.arrows.forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', this.onArrowClick, { signal });
+    });
     this.addEventListener('pointerdown', this.onPointerDown, { signal });
     window.addEventListener('pointermove', this.onPointerMove, { signal });
     window.addEventListener('pointerup', this.onPointerEnd, { signal });
@@ -91,6 +99,14 @@ class WorkFan extends HTMLElement {
     this.listeners?.abort();
     cancelAnimationFrame(this.frame);
     clearTimeout(this.captionTimer);
+    this.pressTimers.forEach((timer, button) => {
+      clearTimeout(timer);
+      button.removeAttribute('data-pressed');
+    });
+    this.pressTimers.clear();
+    this.arrows.forEach((button) => {
+      button.hidden = true;
+    });
     this.frame = 0;
     this.gesture = null;
     this.step = null;
@@ -308,6 +324,24 @@ class WorkFan extends HTMLElement {
     event.preventDefault();
     const target = this.position + this.slotFor(index);
     this.moveTo(target, this.stage?.contains(document.activeElement));
+  };
+
+  private onArrowClick = (event: MouseEvent) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const delta = Number(button.dataset.fanStep);
+    if (!delta || this.gesture?.axis === 'horizontal') return;
+    clearTimeout(this.pressTimers.get(button));
+    if (!this.motion.matches) {
+      button.setAttribute('data-pressed', '');
+      this.pressTimers.set(
+        button,
+        window.setTimeout(() => {
+          button.removeAttribute('data-pressed');
+          this.pressTimers.delete(button);
+        }, PRESS_DURATION),
+      );
+    }
+    this.moveTo((this.step?.to ?? Math.round(this.position)) + delta, false);
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
