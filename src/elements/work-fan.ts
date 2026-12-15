@@ -19,6 +19,17 @@ const KEYFRAMES = [
   [35, 764, -15, 0],
 ] as const;
 
+// Absolute centres in the 1920px design. Higher slots paint last.
+const DESKTOP = [
+  [1520, -130, 39, 0],
+  [1430, 130, 26, 1],
+  [1370, 380, 13, 1],
+  [1330, 630, 0, 1],
+  [1360, 880, -13, 1],
+  [1420, 1130, -26, 1],
+  [1510, 1390, -39, 0],
+] as const;
+
 interface Gesture {
   id: number;
   x: number;
@@ -44,6 +55,12 @@ class WorkFan extends HTMLElement {
   private caption: HTMLAnchorElement | null = null;
   private listeners?: AbortController;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
+  private desktop = matchMedia('(width >= 48rem)');
+  private list: HTMLElement | null = null;
+  private hero: HTMLElement | null = null;
+  private copy: HTMLElement | null = null;
+  private live: HTMLElement | null = null;
+  private observer?: IntersectionObserver;
   private position = 0;
   private index = 0;
   private captionIndex = 0;
@@ -64,6 +81,21 @@ class WorkFan extends HTMLElement {
     this.caption = this.querySelector('[data-fan-caption]');
     if (!this.stage || !this.cards.length) return;
 
+    this.hero = this.closest('.phone-hero');
+    this.copy = this.hero?.querySelector('.phone-copy') ?? null;
+    this.live = this.querySelector('.desktop-caption');
+    this.list = document.getElementById('work');
+    const headline = this.copy?.querySelector('h1');
+    if (headline) {
+      this.observer = new IntersectionObserver(([entry]) => {
+        this.closest('.hero')?.toggleAttribute(
+          'data-ambient-paused',
+          !entry?.isIntersecting,
+        );
+      });
+      this.observer.observe(headline);
+    }
+
     this.listeners = new AbortController();
     const { signal } = this.listeners;
     this.arrows.forEach((button) => {
@@ -83,20 +115,23 @@ class WorkFan extends HTMLElement {
       { signal },
     );
     this.addEventListener('click', this.onClick, { capture: true, signal });
-    this.stage.addEventListener('keydown', this.onKeyDown, { signal });
+    this.addEventListener('keydown', this.onKeyDown, { signal });
     this.stage.addEventListener('wheel', this.onWheel, {
       passive: false,
       signal,
     });
     this.motion.addEventListener('change', this.onMotionChange, { signal });
 
-    // The server already paints position zero. Reapply a pose only if this
-    // instance is reconnecting after an interaction.
-    if (this.position !== 0) this.render();
+    this.desktop.addEventListener('change', this.onLayout, { signal });
+    window.addEventListener('resize', this.onScroll, { signal });
+    window.addEventListener('scroll', this.onScroll, { signal, passive: true });
+    this.onLayout();
   }
 
   disconnectedCallback() {
     this.listeners?.abort();
+    this.observer?.disconnect();
+    this.restoreList();
     cancelAnimationFrame(this.frame);
     clearTimeout(this.captionTimer);
     this.pressTimers.forEach((timer, button) => {
@@ -114,6 +149,7 @@ class WorkFan extends HTMLElement {
     this.suppressClick = false;
     this.removeAttribute('data-moving');
     this.caption?.removeAttribute('data-fading');
+    this.live?.removeAttribute('data-fading');
     this.showCaption(this.index);
   }
 
@@ -122,7 +158,138 @@ class WorkFan extends HTMLElement {
     return half - wrap(this.position - index + half, this.cards.length);
   }
 
+  private onScroll = () => {
+    if (this.desktop.matches && !this.motion.matches) this.queueFrame();
+  };
+
+  private restoreList() {
+    if (!this.list) return;
+    this.list.inert = false;
+    this.list.style.removeProperty('opacity');
+  }
+
+  private onLayout = () => {
+    this.gesture = null;
+    this.suppressClick = false;
+    this.inert = false;
+    this.toggleAttribute(
+      'data-morph',
+      this.desktop.matches && !this.motion.matches,
+    );
+    this.hero?.style.removeProperty('--hero-opacity');
+    this.copy?.style.removeProperty('transform');
+    this.restoreList();
+    for (const card of this.cards) {
+      card.removeAttribute('style');
+      card.removeAttribute('aria-hidden');
+      card.removeAttribute('data-vt-slug');
+      card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
+    }
+    this.render();
+  };
+
+  private get progress() {
+    return this.desktop.matches && !this.motion.matches
+      ? clamp(scrollY / ((1100 * innerWidth) / 1920), 0, 1)
+      : 0;
+  }
+
+  private renderDesktop(p: number) {
+    const unit = innerWidth / 1920;
+    const e = p < 0.5 ? 4 * p ** 3 : 1 - 4 * (1 - p) ** 3;
+    const reveal = clamp(5 * p - 4, 0, 1);
+    const morph = !this.motion.matches;
+    const showList = !morph || p === 1;
+    const active = document.activeElement;
+    // Park focus on the section, never on a disappearing or travelling link.
+    if (
+      (p > 0 && this.contains(active)) ||
+      (!showList && this.list?.contains(active))
+    ) {
+      this.hero?.focus({ preventScroll: true });
+    }
+    this.inert = p > 0;
+    if (this.list) {
+      this.list.inert = !showList;
+      this.list.style.opacity = showList ? '1' : String(reveal);
+    }
+    if (
+      this.hero &&
+      document.activeElement === this.hero &&
+      (p === 0 || p === 1)
+    ) {
+      const target =
+        p === 0 ? this.cards[this.index] : this.list?.querySelector('a');
+      target?.focus({ preventScroll: true });
+    }
+    this.hero?.style.setProperty(
+      '--hero-opacity',
+      String(Math.max(0, 1 - p / 0.45)),
+    );
+    if (this.copy)
+      this.copy.style.transform = `translateY(${-40 * p * unit}px)`;
+
+    this.cards.forEach((card, index) => {
+      const slot = this.slotFor(index);
+      const key = clamp(slot, -3, 3) + 3;
+      const a = DESKTOP[Math.floor(key)]!;
+      const b = DESKTOP[Math.ceil(key)]!;
+      const mix = (axis: 0 | 1 | 2 | 3, end: number) =>
+        (a[axis] + (b[axis] - a[axis]) * (key % 1)) * (1 - e) + end * e;
+      // Target centres in document coordinates, independent of fan order.
+      const column = (index - 1) % 3;
+      const row = Math.floor((index - 1) / 3);
+      const x = mix(0, index ? 368 + column * 592 : 960);
+      const y = mix(1, (index ? 2686 + row * 612 : 1860) - scrollY / unit);
+      const scale = 1 + ((index ? 544 : 1728) / 760 - 1) * e;
+      const opacity = mix(3, 1) * (1 - reveal);
+      card.style.transform = `translate(${(x - 380) * unit}px, ${(y - 237.5) * unit}px) rotate(${mix(2, 0)}deg) scale(${scale})`;
+      card.style.opacity = String(opacity);
+      if (!index) {
+        card.style.clipPath = p
+          ? `inset(${(e * 100) / 6}% 0 round ${(20 * unit) / scale}px)`
+          : '';
+      }
+      const layer = String(Math.floor(slot + 3.5) + 1);
+      if (card.style.zIndex !== layer) card.style.zIndex = layer;
+      const hidden = Math.abs(slot) > 2.5 || !opacity;
+      if (hidden !== card.hasAttribute('aria-hidden')) {
+        if (hidden) card.setAttribute('aria-hidden', 'true');
+        else card.removeAttribute('aria-hidden');
+      }
+      card.toggleAttribute('data-fan-offstage', hidden);
+      if (p === 0 && !card.hasAttribute('data-vt-slug')) {
+        card.dataset.vtSlug = card.pathname.split('/')[2]!;
+        card.querySelector('.media-frame')?.setAttribute('data-vt-media', '');
+      } else if (p > 0 && card.hasAttribute('data-vt-slug')) {
+        card.removeAttribute('data-vt-slug');
+        card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
+      }
+    });
+  }
+
   private render() {
+    if (this.desktop.matches) this.renderDesktop(this.progress);
+    else this.renderPhone();
+
+    const index = wrap(Math.round(this.position), this.cards.length);
+    if (index === this.index) return;
+    this.index = index;
+    this.dataset.index = String(index);
+    this.cards.forEach((card, cardIndex) => {
+      card.tabIndex = cardIndex === index ? 0 : -1;
+      this.dots[cardIndex]?.toggleAttribute('data-active', cardIndex === index);
+    });
+    if (
+      (this.followFocus || this.desktop.matches) &&
+      this.stage?.contains(document.activeElement)
+    ) {
+      this.cards[index]?.focus({ preventScroll: true });
+    }
+    this.fadeCaption();
+  }
+
+  private renderPhone() {
     const slots = this.cards.map((card, index) => ({
       card,
       slot: this.slotFor(index),
@@ -146,19 +313,6 @@ class WorkFan extends HTMLElement {
       card.style.setProperty('--fan-hit', opacity === 0 ? 'none' : 'auto');
       card.toggleAttribute('data-fan-offstage', opacity === 0);
     });
-
-    const index = wrap(Math.round(this.position), this.cards.length);
-    if (index === this.index) return;
-    this.index = index;
-    this.dataset.index = String(index);
-    this.cards.forEach((card, cardIndex) => {
-      card.tabIndex = cardIndex === index ? 0 : -1;
-      this.dots[cardIndex]?.toggleAttribute('data-active', cardIndex === index);
-    });
-    if (this.followFocus && this.stage?.contains(document.activeElement)) {
-      this.cards[index]?.focus({ preventScroll: true });
-    }
-    this.fadeCaption();
   }
 
   private showCaption(index: number) {
@@ -169,6 +323,8 @@ class WorkFan extends HTMLElement {
       card.dataset.title!;
     this.caption.querySelector('[data-fan-label]')!.textContent =
       card.dataset.label!;
+    if (this.live)
+      this.live.querySelector('span')!.textContent = card.dataset.title!;
     this.captionIndex = index;
   }
 
@@ -177,16 +333,19 @@ class WorkFan extends HTMLElement {
     if (this.motion.matches) {
       this.showCaption(this.index);
       this.caption?.removeAttribute('data-fading');
+      this.live?.removeAttribute('data-fading');
       return;
     }
     this.caption?.toggleAttribute(
       'data-fading',
       this.index !== this.captionIndex,
     );
+    this.live?.toggleAttribute('data-fading', this.index !== this.captionIndex);
     if (this.index === this.captionIndex) return;
     this.captionTimer = window.setTimeout(() => {
       this.showCaption(this.index);
       this.caption?.removeAttribute('data-fading');
+      this.live?.removeAttribute('data-fading');
     }, CAPTION_FADE);
   }
 
@@ -196,13 +355,17 @@ class WorkFan extends HTMLElement {
 
   private tick = (now: number) => {
     this.frame = 0;
-    if (this.step) {
+    if (this.step && this.progress > 0) {
+      this.step.from = this.position;
+      this.step.since = now;
+    } else if (this.step) {
       const { from, to, since } = this.step;
       const elapsed = clamp((now - since) / STEP_DURATION, 0, 1);
       this.position = from + (to - from) * (1 - (1 - elapsed) ** 3);
       if (elapsed === 1) this.step = null;
       else this.queueFrame();
     }
+
     this.render();
     this.toggleAttribute(
       'data-moving',
@@ -227,12 +390,14 @@ class WorkFan extends HTMLElement {
   }
 
   private onMotionChange = () => {
+    if (this.desktop.matches) this.onLayout();
     if (!this.motion.matches) return;
     if (this.step) this.moveTo(this.step.to, this.followFocus);
     this.fadeCaption();
   };
 
   private onPointerDown = (event: PointerEvent) => {
+    if (this.desktop.matches) return;
     if (event.button !== 0 || !event.isPrimary || this.gesture) return;
     this.suppressClick = false;
     if (!this.stage?.contains(event.target as Node)) return;
@@ -308,6 +473,10 @@ class WorkFan extends HTMLElement {
   };
 
   private onClick = (event: MouseEvent) => {
+    if (this.progress > 0) {
+      event.preventDefault();
+      return;
+    }
     const card = (event.target as Element).closest<HTMLAnchorElement>(
       '[data-fan-card]',
     );
@@ -327,6 +496,7 @@ class WorkFan extends HTMLElement {
   };
 
   private onArrowClick = (event: MouseEvent) => {
+    if (this.progress > 0) return;
     const button = event.currentTarget as HTMLButtonElement;
     const delta = Number(button.dataset.fanStep);
     if (!delta || this.gesture?.axis === 'horizontal') return;
@@ -345,6 +515,29 @@ class WorkFan extends HTMLElement {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
+    if (this.progress > 0) return;
+    if (this.desktop.matches) {
+      if (
+        event.key === 'Tab' &&
+        !event.shiftKey &&
+        event.target === this.arrows[1] &&
+        this.list?.inert
+      ) {
+        event.preventDefault();
+        this.hero?.focus({ preventScroll: true });
+        window.scrollTo({
+          top: Math.ceil((1100 * innerWidth) / 1920),
+          behavior: 'instant',
+        });
+        return;
+      }
+      if (
+        event.key === 'ArrowUp' ||
+        event.key === 'ArrowDown' ||
+        (event.key === 'Enter' && event.target instanceof HTMLButtonElement)
+      )
+        return;
+    } else if (!this.stage?.contains(event.target as Node)) return;
     const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[
       event.key
     ];
@@ -362,13 +555,20 @@ class WorkFan extends HTMLElement {
   };
 
   private onWheel = (event: WheelEvent) => {
-    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY))
+    if (
+      this.progress > 0 ||
+      event.ctrlKey ||
+      Math.abs(event.deltaX) <= Math.abs(event.deltaY)
+    )
       return;
     event.preventDefault();
     const fresh = event.timeStamp - this.wheelTime > WHEEL_IDLE;
     this.wheelTime = event.timeStamp;
     if (fresh && this.gesture?.axis !== 'horizontal') {
-      this.moveTo(Math.round(this.position) - Math.sign(event.deltaX));
+      this.moveTo(
+        Math.round(this.position) +
+          (this.desktop.matches ? 1 : -1) * Math.sign(event.deltaX),
+      );
     }
   };
 }
