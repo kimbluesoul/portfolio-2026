@@ -917,16 +917,18 @@ const first = cards[0]!;
   @media (width >= 48rem) {
     .hero {
       --unit: calc(100vw / 1920);
+      --borders: calc(2 * var(--header-border-width));
+      --fan-header: calc(var(--header-height) + var(--borders));
 
       width: 100%;
-      height: calc(1080 * var(--unit) - var(--header-height));
+      height: calc(1080 * var(--unit) - var(--fan-header));
       padding: 0;
     }
 
     .phone-hero {
       position: absolute;
       z-index: 1;
-      inset: calc(-1 * var(--header-height)) 0 0;
+      inset: calc(-1 * var(--fan-header)) 0 0;
       overflow: clip;
       pointer-events: none;
     }

@@ -93,7 +93,6 @@ class WorkFan extends HTMLElement {
           !entry?.isIntersecting,
         );
       });
-      this.observer.observe(headline);
     }
 
     this.listeners = new AbortController();
@@ -176,6 +175,11 @@ class WorkFan extends HTMLElement {
       'data-morph',
       this.desktop.matches && !this.motion.matches,
     );
+    this.observer?.disconnect();
+    const headline = this.copy?.querySelector('h1');
+    if (headline && !this.hasAttribute('data-morph')) {
+      this.observer?.observe(headline);
+    }
     this.hero?.style.removeProperty('--hero-opacity');
     this.copy?.style.removeProperty('transform');
     this.restoreList();
@@ -200,6 +204,9 @@ class WorkFan extends HTMLElement {
     const reveal = clamp(5 * p - 4, 0, 1);
     const morph = !this.motion.matches;
     const showList = !morph || p === 1;
+    if (morph) {
+      this.closest('.hero')?.toggleAttribute('data-ambient-paused', p >= 0.45);
+    }
     const active = document.activeElement;
     // Park focus on the section, never on a disappearing or travelling link.
     if (
