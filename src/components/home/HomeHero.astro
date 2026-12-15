@@ -147,6 +147,7 @@ const first = cards[0]!;
           <a
             class="fan-card"
             data-fan-card
+            data-fan-offstage={index === 3 || index === 4 ? '' : undefined}
             data-title={card.title}
             data-label={card.label}
             href={card.href}
@@ -157,7 +158,8 @@ const first = cards[0]!;
               media={{ src: card.image, alt: '', aspectRatio: '1920 / 970' }}
               mediaSlot={fanSlot}
               mobileOnly
-              quality={50}
+              preloadMobile={index >= cards.length - 2}
+              quality={index === 0 ? 50 : 38}
               eager={index === 0}
             />
             <span class="visually-hidden">
@@ -855,6 +857,10 @@ const first = cards[0]!;
       display: block;
       width: 100%;
       height: 100%;
+    }
+
+    .phone-hero .fan-card[data-fan-offstage] picture {
+      display: none;
     }
 
     .phone-hero .fan-card img {

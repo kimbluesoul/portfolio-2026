@@ -122,9 +122,11 @@ class WorkFan extends HTMLElement {
       card.style.setProperty('--fan-x', `${mix(0)}px`);
       card.style.setProperty('--fan-y', `${mix(1)}px`);
       card.style.setProperty('--fan-angle', `${mix(2)}deg`);
-      card.style.setProperty('--fan-opacity', String(mix(3)));
+      const opacity = mix(3);
+      card.style.setProperty('--fan-opacity', String(opacity));
       card.style.setProperty('--fan-layer', String(layer + 1));
-      card.style.setProperty('--fan-hit', mix(3) === 0 ? 'none' : 'auto');
+      card.style.setProperty('--fan-hit', opacity === 0 ? 'none' : 'auto');
+      card.toggleAttribute('data-fan-offstage', opacity === 0);
     });
 
     const index = wrap(Math.round(this.position), this.cards.length);

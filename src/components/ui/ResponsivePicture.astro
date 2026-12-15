@@ -24,6 +24,7 @@ interface Props {
   eager?: boolean;
   /** Serve the picture only below the layout breakpoint. */
   mobileOnly?: boolean;
+  preloadMobile?: boolean;
   class?: string | undefined;
   /** Rendered width for the srcset; defaults to the case column. */
   sizes?: string | undefined;
@@ -39,6 +40,7 @@ const {
   media,
   mobileMedia,
   mobileOnly = false,
+  preloadMobile = false,
   sizes: sizesProp,
   mediaSlot,
   quality,
@@ -103,6 +105,18 @@ const artDirectedImageAttributes = artDirected
     }
   : undefined;
 ---
+
+{preloadMobile && phoneSources && (
+  <link
+    rel="preload"
+    as="image"
+    type="image/avif"
+    media="(width < 48rem)"
+    imagesrcset={phoneSources[0]!.srcSet.attribute}
+    imagesizes={sizes}
+    fetchpriority="low"
+  />
+)}
 
 <MediaFrame
   aspectRatio={media.aspectRatio}
