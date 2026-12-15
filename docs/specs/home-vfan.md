@@ -69,6 +69,8 @@ Card: **300 × 152** (ratio 1920 : 970, PO 2026-12-15: every card takes the HUIF
 
 **Round 6 cue (PO 2026-12-15):** in the PO's iPhone screenshot Safari's bottom toolbar starts at about page y 712, so a cue at 712 sits under it. The cue moves to y **676** (bottom about 693, about 20 px clear of the toolbar). Nothing else moves. The round 5 text above that says 712 is superseded.
 
+**Round 7 fade (PO 2026-12-15, after a real-phone check):** the cards above and below were still too strong. PO picked option C of four (compared on the branch preview at 390 × 844): slot −1 **0.10** (was 0.15), +1 **0.08** (was 0.10), ±2 **0.03** (was 0.05). Only these four opacity keyframes change; positions, rotation, ±3 (0), the linear blend, shadow and everything else stay. The round 5 text above that says 0.15 is superseded.
+
 **Arrow buttons, round 4 (PO 2026-12-15, after a real-phone check):** the outline-only circles were too faint on the hero background, so the visible 36 px circle becomes a white button with a soft shadow, matching the white fan cards (PO picked option A of four: white + shadow, white + grey border, pale blue, solid brand blue). Values in row 7b. Pressed (`:active` / `[data-pressed]`): opacity 0.7 and only the small shadow layer (`0 1px 2px rgb(20 23 36 / 8%)`), 120 ms. Hit area, positions, icon and focus ring do not change.
 
 **Round 2 position (PO 2026-12-15, after a real-phone check):** the whole fan group sits too low and the cue runs into Safari's bottom toolbar, so every card centre, the caption, dots, arrows and cue move **up 40 px** together (x, rotation, opacity, sizes and gaps unchanged). (Superseded by round 5 below; the numbers in this spec are the round 5 values.) The type block and the hero box (bottom 844) do not move.
@@ -78,11 +80,11 @@ Each card has a continuous slot position `s` (0 = main). Its card **centre**, ro
 | Slot | Centre x at 390 (offset from 195) | Centre y (page) | Rotate | Opacity | Source |
 |---|---|---|---|---|---|
 | −3 | 300 (+105) | 99 | 38° | 0 | extrapolated, invisible |
-| −2 | 252.2 (+57.2) | 231.7 | 24° | 0.05 | `885:2192` |
-| −1 (previous work, above) | 205 (+10) | 364 | 10° | **0.15** (round 5; Figma 0.35) | `885:2153` |
+| −2 | 252.2 (+57.2) | 231.7 | 24° | **0.03** (round 7; Figma 0.05) | `885:2192` |
+| −1 (previous work, above) | 205 (+10) | 364 | 10° | **0.10** (round 7; round 5 0.15; Figma 0.35) | `885:2153` |
 | 0 (main) | 195 (0) | 444 | 0° | 1 | `885:2156` (box 45, 368 at 300 × 152) |
-| +1 (next work, below) | 200 (+5) | 564 | −5° | 0.10 | `885:2155` |
-| +2 | 215 (+20) | 664 | −10° | 0.05 | `885:2154` |
+| +1 (next work, below) | 200 (+5) | 564 | −5° | **0.08** (round 7; Figma 0.10) | `885:2155` |
+| +2 | 215 (+20) | 664 | −10° | **0.03** (round 7; Figma 0.05) | `885:2154` |
 | +3 | 230 (+35) | 764 | −15° | 0 | extrapolated, invisible |
 
 - **Loop:** 7 works fill slots −3 … +3. `s = wrap(index − position)` into (−3.5, 3.5]; beyond ±3 the ±3 keyframe applies (opacity 0), so the wrap jump is invisible.
@@ -135,8 +137,8 @@ Motion:
 | Header bottom | report |
 | Display line 1 / 2, name, focus line | box left and top as in the Copy table (±1 px); font family, weight, size, tracking |
 | Main card | 300 × 152, left 45, top 368, radius 10, opacity 1 |
-| Card above (−1) / below (+1) | centre (205, 364) / (200, 564) ±1; rotate 10° / −5°; opacity 0.15 / 0.10 |
-| Cards −2 / +2 | centre (252.2, 231.7) / (215, 664) ±1; rotate 24° / −10°; opacity 0.05 |
+| Card above (−1) / below (+1) | centre (205, 364) / (200, 564) ±1; rotate 10° / −5°; opacity 0.10 / 0.08 (round 7) |
+| Cards −2 / +2 | centre (252.2, 231.7) / (215, 664) ±1; rotate 24° / −10°; opacity 0.03 (round 7) |
 | Caption | title left 45, top 535; label gap 10 |
 | Dots | group 104 × 6, top 585, centred |
 | Scroll cue | top 676, centred |
