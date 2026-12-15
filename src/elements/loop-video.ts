@@ -136,7 +136,7 @@ class LoopVideoElement extends HTMLElement {
   }
 
   private handleNearView = ([entry]: IntersectionObserverEntry[]) => {
-    if (!entry?.isIntersecting || this.isManaged()) return;
+    if (!entry?.isIntersecting) return;
     this.attachSources();
     this.lazyObserver?.disconnect();
   };

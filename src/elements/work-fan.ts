@@ -113,13 +113,8 @@ class WorkFan extends HTMLElement {
     this.followFocus = false;
     this.suppressClick = false;
     this.removeAttribute('data-moving');
-    delete this.dataset.targetIndex;
     this.caption?.removeAttribute('data-fading');
     this.showCaption(this.index);
-  }
-
-  private get scrollLocked() {
-    return this.hasAttribute('data-scroll-locked');
   }
 
   private slotFor(index: number) {
@@ -164,7 +159,6 @@ class WorkFan extends HTMLElement {
       this.cards[index]?.focus({ preventScroll: true });
     }
     this.fadeCaption();
-    this.dispatchEvent(new CustomEvent('fan-change'));
   }
 
   private showCaption(index: number) {
@@ -206,12 +200,8 @@ class WorkFan extends HTMLElement {
       const { from, to, since } = this.step;
       const elapsed = clamp((now - since) / STEP_DURATION, 0, 1);
       this.position = from + (to - from) * (1 - (1 - elapsed) ** 3);
-      if (elapsed === 1) {
-        this.step = null;
-        delete this.dataset.targetIndex;
-      } else {
-        this.queueFrame();
-      }
+      if (elapsed === 1) this.step = null;
+      else this.queueFrame();
     }
     this.render();
     this.toggleAttribute(
@@ -225,7 +215,6 @@ class WorkFan extends HTMLElement {
     if (this.motion.matches || Math.abs(this.position - target) < 0.001) {
       this.position = target;
       this.step = null;
-      delete this.dataset.targetIndex;
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.render();
@@ -233,11 +222,7 @@ class WorkFan extends HTMLElement {
       return;
     }
     this.step = { from: this.position, to: target, since: performance.now() };
-    this.dataset.targetIndex = String(
-      wrap(Math.round(target), this.cards.length),
-    );
     this.setAttribute('data-moving', '');
-    this.dispatchEvent(new CustomEvent('fan-change'));
     this.queueFrame();
   }
 
@@ -248,13 +233,7 @@ class WorkFan extends HTMLElement {
   };
 
   private onPointerDown = (event: PointerEvent) => {
-    if (
-      this.scrollLocked ||
-      event.button !== 0 ||
-      !event.isPrimary ||
-      this.gesture
-    )
-      return;
+    if (event.button !== 0 || !event.isPrimary || this.gesture) return;
     this.suppressClick = false;
     if (!this.stage?.contains(event.target as Node)) return;
     this.gesture = {
@@ -343,7 +322,6 @@ class WorkFan extends HTMLElement {
     const index = this.cards.indexOf(card);
     if (index === this.index) return;
     event.preventDefault();
-    if (this.scrollLocked) return;
     const target = this.position + this.slotFor(index);
     this.moveTo(target, this.stage?.contains(document.activeElement));
   };
@@ -351,8 +329,7 @@ class WorkFan extends HTMLElement {
   private onArrowClick = (event: MouseEvent) => {
     const button = event.currentTarget as HTMLButtonElement;
     const delta = Number(button.dataset.fanStep);
-    if (this.scrollLocked || !delta || this.gesture?.axis === 'horizontal')
-      return;
+    if (!delta || this.gesture?.axis === 'horizontal') return;
     clearTimeout(this.pressTimers.get(button));
     if (!this.motion.matches) {
       button.setAttribute('data-pressed', '');
@@ -368,7 +345,6 @@ class WorkFan extends HTMLElement {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (this.scrollLocked) return;
     const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[
       event.key
     ];
@@ -386,11 +362,7 @@ class WorkFan extends HTMLElement {
   };
 
   private onWheel = (event: WheelEvent) => {
-    if (
-      this.scrollLocked ||
-      event.ctrlKey ||
-      Math.abs(event.deltaX) <= Math.abs(event.deltaY)
-    )
+    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY))
       return;
     event.preventDefault();
     const fresh = event.timeStamp - this.wheelTime > WHEEL_IDLE;

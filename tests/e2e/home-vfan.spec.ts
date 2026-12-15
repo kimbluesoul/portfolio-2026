@@ -298,14 +298,17 @@ test.describe('390 phone fan', () => {
     ).toBe(360);
   });
 
-  test('morphs the main card (88Win) into the featured window on scroll and reverses back to scroll 0', async ({
+  test('fades the featured window in on scroll without morphing the fan', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
 
-    const initialPose = await pose(page);
+    expect(
+      await page.locator('[class*="fan-morph"], [data-fan-morph]').count(),
+    ).toBe(0);
+
     const scrollToY = async (top: number) => {
       await page.evaluate(
         (y) => scrollTo({ top: y, behavior: 'instant' }),
@@ -319,206 +322,69 @@ test.describe('390 phone fan', () => {
       );
     };
 
-    const D = await page.locator('featured-reveal').evaluate((element) => {
-      const sticky = element.querySelector<HTMLElement>(
-        '[data-featured-sticky]',
-      )!;
-      const stickyTop = Number.parseFloat(getComputedStyle(sticky).top);
-      const documentTop = element.getBoundingClientRect().top + scrollY;
-      return Math.max(1, documentTop - stickyTop);
-    });
-    expect(D).toBeCloseTo(530, 0);
-
-    await scrollToY(D / 2);
-    const morph = page.locator('[data-fan-morph]');
-    await expect(morph).toBeVisible();
-
-    const mid = await page.evaluate(() => {
-      const parseVisibleRect = (el: HTMLElement) => {
-        const box = el.getBoundingClientRect();
-        const clip = getComputedStyle(el).clipPath;
-        const match = clip.match(/inset\(([^)]+)\)/);
-        if (!match) {
-          return {
-            left: box.left,
-            top: box.top,
-            width: box.width,
-            height: box.height,
-          };
-        }
-        const raw = match[1]!
-          .split(/\s+round\s+/)[0]!
-          .trim()
-          .split(/\s+/);
-        const vals = raw.map((v) => Number.parseFloat(v));
-        const top = vals[0] ?? 0;
-        const right = vals[1] ?? top;
-        const bottom = vals[2] ?? top;
-        const left = vals[3] ?? right;
+    const getOpacities = () =>
+      page.evaluate(() => {
+        const mainCard = document.querySelector<HTMLElement>(
+          '[data-fan-card][tabindex="0"]',
+        )!;
+        const featuredWindow = document.querySelector<HTMLElement>(
+          '[data-featured-window]',
+        )!;
         return {
-          left: box.left + left,
-          top: box.top + top,
-          width: box.width - left - right,
-          height: box.height - top - bottom,
+          main: Number(getComputedStyle(mainCard).opacity),
+          featured: Number(getComputedStyle(featuredWindow).opacity),
         };
-      };
+      });
 
-      const mainCard = document.querySelector<HTMLElement>(
-        '[data-fan-card][tabindex="0"]',
-      )!;
-      const featuredWindow = document.querySelector<HTMLElement>(
-        '[data-featured-window]',
-      )!;
-      const morphCard = document.querySelector<HTMLElement>(
-        '[data-fan-morph-card]',
-      )!;
-      const startBox = mainCard.getBoundingClientRect();
-      return {
-        start: {
-          left: startBox.left,
-          top: startBox.top,
-          width: startBox.width,
-          height: startBox.height,
-        },
-        moving: parseVisibleRect(morphCard),
-        end: parseVisibleRect(featuredWindow),
-        mainOpacity: getComputedStyle(mainCard).opacity,
-        windowOpacity: getComputedStyle(featuredWindow).opacity,
-      };
-    });
+    const { D, runway } = await page
+      .locator('featured-reveal')
+      .evaluate((element) => {
+        const frame = element.querySelector<HTMLElement>(
+          '[data-featured-frame]',
+        )!;
+        const sticky = element.querySelector<HTMLElement>(
+          '[data-featured-sticky]',
+        )!;
+        const stickyTop = Number.parseFloat(getComputedStyle(sticky).top);
+        const documentTop = element.getBoundingClientRect().top + scrollY;
+        return {
+          D: Math.max(1, documentTop - stickyTop),
+          runway: element.clientHeight - frame.clientHeight,
+        };
+      });
 
-    expect(mid.mainOpacity).toBe('0');
-    expect(mid.windowOpacity).toBe('0');
-    expect(mid.moving.left).toBeLessThan(mid.start.left);
-    expect(mid.moving.left).toBeGreaterThan(mid.end.left);
-    expect(mid.moving.top).toBeGreaterThan(mid.start.top);
-    expect(mid.moving.top).toBeLessThan(mid.end.top);
-    expect(mid.moving.width).toBeGreaterThan(mid.start.width);
-    expect(mid.moving.width).toBeLessThan(mid.end.width);
-    expect(mid.moving.height).toBeGreaterThan(mid.start.height);
-    expect(mid.moving.height).toBeLessThan(mid.end.height);
+    const at0 = await getOpacities();
+    expect(at0.main).toBe(1);
+    expect(at0.featured).toBeCloseTo(0, 1);
+    expect(at0.featured).toBeLessThanOrEqual(0.02);
 
-    // Fan input is ignored while scrollY > 0.1 D.
-    await fan(page)
-      .getByRole('button', { name: '下一件作品' })
-      .click({ force: true });
-    await expect(fan(page)).toHaveAttribute('data-index', '0');
+    await scrollToY(120);
+    const at120 = await getOpacities();
+    expect(at120.main).toBe(1);
+    expect(at120.featured).toBeGreaterThan(0);
+    expect(at120.featured).toBeLessThan(1);
 
     await scrollToY(D);
-    await expect(morph).toBeHidden();
-    const end = await page.evaluate(() => {
-      const el = document.querySelector<HTMLElement>('[data-featured-window]')!;
-      const box = el.getBoundingClientRect();
-      return {
-        left: box.left,
-        top: box.top,
-        width: box.width,
-        height: box.height,
-        opacity: getComputedStyle(el).opacity,
-      };
-    });
-    expect(end.opacity).toBe('1');
-    expect(end.left).toBeCloseTo(0, 0);
-    expect(end.width).toBeCloseTo(390, 0);
-    expect(end.height).toBeCloseTo(387.8, 0);
+    const atD = await getOpacities();
+    expect(atD.main).toBe(1);
+    expect(atD.featured).toBe(1);
+
+    await scrollToY(D + runway);
+    const atEnd = await getOpacities();
+    expect(atEnd.main).toBe(1);
+    expect(atEnd.featured).toBe(1);
 
     await scrollToY(0);
-    await expect(morph).toBeHidden();
-    await expect(page.locator('[data-featured-window]')).toHaveCSS(
-      'opacity',
-      '1',
-    );
-    expect(await pose(page)).toEqual(initialPose);
-    await expect(page.locator('.hero')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.hero')).toHaveCSS('transform', 'none');
+    const back0 = await getOpacities();
+    expect(back0.main).toBe(1);
+    expect(back0.featured).toBeLessThanOrEqual(0.02);
   });
 
-  test('morphs another main work (DURO) with its fan image into the featured window', async ({
+  test('keeps featured window opacity at 1 under reduced motion', async ({
     page,
   }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-
-    await fan(page).getByRole('button', { name: '下一件作品' }).tap();
-    await atIndex(page, 1);
-
-    const card0Src = await fan(page)
-      .locator('[data-fan-card]')
-      .nth(0)
-      .locator('img')
-      .evaluate((img: HTMLImageElement) => img.currentSrc);
-    const card1Src = await fan(page)
-      .locator('[data-fan-card]')
-      .nth(1)
-      .locator('img')
-      .evaluate((img: HTMLImageElement) => img.currentSrc);
-    expect(card1Src).toBeTruthy();
-    expect(card1Src).not.toBe(card0Src);
-
-    const D = await page.locator('featured-reveal').evaluate((element) => {
-      const sticky = element.querySelector<HTMLElement>(
-        '[data-featured-sticky]',
-      )!;
-      const stickyTop = Number.parseFloat(getComputedStyle(sticky).top);
-      const documentTop = element.getBoundingClientRect().top + scrollY;
-      return Math.max(1, documentTop - stickyTop);
-    });
-
-    await page.evaluate(
-      (y) => scrollTo({ top: y, behavior: 'instant' }),
-      D / 2,
-    );
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }),
-    );
-
-    const morph = page.locator('[data-fan-morph]');
-    await expect(morph).toBeVisible();
-    await expect
-      .poll(() =>
-        page
-          .locator('[data-fan-morph-fan]')
-          .evaluate((img: HTMLImageElement) => img.currentSrc),
-      )
-      .toBe(card1Src);
-    await expect(page.locator('[data-featured-window]')).toHaveCSS(
-      'opacity',
-      '0',
-    );
-
-    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), D);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }),
-    );
-    await expect(morph).toBeHidden();
-    await expect(page.locator('[data-featured-window]')).toHaveCSS(
-      'opacity',
-      '1',
-    );
-  });
-
-  test('disables the scroll morph under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await page.evaluate(() => scrollTo({ top: 265, behavior: 'instant' }));
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }),
-    );
-    await expect(page.locator('[data-fan-morph]')).toBeHidden();
-    await expect(fan(page).locator('[data-fan-card][tabindex="0"]')).toHaveCSS(
-      'opacity',
-      '1',
-    );
     await expect(page.locator('[data-featured-window]')).toHaveCSS(
       'opacity',
       '1',
@@ -535,15 +401,10 @@ test('desktop shows one heading and never requests a fan image', async ({
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(fan(page)).toBeHidden();
-  await expect(page.locator('[data-fan-morph]')).toBeHidden();
-  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      }),
+  await expect(page.locator('[data-featured-window]')).toHaveCSS(
+    'opacity',
+    '1',
   );
-  await expect(page.locator('[data-fan-morph]')).toBeHidden();
   const fanSources = await fan(page)
     .locator('source')
     .evaluateAll((sources) =>

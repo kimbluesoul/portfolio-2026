@@ -255,26 +255,6 @@ const first = cards[0]!;
     </work-fan>
   </div>
 </section>
-<div class="fan-morph" data-fan-morph aria-hidden="true" hidden>
-  <div class="fan-morph-shadow" data-fan-morph-shadow></div>
-  <div class="fan-morph-card" data-fan-morph-card>
-    <div class="fan-morph-inner" data-fan-morph-inner>
-      <img class="fan-morph-fan" data-fan-morph-fan alt="" decoding="async" />
-      <div class="fan-morph-featured" data-fan-morph-featured>
-        <img class="fan-morph-bg" data-fan-morph-bg alt="" decoding="async" />
-        <div class="fan-morph-stage" data-fan-morph-stage>
-          <img class="fan-morph-pc" data-fan-morph-pc alt="" decoding="async" />
-          <img
-            class="fan-morph-phone"
-            data-fan-morph-phone
-            alt=""
-            decoding="async"
-          />
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <script src="../../elements/work-fan.ts"></script>
 
@@ -648,8 +628,7 @@ const first = cards[0]!;
     font-weight: 400;
   }
 
-  .phone-hero,
-  .fan-morph {
+  .phone-hero {
     display: none;
   }
 
@@ -954,141 +933,6 @@ const first = cards[0]!;
       font-size: 14px;
       content: '→' / '';
       transform: rotate(90deg);
-    }
-
-    work-fan[data-scroll-morph] .fan-card {
-      opacity: calc(var(--fan-opacity, 1) * var(--fan-other-fade, 1));
-    }
-
-    work-fan[data-scroll-morph] .fan-card[tabindex='0'] {
-      opacity: calc(var(--fan-opacity, 1) * var(--fan-main-fade, 1));
-    }
-
-    work-fan[data-scroll-morph] .fan-caption,
-    work-fan[data-scroll-morph] .fan-dots,
-    work-fan[data-scroll-morph] .fan-arrow,
-    work-fan[data-scroll-morph] .fan-cue {
-      opacity: var(--fan-chrome-fade, 1);
-      transition: none;
-    }
-
-    work-fan[data-scroll-morph] .fan-caption[data-fading] {
-      opacity: 0;
-    }
-
-    .fan-morph {
-      position: fixed;
-      z-index: 9;
-      inset: 0;
-      display: block;
-      overflow: clip;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .fan-morph[hidden] {
-      display: block;
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    .fan-morph[data-morph-prewarm] {
-      opacity: 0;
-      visibility: visible;
-    }
-
-    .fan-morph[data-morph-active] {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .fan-morph-shadow {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 300px;
-      height: 152px;
-      border-radius: 10px;
-      box-shadow:
-        0 16px 32px -6px rgb(20 23 36 / 18%),
-        0 2px 6px rgb(20 23 36 / 8%);
-    }
-
-    .fan-morph-card {
-      position: absolute;
-      top: 0;
-      left: 0;
-      overflow: hidden;
-      border-radius: 10px;
-      background: var(--color-bg-subtle);
-      isolation: isolate;
-      transform-origin: center;
-    }
-
-    .fan-morph-inner {
-      position: absolute;
-      inset: 0;
-      transform-origin: center;
-    }
-
-    .fan-morph-fan {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      display: block;
-      width: 300px;
-      height: 152px;
-      object-fit: cover;
-      object-position: top center;
-      transform-origin: top center;
-    }
-
-    .fan-morph-featured {
-      position: absolute;
-      inset: 0;
-    }
-
-    .fan-morph-bg {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 55% 48%;
-    }
-
-    .fan-morph-stage {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      overflow: hidden;
-      transform: translate(-50%, -50%);
-      transform-origin: center;
-    }
-
-    .fan-morph-pc,
-    .fan-morph-phone {
-      position: absolute;
-      display: block;
-      object-fit: cover;
-    }
-
-    .fan-morph-pc {
-      top: 0;
-      left: -0.5714%;
-      width: 100.8571%;
-      height: 100%;
-    }
-
-    .fan-morph-phone {
-      top: 50%;
-      left: 76%;
-      width: 16.5714%;
-      height: 60%;
-      overflow: hidden;
-      border-radius: 15% / 7.25%;
     }
   }
 
