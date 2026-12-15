@@ -113,11 +113,6 @@ const projects = defineCollection({
       order: z.number().int().min(1).max(7),
       name: z.string().min(1),
       nameZh: z.string(),
-      fan: z.object({
-        title: z.string().min(1),
-        label: z.string().min(1),
-        image: image(),
-      }),
       card: z.object({
         summary: z.string().min(1),
         tags: z.array(z.string().min(1)).min(1),
@@ -260,12 +255,6 @@ const site = defineCollection({
       eyebrow: z.string().min(1),
       heading: z.string().min(1),
       introduction: z.string().min(1),
-      mobile: z.object({
-        display: z.tuple([z.string().min(1), z.string().min(1)]),
-        name: z.string().min(1),
-        focus: z.string().min(1),
-        cue: z.string().min(1),
-      }),
     }),
     credentials: z.array(
       z.object({

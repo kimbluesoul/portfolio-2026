@@ -29,7 +29,7 @@ const viewports = [
     stickyTop: 322,
     peakHeight: 387.8,
     peakScale: 1.337,
-    heroGap: 8,
+    heroGap: 56,
   },
 ] as const;
 
@@ -79,10 +79,8 @@ for (const viewport of viewports) {
       const documentTop = element.getBoundingClientRect().top + scrollY;
       const viewportHeight = document.documentElement.clientHeight;
       const cardRect = frame.getBoundingClientRect();
-      const heroEnd = document
-        .querySelector<HTMLElement>(
-          matchMedia('(width < 48rem)').matches ? '.hero' : '.credentials',
-        )!
+      const credentialRect = document
+        .querySelector<HTMLElement>('.credentials')!
         .getBoundingClientRect();
       const windowElement = element.querySelector<HTMLElement>(
         '[data-featured-window]',
@@ -93,7 +91,7 @@ for (const viewport of viewports) {
         documentTop,
         growDistance: Math.min(documentTop, viewportHeight * 0.9) - stickyTop,
         runway: element.clientHeight - frame.clientHeight,
-        heroGap: cardRect.top - heroEnd.bottom,
+        heroGap: cardRect.top - credentialRect.bottom,
         peakHeight: windowElement.clientHeight,
         peakScale:
           (document.documentElement.clientWidth / cardRect.width) * 1.2,

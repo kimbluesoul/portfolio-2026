@@ -1,5 +1,4 @@
 :root {
-  --color-fan-dot-inactive: #c7c9d1;
   --white: #fff;
   --gray-50: #f3f3f3;
   --gray-100: #e6e6e6;
@@ -23,7 +22,6 @@
   --color-home-ambient-orbit: var(--blue-600);
   --opacity-home-ambient-wash: 0.47;
   --opacity-home-ambient-orbit-line: 0.14;
-  --opacity-home-ambient-orbit-line-mobile: 0.08;
   --opacity-home-ambient-orbit-dot: 0.3;
 
   --color-bg-canvas: var(--gray-50);
