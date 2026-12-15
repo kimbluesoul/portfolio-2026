@@ -258,17 +258,19 @@ const first = cards[0]!;
 <div class="fan-morph" data-fan-morph aria-hidden="true" hidden>
   <div class="fan-morph-shadow" data-fan-morph-shadow></div>
   <div class="fan-morph-card" data-fan-morph-card>
-    <img class="fan-morph-fan" data-fan-morph-fan alt="" decoding="async" />
-    <div class="fan-morph-featured" data-fan-morph-featured>
-      <img class="fan-morph-bg" data-fan-morph-bg alt="" decoding="async" />
-      <div class="fan-morph-stage" data-fan-morph-stage>
-        <img class="fan-morph-pc" data-fan-morph-pc alt="" decoding="async" />
-        <img
-          class="fan-morph-phone"
-          data-fan-morph-phone
-          alt=""
-          decoding="async"
-        />
+    <div class="fan-morph-inner" data-fan-morph-inner>
+      <img class="fan-morph-fan" data-fan-morph-fan alt="" decoding="async" />
+      <div class="fan-morph-featured" data-fan-morph-featured>
+        <img class="fan-morph-bg" data-fan-morph-bg alt="" decoding="async" />
+        <div class="fan-morph-stage" data-fan-morph-stage>
+          <img class="fan-morph-pc" data-fan-morph-pc alt="" decoding="async" />
+          <img
+            class="fan-morph-phone"
+            data-fan-morph-phone
+            alt=""
+            decoding="async"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -997,7 +999,6 @@ const first = cards[0]!;
       box-shadow:
         0 16px 32px -6px rgb(20 23 36 / 18%),
         0 2px 6px rgb(20 23 36 / 8%);
-      transform-origin: top left;
     }
 
     .fan-morph-card {
@@ -1005,7 +1006,16 @@ const first = cards[0]!;
       top: 0;
       left: 0;
       overflow: hidden;
+      border-radius: 10px;
       background: var(--color-bg-subtle);
+      isolation: isolate;
+      transform-origin: center;
+    }
+
+    .fan-morph-inner {
+      position: absolute;
+      inset: 0;
+      transform-origin: center;
     }
 
     .fan-morph-fan {

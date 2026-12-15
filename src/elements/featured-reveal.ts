@@ -2,7 +2,6 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const HOLD_SHARE = 0.05;
 const STAGE_OVERSHOOT = 1.2;
 const WINDOW_HEIGHT_FACTOR = 1.45;
-const MORPH_CORNER_RADIUS = 10;
 const FAN_CHROME_FADE_DISTANCE = 160;
 const FAN_OTHER_FADE_SHARE = 0.45;
 const FAN_LOCK_SHARE = 0.1;
@@ -29,6 +28,7 @@ class FeaturedReveal extends HTMLElement {
   private morph: HTMLElement | null = null;
   private morphShadow: HTMLElement | null = null;
   private morphCard: HTMLElement | null = null;
+  private morphInner: HTMLElement | null = null;
   private morphFan: HTMLImageElement | null = null;
   private morphFeatured: HTMLElement | null = null;
   private morphBg: HTMLImageElement | null = null;
@@ -43,6 +43,9 @@ class FeaturedReveal extends HTMLElement {
   private headlineObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private frameRequest = 0;
+  private warmupIdleId = 0;
+  private warmupTimerId = 0;
+  private morphActive = false;
   private enabled = false;
   private heroShift = 0;
   private measurements = {
@@ -82,6 +85,8 @@ class FeaturedReveal extends HTMLElement {
       this.morph?.querySelector<HTMLElement>('[data-fan-morph-shadow]') ?? null;
     this.morphCard =
       this.morph?.querySelector<HTMLElement>('[data-fan-morph-card]') ?? null;
+    this.morphInner =
+      this.morph?.querySelector<HTMLElement>('[data-fan-morph-inner]') ?? null;
     this.morphFan =
       this.morph?.querySelector<HTMLImageElement>('[data-fan-morph-fan]') ??
       null;
@@ -142,11 +147,15 @@ class FeaturedReveal extends HTMLElement {
     window.addEventListener('resize', this.handleResize);
 
     this.measure();
+    if (!this.desktopHero.matches) {
+      this.queueWarmupOnLoad();
+    }
   }
 
   disconnectedCallback() {
     this.enabled = false;
     cancelAnimationFrame(this.frameRequest);
+    this.cancelWarmup();
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
     this.desktopHero.removeEventListener('change', this.observeHeadline);
@@ -175,8 +184,66 @@ class FeaturedReveal extends HTMLElement {
     if (headline) this.headlineObserver?.observe(headline);
   };
 
+  private getActiveFanIndex() {
+    return Number(
+      this.workFan?.dataset.targetIndex ?? this.workFan?.dataset.index ?? 0,
+    );
+  }
+
+  private queueWarmupOnLoad() {
+    if (document.readyState === 'complete') {
+      this.scheduleWarmup();
+    } else {
+      window.addEventListener('load', this.scheduleWarmup, { once: true });
+    }
+  }
+
+  private scheduleWarmup = () => {
+    if (
+      !this.enabled ||
+      this.desktopHero.matches ||
+      this.warmupIdleId ||
+      this.warmupTimerId
+    ) {
+      return;
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      this.warmupIdleId = window.requestIdleCallback(
+        () => {
+          this.warmupIdleId = 0;
+          this.warmMorphSources();
+        },
+        { timeout: 1000 },
+      );
+    } else {
+      this.warmupTimerId = window.setTimeout(() => {
+        this.warmupTimerId = 0;
+        this.warmMorphSources();
+      }, 0);
+    }
+  };
+
+  private cancelWarmup() {
+    window.removeEventListener('load', this.scheduleWarmup);
+    if (this.warmupIdleId && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(this.warmupIdleId);
+      this.warmupIdleId = 0;
+    }
+    if (this.warmupTimerId) {
+      clearTimeout(this.warmupTimerId);
+      this.warmupTimerId = 0;
+    }
+  }
+
+  private warmMorphSources() {
+    if (!this.enabled || this.desktopHero.matches || !this.workFan) return;
+    this.syncMorphSources(this.getActiveFanIndex());
+  }
+
   private onFanChange = () => {
-    if (!this.desktopHero.matches && window.scrollY > 0) {
+    if (this.desktopHero.matches) return;
+    this.syncMorphSources(this.getActiveFanIndex());
+    if (window.scrollY > 0) {
       this.queueRender();
     }
   };
@@ -185,6 +252,8 @@ class FeaturedReveal extends HTMLElement {
     this.measure();
     if (this.desktopHero.matches) {
       this.resetMorph();
+    } else {
+      this.queueWarmupOnLoad();
     }
     if (this.hasAttribute('data-ready')) {
       this.applyReadyGeometry();
@@ -324,10 +393,23 @@ class FeaturedReveal extends HTMLElement {
     this.dataset.ready = '';
   }
 
-  private resetMorph() {
+  private setMorphActive(active: boolean) {
+    if (this.morphActive === active) return;
+    this.morphActive = active;
     if (this.morph) {
-      this.morph.hidden = true;
+      this.morph.hidden = !active;
     }
+    if (this.morphCard) {
+      if (active) {
+        this.morphCard.style.willChange = 'transform';
+      } else {
+        this.morphCard.style.removeProperty('will-change');
+      }
+    }
+  }
+
+  private resetMorph() {
+    this.setMorphActive(false);
     this.windowElement?.style.removeProperty('opacity');
     if (this.workFan) {
       this.workFan.removeAttribute('data-scroll-morph');
@@ -335,6 +417,12 @@ class FeaturedReveal extends HTMLElement {
       this.workFan.style.removeProperty('--fan-other-fade');
       this.workFan.style.removeProperty('--fan-main-fade');
       this.workFan.style.removeProperty('--fan-chrome-fade');
+    }
+  }
+
+  private decodeImage(img: HTMLImageElement) {
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
     }
   }
 
@@ -346,6 +434,7 @@ class FeaturedReveal extends HTMLElement {
     const src = source.currentSrc || source.getAttribute('src');
     if (src && !src.startsWith('data:') && target.getAttribute('src') !== src) {
       target.src = src;
+      this.decodeImage(target);
     }
   }
 
@@ -358,6 +447,7 @@ class FeaturedReveal extends HTMLElement {
       if (src && !src.startsWith('data:')) {
         if (this.morphFan.getAttribute('src') !== src) {
           this.morphFan.src = src;
+          this.decodeImage(this.morphFan);
         }
       } else if (this.pendingFanImg !== cardImg) {
         this.pendingFanImg = cardImg;
@@ -365,7 +455,9 @@ class FeaturedReveal extends HTMLElement {
           'load',
           () => {
             if (this.pendingFanImg === cardImg) this.pendingFanImg = null;
-            this.queueRender();
+            if (!this.enabled || this.desktopHero.matches) return;
+            this.syncMorphSources(this.getActiveFanIndex());
+            if (window.scrollY > 0) this.queueRender();
           },
           { once: true },
         );
@@ -388,6 +480,7 @@ class FeaturedReveal extends HTMLElement {
       !this.workFan ||
       !this.morph ||
       !this.morphCard ||
+      !this.morphInner ||
       !this.morphShadow ||
       !this.morphFan ||
       !this.morphFeatured ||
@@ -439,7 +532,7 @@ class FeaturedReveal extends HTMLElement {
 
     if (p >= 1) {
       this.workFan.style.setProperty('--fan-main-fade', '1');
-      this.morph.hidden = true;
+      this.setMorphActive(false);
       this.windowElement.style.removeProperty('opacity');
       return;
     }
@@ -447,10 +540,7 @@ class FeaturedReveal extends HTMLElement {
     this.workFan.style.setProperty('--fan-main-fade', '0');
     this.windowElement.style.opacity = '0';
 
-    const activeIndex = Number(
-      this.workFan.dataset.targetIndex ?? this.workFan.dataset.index ?? 0,
-    );
-    this.syncMorphSources(activeIndex);
+    this.syncMorphSources(this.getActiveFanIndex());
 
     const e = easeInOutCubic(p);
 
@@ -467,20 +557,20 @@ class FeaturedReveal extends HTMLElement {
     const rectTop = lerp(startTop, endTop, e);
     const rectWidth = lerp(startWidth, endWidth, e);
     const rectHeight = lerp(startHeight, endHeight, e);
-    const cornerRadius = MORPH_CORNER_RADIUS * (1 - e);
 
     const rectCenterX = rectLeft + rectWidth / 2;
     const rectCenterY = rectTop + rectHeight / 2;
     const cardTx = rectCenterX - peakWidth / 2;
     const cardTy = rectCenterY - peakHeight / 2;
-    const hInset = Math.max(0, (peakWidth - rectWidth) / 2);
+    const scaleX = Math.max(0.001, rectWidth / peakWidth);
+    const scaleY = Math.max(0.001, rectHeight / peakHeight);
     const vInset = Math.max(0, (peakHeight - rectHeight) / 2);
 
-    this.morph.hidden = false;
-    this.morphCard.style.transform = `translate3d(${cardTx}px, ${cardTy}px, 0)`;
-    this.morphCard.style.clipPath = `inset(${vInset}px ${hInset}px round ${cornerRadius}px)`;
+    this.setMorphActive(true);
+    this.morphCard.style.transform = `translate3d(${cardTx}px, ${cardTy}px, 0) scale(${scaleX}, ${scaleY})`;
+    this.morphInner.style.transform = `scale(${1 / scaleX}, ${1 / scaleY})`;
 
-    this.morphShadow.style.transform = `translate3d(${rectLeft}px, ${rectTop}px, 0) scale(${rectWidth / startWidth}, ${rectHeight / startHeight})`;
+    this.morphShadow.style.transform = `translate3d(${rectCenterX - startWidth / 2}px, ${rectCenterY - startHeight / 2}px, 0)`;
     this.morphShadow.style.opacity = String(1 - e);
 
     const fanScale = Math.max(rectWidth / startWidth, rectHeight / startHeight);
