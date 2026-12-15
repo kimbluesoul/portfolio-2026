@@ -126,6 +126,9 @@ class WorkFan extends HTMLElement {
     this.desktop.addEventListener('change', this.onLayout, { signal });
     window.addEventListener('resize', this.onScroll, { signal });
     window.addEventListener('scroll', this.onScroll, { signal, passive: true });
+    document
+      .querySelector<HTMLAnchorElement>('.site-header a[href="/#about"]')
+      ?.addEventListener('click', this.onAboutClick, { signal });
     this.onLayout();
   }
 
@@ -158,6 +161,27 @@ class WorkFan extends HTMLElement {
     const half = this.cards.length / 2;
     return half - wrap(this.position - index + half, this.cards.length);
   }
+
+  // Keep fragment navigation on the scrolling document while the fan is pinned.
+  private onAboutClick = (event: MouseEvent) => {
+    const about = document.getElementById('about');
+    if (
+      !about ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey ||
+      !this.hasAttribute('data-morph')
+    )
+      return;
+    event.preventDefault();
+    if (location.hash !== '#about') history.pushState(null, '', '#about');
+    about.tabIndex = -1;
+    about.focus({ preventScroll: true });
+    about.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
 
   private onScroll = () => {
     if (!this.desktop.matches || this.motion.matches) return;
