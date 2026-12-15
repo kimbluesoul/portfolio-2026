@@ -246,7 +246,10 @@ test.describe('desktop work fan', () => {
             (await cards.nth(i).getAttribute('href'))!,
           );
         }
-        await scroll(page, 1100);
+        // A static page has no animation frame to wait for with JS off.
+        await page.evaluate(() => {
+          scrollTo({ top: 1100, behavior: 'instant' });
+        });
         near((await fan(page))[javaScriptEnabled ? 1 : 0]!, [1330, -470, 0, 1]);
         await expect(page.locator('#work')).toHaveCSS('opacity', '1');
       });
