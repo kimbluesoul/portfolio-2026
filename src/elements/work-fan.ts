@@ -69,6 +69,11 @@ class WorkFan extends HTMLElement {
   private pressTimers = new Map<HTMLButtonElement, number>();
   private frame = 0;
   private wheelTime = -Infinity;
+  private aboutScroll: {
+    from: number;
+    distance: number;
+    since: number;
+  } | null = null;
   private gesture: Gesture | null = null;
   private step: { from: number; to: number; since: number } | null = null;
   private suppressClick = false;
@@ -129,12 +134,25 @@ class WorkFan extends HTMLElement {
     document
       .querySelector<HTMLAnchorElement>('.site-header a[href="/#about"]')
       ?.addEventListener('click', this.onAboutClick, { signal });
+    for (const type of [
+      'wheel',
+      'pointerdown',
+      'keydown',
+      'popstate',
+      'resize',
+    ]) {
+      window.addEventListener(type, this.cancelAbout, {
+        signal,
+        passive: true,
+      });
+    }
     this.onLayout();
   }
 
   disconnectedCallback() {
     this.listeners?.abort();
     this.observer?.disconnect();
+    this.cancelAbout();
     this.restoreList();
     cancelAnimationFrame(this.frame);
     clearTimeout(this.captionTimer);
@@ -162,7 +180,12 @@ class WorkFan extends HTMLElement {
     return half - wrap(this.position - index + half, this.cards.length);
   }
 
-  // Keep fragment navigation on the scrolling document while the fan is pinned.
+  private cancelAbout = () => {
+    this.aboutScroll = null;
+  };
+
+  // WebKit can jump straight to the fragment across the pinned layer.
+  // Drive that navigation in the same frame as the cards and yield to input.
   private onAboutClick = (event: MouseEvent) => {
     const about = document.getElementById('about');
     if (
@@ -173,14 +196,19 @@ class WorkFan extends HTMLElement {
       event.ctrlKey ||
       event.altKey ||
       event.shiftKey ||
+      this.progress === 1 ||
       !this.hasAttribute('data-morph')
     )
       return;
     event.preventDefault();
     if (location.hash !== '#about') history.pushState(null, '', '#about');
-    about.tabIndex = -1;
-    about.focus({ preventScroll: true });
-    about.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const margin = Number.parseFloat(getComputedStyle(about).scrollMarginTop);
+    this.aboutScroll = {
+      from: scrollY,
+      distance: about.getBoundingClientRect().top - margin,
+      since: performance.now(),
+    };
+    this.queueFrame();
   };
 
   private onScroll = () => {
@@ -202,6 +230,7 @@ class WorkFan extends HTMLElement {
   }
 
   private onLayout = () => {
+    this.cancelAbout();
     this.gesture = null;
     this.suppressClick = false;
     this.inert = false;
@@ -414,6 +443,21 @@ class WorkFan extends HTMLElement {
 
   private tick = (now: number) => {
     this.frame = 0;
+    if (this.aboutScroll) {
+      const { from, distance, since } = this.aboutScroll;
+      const t = clamp((now - since) / STEP_DURATION, 0, 1);
+      const ease = t * t * (3 - 2 * t);
+      window.scrollTo({ top: from + distance * ease, behavior: 'instant' });
+      if (t < 1) this.queueFrame();
+      else {
+        this.cancelAbout();
+        const about = document.getElementById('about');
+        if (about) {
+          about.tabIndex = -1;
+          about.focus({ preventScroll: true });
+        }
+      }
+    }
     if (this.step && this.progress > 0) {
       this.step.from = this.position;
       this.step.since = now;
