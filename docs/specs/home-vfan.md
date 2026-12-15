@@ -5,7 +5,7 @@ Product Owner decisions 2026-12-15: direction 混合版 (HANDOFF 「下一次網
 Figma reference at 1×: [`home-vfan/figma-mobile.jpg`](home-vfan/figma-mobile.jpg). Figma wins over this sheet; raise any difference in the PR.
 
 ## Scope
-- **Below 48rem only** (the site's layout switch point, ARCHITECTURE §10). At 48rem and up the Home hero stays exactly as it is today: same markup, copy, height and gates. The desktop fan (`873:16`) is a later, separate spec.
+- **Below 48rem only** (the site's layout switch point, ARCHITECTURE §10).  **Release (PO 2026-12-15):** the phone PR stays on its branch preview and merges together with the desktop fan, so production never shows a new phone hero next to the old desktop hero. At 48rem and up the Home hero stays exactly as it is today: same markup, copy, height and gates. The desktop fan (`873:16`) is a later, separate spec.
 - Home only. Everything after the hero (the featured card and `<featured-reveal>`, the card grid, About, footer) is unchanged. The live ambient layer (#134) stays behind the new hero.
 - **Out of scope:** desktop fan and the scroll morph into the list; the 390 list redesign (`873:174`); per-work colour tones; a View Transition morph from a fan card into the case hero (fan cards carry no `data-vt-*` attribute in this PR); autoplay (never: WCAG 2.2.2).
 
@@ -13,7 +13,7 @@ Figma reference at 1×: [`home-vfan/figma-mobile.jpg`](home-vfan/figma-mobile.jp
 | Item | Value |
 |---|---|
 | Hero box | Starts at the header's bottom edge, ends at page y **844** at 390 × 844 (Figma frame height), so the hero fills the first screen and the featured card starts below the fold. The hero height is a fixed px value at every width below 48rem (not `svh`). |
-| Background | Unchanged: `--color-bg-canvas` + the ambient layer. (Figma's frame fill `#e9eaee` is the PDF cover colour; the live site keeps its canvas. **PO to confirm.**) |
+| Background | Unchanged: `--color-bg-canvas` + the ambient layer. (Figma's frame fill `#e9eaee` is the PDF cover colour; the live site keeps its canvas. PO confirmed 2026-12-15.) |
 | Horizontal | Type block: left edges as listed, measured from the viewport's left edge. Fan, caption, dots and 「Selected Work ↓」 are **centred on the viewport**; every x below is given at 390 and as an offset from the centre line (195). No horizontal page scroll at 360. |
 | Clipping | The fan layer clips at the hero box (sides and bottom), like the Figma `Fan` frame. Cards may overlap the type block area; the type block stays above them. |
 | Text colours | The site tokens from #136: `--color-text-primary` (Figma still shows `#111`), `--color-text-secondary` (Figma `#5c5c5c`), `--color-text-brand` (`#1f3bd6`, same in both). |
@@ -50,7 +50,7 @@ Order = the site's `order` field, so the numbers always match the list below the
 | 06 | huifa | `06 — HUIFA` | `匯發營造・企業網站` | `360:2446` |
 | 07 | jhanyu | `07 — JHANYU` | `展裕建設・企業網站` | `360:2026` |
 
-Labels 02–07 come from the prototype the PO reviewed (only 01 exists in Figma). The prototype numbered JHANYU 05 / AMD 06 / HUIFA 07; the site order is AMD 5, HUIFA 6, JHANYU 7, and the site order wins. **PO to confirm the labels.**
+Labels 02–07 come from the prototype the PO reviewed (only 01 exists in Figma). The prototype numbered JHANYU 05 / AMD 06 / HUIFA 07; the site order is AMD 5, HUIFA 6, JHANYU 7, and the site order wins. PO confirmed the labels and the numbering 2026-12-15.
 
 ## Media
 - One image per work: `src/assets/projects/<slug>/fan-card.jpg`, **1200 × 752** JPG q90 (16 : 10, 2× of a future larger slot; ratio 300 : 188). Content = the top of the work's full homepage screenshot, **full page width, cut only at the bottom** (PO: never cut at the sides). Delivered by Claude's asset-only PR first; the implementation PR only wires them.
