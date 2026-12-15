@@ -48,6 +48,33 @@ const structuredData = createHomeStructuredData({
   </reveal-on-view>
 </BaseLayout>
 
+<script>
+  // Keep fragment navigation on the scrolling document while the fan is pinned.
+  const about = document.getElementById('about');
+  const link = document.querySelector<HTMLAnchorElement>(
+    '.site-header a[href="/#about"]',
+  );
+  link?.addEventListener('click', (event) => {
+    if (
+      !about ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey ||
+      !document.querySelector('work-fan[data-morph]')
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    about.tabIndex = -1;
+    about.focus({ preventScroll: true });
+    about.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+</script>
+
 <style>
   .work {
     width: min(
