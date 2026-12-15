@@ -43,7 +43,7 @@ const structuredData = createHomeStructuredData({
       ))}
     </div>
   </section>
-  <reveal-on-view>
+  <reveal-on-view class="about-reveal">
     <AboutSection {...site.about} />
   </reveal-on-view>
 </BaseLayout>
@@ -77,6 +77,11 @@ const structuredData = createHomeStructuredData({
       width: 90vw;
       margin-inline: 5vw 0;
       padding-block: calc(420 * var(--unit)) calc(160 * var(--unit));
+    }
+
+    /* Keep the anchor stationary while About fades in on a first visit. */
+    .about-reveal {
+      --motion-distance-reveal: 0px;
     }
 
     .work[data-pending] {
