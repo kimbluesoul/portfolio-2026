@@ -1,10 +1,6 @@
 order: 7
 name: JHANYU
 nameZh: 展裕建設
-fan:
-  title: JHANYU
-  label: 展裕建設・企業網站
-  image: ../../assets/projects/jhanyu/fan-card.jpg
 card:
   summary: &summary 展裕 Logo 很適合延伸，我把斜角與品牌橘做成大面積色塊，三條流程用連接線帶著視線走。
   tags: [已上線, UI設計, 品牌延伸, 企業網站, '2024']

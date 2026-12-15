@@ -2,18 +2,6 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const HOLD_SHARE = 0.05;
 const STAGE_OVERSHOOT = 1.2;
 const WINDOW_HEIGHT_FACTOR = 1.45;
-const MORPH_CORNER_RADIUS = 10;
-const FAN_CHROME_FADE_DISTANCE = 160;
-const FAN_OTHER_FADE_SHARE = 0.45;
-const FAN_LOCK_SHARE = 0.1;
-
-const clampRange = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(max, value));
-
-const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
-
-const easeInOutCubic = (value: number) =>
-  value < 0.5 ? 4 * value * value * value : 1 - (-2 * value + 2) ** 3 / 2;
 
 const smootherstep = (value: number) =>
   value * value * value * (value * (value * 6 - 15) + 10);
@@ -24,27 +12,10 @@ class FeaturedReveal extends HTMLElement {
   private windowElement: HTMLElement | null = null;
   private stage: HTMLElement | null = null;
   private hero: HTMLElement | null = null;
-  private workFan: HTMLElement | null = null;
-  private fanCards: HTMLElement[] = [];
-  private morph: HTMLElement | null = null;
-  private morphShadow: HTMLElement | null = null;
-  private morphCard: HTMLElement | null = null;
-  private morphFan: HTMLImageElement | null = null;
-  private morphFeatured: HTMLElement | null = null;
-  private morphBg: HTMLImageElement | null = null;
-  private morphStage: HTMLElement | null = null;
-  private morphPc: HTMLImageElement | null = null;
-  private morphPhone: HTMLImageElement | null = null;
-  private sourceBg: HTMLImageElement | null = null;
-  private sourcePc: HTMLImageElement | null = null;
-  private sourcePhone: HTMLImageElement | null = null;
-  private pendingFanImg: HTMLImageElement | null = null;
-  private desktopHero = matchMedia('(width >= 48rem)');
   private headlineObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private frameRequest = 0;
   private enabled = false;
-  private heroShift = 0;
   private measurements = {
     cardWidth: 0,
     cardHeight: 0,
@@ -55,12 +26,6 @@ class FeaturedReveal extends HTMLElement {
     runway: 0,
     stickyTop: 0,
     growDistance: 1,
-    morphDistance: 1,
-    frameCenterX: 0,
-    fanWidth: 300,
-    fanHeight: 152,
-    fanLeft: 0,
-    fanDocTop: 368,
   };
 
   connectedCallback() {
@@ -71,57 +36,17 @@ class FeaturedReveal extends HTMLElement {
     );
     this.stage = this.querySelector<HTMLElement>('[data-featured-stage]');
     this.hero = document.querySelector<HTMLElement>('.hero');
-    this.workFan = document.querySelector<HTMLElement>('work-fan');
-    this.fanCards = this.workFan
-      ? Array.from(
-          this.workFan.querySelectorAll<HTMLElement>('[data-fan-card]'),
-        )
-      : [];
-    this.morph = document.querySelector<HTMLElement>('[data-fan-morph]');
-    this.morphShadow =
-      this.morph?.querySelector<HTMLElement>('[data-fan-morph-shadow]') ?? null;
-    this.morphCard =
-      this.morph?.querySelector<HTMLElement>('[data-fan-morph-card]') ?? null;
-    this.morphFan =
-      this.morph?.querySelector<HTMLImageElement>('[data-fan-morph-fan]') ??
-      null;
-    this.morphFeatured =
-      this.morph?.querySelector<HTMLElement>('[data-fan-morph-featured]') ??
-      null;
-    this.morphBg =
-      this.morph?.querySelector<HTMLImageElement>('[data-fan-morph-bg]') ??
-      null;
-    this.morphStage =
-      this.morph?.querySelector<HTMLElement>('[data-fan-morph-stage]') ?? null;
-    this.morphPc =
-      this.morph?.querySelector<HTMLImageElement>('[data-fan-morph-pc]') ??
-      null;
-    this.morphPhone =
-      this.morph?.querySelector<HTMLImageElement>('[data-fan-morph-phone]') ??
-      null;
-    this.sourceBg =
-      this.windowElement?.querySelector<HTMLImageElement>(
-        'img.composite-background',
-      ) ?? null;
-    this.sourcePc =
-      this.windowElement?.querySelector<HTMLImageElement>(
-        'img.composite-pc.composite-poster',
-      ) ?? null;
-    this.sourcePhone =
-      this.windowElement?.querySelector<HTMLImageElement>(
-        'img.composite-phone.composite-poster',
-      ) ?? null;
     this.dataset.progress = '0.000';
 
+    const headline = this.hero?.querySelector('h1');
     const moment = this.hero?.querySelector<HTMLElement>('.accent-moment');
-    if (!matchMedia(REDUCED_MOTION_QUERY).matches) {
+    if (headline && !matchMedia(REDUCED_MOTION_QUERY).matches) {
       this.headlineObserver = new IntersectionObserver(([entry]) => {
         const isOffscreen = entry?.isIntersecting === false;
         moment?.toggleAttribute('data-headline-offscreen', isOffscreen);
         this.hero?.toggleAttribute('data-ambient-paused', isOffscreen);
       });
-      this.observeHeadline();
-      this.desktopHero.addEventListener('change', this.observeHeadline);
+      this.headlineObserver.observe(headline);
     }
 
     if (
@@ -137,7 +62,6 @@ class FeaturedReveal extends HTMLElement {
     this.enabled = true;
     this.resizeObserver = new ResizeObserver(this.handleResize);
     this.resizeObserver.observe(this.frame);
-    this.workFan?.addEventListener('fan-change', this.onFanChange);
     window.addEventListener('scroll', this.queueRender, { passive: true });
     window.addEventListener('resize', this.handleResize);
 
@@ -149,12 +73,8 @@ class FeaturedReveal extends HTMLElement {
     cancelAnimationFrame(this.frameRequest);
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
-    this.desktopHero.removeEventListener('change', this.observeHeadline);
-    this.workFan?.removeEventListener('fan-change', this.onFanChange);
     window.removeEventListener('scroll', this.queueRender);
     window.removeEventListener('resize', this.handleResize);
-    this.resetMorph();
-    this.heroShift = 0;
     this.hero?.style.removeProperty('opacity');
     this.hero?.style.removeProperty('transform');
     this.hero?.removeAttribute('data-ambient-paused');
@@ -162,34 +82,8 @@ class FeaturedReveal extends HTMLElement {
     this.removeAttribute('data-ready');
   }
 
-  private observeHeadline = () => {
-    const headlines = this.hero?.querySelectorAll<HTMLElement>(
-      '[data-hero-headline]',
-    );
-    const headline =
-      headlines &&
-      Array.from(headlines).find(
-        (candidate) => candidate.getClientRects().length > 0,
-      );
-    this.headlineObserver?.disconnect();
-    if (headline) this.headlineObserver?.observe(headline);
-  };
-
-  private onFanChange = () => {
-    if (!this.desktopHero.matches && window.scrollY > 0) {
-      this.queueRender();
-    }
-  };
-
   private handleResize = () => {
     this.measure();
-    if (this.desktopHero.matches) {
-      this.resetMorph();
-    }
-    if (this.hasAttribute('data-ready')) {
-      this.applyReadyGeometry();
-      this.render();
-    }
   };
 
   private measure() {
@@ -203,7 +97,6 @@ class FeaturedReveal extends HTMLElement {
       return;
     }
 
-    const frameRect = this.frame.getBoundingClientRect();
     const cardWidth = this.frame.clientWidth;
     const cardHeight = this.frame.clientHeight;
     const peakWidth = document.documentElement.clientWidth;
@@ -242,31 +135,11 @@ class FeaturedReveal extends HTMLElement {
       1,
       Math.min(documentTop, viewportHeight * 0.9) - stickyTop,
     );
-    const morphDistance = Math.max(1, documentTop - stickyTop);
     const radius =
       this.measurements.radius ||
       Number.parseFloat(
         getComputedStyle(this.windowElement).borderTopLeftRadius,
       );
-
-    let { fanWidth, fanHeight, fanLeft, fanDocTop } = this.measurements;
-    if (!this.desktopHero.matches && this.workFan) {
-      const mainCard =
-        this.workFan.querySelector<HTMLElement>(
-          '[data-fan-card][tabindex="0"]',
-        ) ?? this.fanCards[0];
-      if (mainCard && mainCard.offsetWidth > 0 && mainCard.offsetHeight > 0) {
-        fanWidth = mainCard.offsetWidth;
-        fanHeight = mainCard.offsetHeight;
-        fanLeft = (peakWidth - fanWidth) / 2;
-        if (!this.workFan.hasAttribute('data-moving')) {
-          fanDocTop =
-            mainCard.getBoundingClientRect().top +
-            window.scrollY -
-            this.heroShift;
-        }
-      }
-    }
 
     this.measurements = {
       cardWidth,
@@ -278,12 +151,6 @@ class FeaturedReveal extends HTMLElement {
       runway,
       stickyTop,
       growDistance,
-      morphDistance,
-      frameCenterX: frameRect.left + frameRect.width / 2,
-      fanWidth,
-      fanHeight,
-      fanLeft,
-      fanDocTop,
     };
 
     this.sticky.style.setProperty('--featured-sticky-top', `${stickyTop}px`);
@@ -298,201 +165,18 @@ class FeaturedReveal extends HTMLElement {
     });
   };
 
-  private applyReadyGeometry() {
-    if (!this.windowElement || !this.stage) return;
+  private activate() {
+    if (this.hasAttribute('data-ready') || !this.windowElement || !this.stage) {
+      return;
+    }
+
     const { peakWidth, peakHeight, cardWidth, cardHeight } = this.measurements;
     this.windowElement.style.width = `${peakWidth}px`;
     this.windowElement.style.height = `${peakHeight}px`;
     this.windowElement.style.borderRadius = '0';
     this.stage.style.width = `${cardWidth}px`;
     this.stage.style.height = `${cardHeight}px`;
-
-    if (this.morphCard && this.morphStage) {
-      this.morphCard.style.width = `${peakWidth}px`;
-      this.morphCard.style.height = `${peakHeight}px`;
-      this.morphStage.style.width = `${cardWidth}px`;
-      this.morphStage.style.height = `${cardHeight}px`;
-    }
-  }
-
-  private activate() {
-    if (this.hasAttribute('data-ready') || !this.windowElement || !this.stage) {
-      return;
-    }
-
-    this.applyReadyGeometry();
     this.dataset.ready = '';
-  }
-
-  private resetMorph() {
-    if (this.morph) {
-      this.morph.hidden = true;
-    }
-    this.windowElement?.style.removeProperty('opacity');
-    if (this.workFan) {
-      this.workFan.removeAttribute('data-scroll-morph');
-      this.workFan.removeAttribute('data-scroll-locked');
-      this.workFan.style.removeProperty('--fan-other-fade');
-      this.workFan.style.removeProperty('--fan-main-fade');
-      this.workFan.style.removeProperty('--fan-chrome-fade');
-    }
-  }
-
-  private syncImageSource(
-    target: HTMLImageElement | null,
-    source: HTMLImageElement | null,
-  ) {
-    if (!target || !source) return;
-    const src = source.currentSrc || source.getAttribute('src');
-    if (src && !src.startsWith('data:') && target.getAttribute('src') !== src) {
-      target.src = src;
-    }
-  }
-
-  private syncMorphSources(activeIndex: number) {
-    const cardImg =
-      this.fanCards[activeIndex]?.querySelector<HTMLImageElement>('img') ??
-      null;
-    if (cardImg && this.morphFan) {
-      const src = cardImg.currentSrc;
-      if (src && !src.startsWith('data:')) {
-        if (this.morphFan.getAttribute('src') !== src) {
-          this.morphFan.src = src;
-        }
-      } else if (this.pendingFanImg !== cardImg) {
-        this.pendingFanImg = cardImg;
-        cardImg.addEventListener(
-          'load',
-          () => {
-            if (this.pendingFanImg === cardImg) this.pendingFanImg = null;
-            this.queueRender();
-          },
-          { once: true },
-        );
-      }
-    }
-
-    this.syncImageSource(this.morphBg, this.sourceBg);
-    this.syncImageSource(this.morphPc, this.sourcePc);
-    this.syncImageSource(this.morphPhone, this.sourcePhone);
-  }
-
-  private renderMorph(
-    revealTop: number,
-    endWidth: number,
-    endHeight: number,
-    stageScale: number,
-  ) {
-    if (
-      this.desktopHero.matches ||
-      !this.workFan ||
-      !this.morph ||
-      !this.morphCard ||
-      !this.morphShadow ||
-      !this.morphFan ||
-      !this.morphFeatured ||
-      !this.morphStage ||
-      !this.windowElement
-    ) {
-      this.resetMorph();
-      return;
-    }
-
-    const scrollY = Math.max(0, window.scrollY);
-    const {
-      morphDistance,
-      fanWidth,
-      fanHeight,
-      fanLeft,
-      fanDocTop,
-      frameCenterX,
-      cardWidth,
-      cardHeight,
-      peakWidth,
-      peakHeight,
-      stickyTop,
-    } = this.measurements;
-    const p =
-      scrollY >= morphDistance - 1
-        ? 1
-        : clampRange(scrollY / morphDistance, 0, 1);
-
-    if (p <= 0) {
-      this.resetMorph();
-      return;
-    }
-
-    const otherFade =
-      1 -
-      smootherstep(
-        clampRange(scrollY / (FAN_OTHER_FADE_SHARE * morphDistance), 0, 1),
-      );
-    const chromeFade =
-      1 - smootherstep(clampRange(scrollY / FAN_CHROME_FADE_DISTANCE, 0, 1));
-    this.workFan.setAttribute('data-scroll-morph', '');
-    this.workFan.toggleAttribute(
-      'data-scroll-locked',
-      scrollY > FAN_LOCK_SHARE * morphDistance,
-    );
-    this.workFan.style.setProperty('--fan-other-fade', String(otherFade));
-    this.workFan.style.setProperty('--fan-chrome-fade', String(chromeFade));
-
-    if (p >= 1) {
-      this.workFan.style.setProperty('--fan-main-fade', '1');
-      this.morph.hidden = true;
-      this.windowElement.style.removeProperty('opacity');
-      return;
-    }
-
-    this.workFan.style.setProperty('--fan-main-fade', '0');
-    this.windowElement.style.opacity = '0';
-
-    const activeIndex = Number(
-      this.workFan.dataset.targetIndex ?? this.workFan.dataset.index ?? 0,
-    );
-    this.syncMorphSources(activeIndex);
-
-    const e = easeInOutCubic(p);
-
-    const startLeft = fanLeft;
-    const startTop = fanDocTop - scrollY + this.heroShift;
-    const startWidth = fanWidth;
-    const startHeight = fanHeight;
-
-    const endLeft = frameCenterX - endWidth / 2;
-    const endTop =
-      Math.max(revealTop, stickyTop) + (cardHeight - endHeight) / 2;
-
-    const rectLeft = lerp(startLeft, endLeft, e);
-    const rectTop = lerp(startTop, endTop, e);
-    const rectWidth = lerp(startWidth, endWidth, e);
-    const rectHeight = lerp(startHeight, endHeight, e);
-    const cornerRadius = MORPH_CORNER_RADIUS * (1 - e);
-
-    const rectCenterX = rectLeft + rectWidth / 2;
-    const rectCenterY = rectTop + rectHeight / 2;
-    const cardTx = rectCenterX - peakWidth / 2;
-    const cardTy = rectCenterY - peakHeight / 2;
-    const hInset = Math.max(0, (peakWidth - rectWidth) / 2);
-    const vInset = Math.max(0, (peakHeight - rectHeight) / 2);
-
-    this.morph.hidden = false;
-    this.morphCard.style.transform = `translate3d(${cardTx}px, ${cardTy}px, 0)`;
-    this.morphCard.style.clipPath = `inset(${vInset}px ${hInset}px round ${cornerRadius}px)`;
-
-    this.morphShadow.style.transform = `translate3d(${rectLeft}px, ${rectTop}px, 0) scale(${rectWidth / startWidth}, ${rectHeight / startHeight})`;
-    this.morphShadow.style.opacity = String(1 - e);
-
-    const fanScale = Math.max(rectWidth / startWidth, rectHeight / startHeight);
-    const layer1Opacity =
-      e <= 0.8 ? 1 : 1 - smootherstep(clampRange((e - 0.8) / 0.2, 0, 1));
-    this.morphFan.style.transform = `translate3d(-50%, ${vInset}px, 0) scale(${fanScale})`;
-    this.morphFan.style.opacity = String(layer1Opacity);
-
-    const featuredScale = lerp(rectWidth / cardWidth, stageScale, e);
-    const layer2Opacity = smootherstep(clampRange((e - 0.3) / 0.45, 0, 1));
-    this.morphStage.style.transform = `translate(-50%, -50%) scale(${featuredScale})`;
-    this.morphFeatured.style.opacity = String(layer2Opacity);
   }
 
   private getProgress(offset: number) {
@@ -532,8 +216,7 @@ class FeaturedReveal extends HTMLElement {
       runway,
       stickyTop,
     } = this.measurements;
-    const revealTop = this.getBoundingClientRect().top;
-    const offset = stickyTop - revealTop;
+    const offset = stickyTop - this.getBoundingClientRect().top;
     const progress = this.getProgress(offset);
     const width = cardWidth + (peakWidth - cardWidth) * progress;
     const height = cardHeight + (peakHeight - cardHeight) * progress;
@@ -547,18 +230,10 @@ class FeaturedReveal extends HTMLElement {
     this.stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
 
     const heroProgress = offset < 0 ? progress : 1;
-    this.heroShift = -28 * heroProgress;
-    if (heroProgress === 0) {
-      this.hero.style.removeProperty('opacity');
-      this.hero.style.removeProperty('transform');
-    } else {
-      this.hero.style.opacity = String(1 - 0.55 * heroProgress);
-      this.hero.style.transform = `translateY(${this.heroShift}px)`;
-    }
+    this.hero.style.opacity = String(1 - 0.55 * heroProgress);
+    this.hero.style.transform = `translateY(${-28 * heroProgress}px)`;
 
     if (offset > runway) this.dataset.progress = '0.000';
-
-    this.renderMorph(revealTop, width, height, scale);
   }
 }
 
