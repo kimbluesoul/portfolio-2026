@@ -724,13 +724,12 @@ class FeaturedReveal extends HTMLElement {
     this.morphShadow.style.opacity = String(1 - e);
 
     const fanScale = Math.max(rectWidth / startWidth, rectHeight / startHeight);
-    const layer1Opacity =
-      e <= 0.8 ? 1 : 1 - smootherstep(clampRange((e - 0.8) / 0.2, 0, 1));
+    const layer1Opacity = e < 0.6 ? 1 : 0;
     this.morphFan.style.transform = `translate3d(-50%, ${vInset}px, 0) scale(${fanScale})`;
     this.morphFan.style.opacity = String(layer1Opacity);
 
     const featuredScale = lerp(rectWidth / cardWidth, stageScale, e);
-    const layer2Opacity = smootherstep(clampRange((e - 0.3) / 0.45, 0, 1));
+    const layer2Opacity = smootherstep(clampRange((e - 0.45) / 0.15, 0, 1));
     this.morphStage.style.transform = `translate(-50%, -50%) scale(${featuredScale})`;
     this.morphFeatured.style.opacity = String(layer2Opacity);
   }
