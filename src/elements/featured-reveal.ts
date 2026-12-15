@@ -5,6 +5,12 @@ const WINDOW_HEIGHT_FACTOR = 1.45;
 const FAN_CHROME_FADE_DISTANCE = 160;
 const FAN_OTHER_FADE_SHARE = 0.45;
 const FAN_LOCK_SHARE = 0.1;
+const VIDEO_PLAY_IDLE_MS = 200;
+
+type LoopVideoControl = HTMLElement & {
+  play?: () => Promise<void>;
+  pause?: () => void;
+};
 
 const clampRange = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
@@ -38,6 +44,7 @@ class FeaturedReveal extends HTMLElement {
   private sourceBg: HTMLImageElement | null = null;
   private sourcePc: HTMLImageElement | null = null;
   private sourcePhone: HTMLImageElement | null = null;
+  private loopVideo: LoopVideoControl | null = null;
   private pendingFanImg: HTMLImageElement | null = null;
   private desktopHero = matchMedia('(width >= 48rem)');
   private headlineObserver: IntersectionObserver | null = null;
@@ -45,7 +52,12 @@ class FeaturedReveal extends HTMLElement {
   private frameRequest = 0;
   private warmupIdleId = 0;
   private warmupTimerId = 0;
+  private prewarmFrame1 = 0;
+  private prewarmFrame2 = 0;
+  private videoPlayTimerId = 0;
   private morphActive = false;
+  private morphCompleted = false;
+  private morphPrewarmed = false;
   private enabled = false;
   private heroShift = 0;
   private measurements = {
@@ -116,6 +128,8 @@ class FeaturedReveal extends HTMLElement {
       this.windowElement?.querySelector<HTMLImageElement>(
         'img.composite-phone.composite-poster',
       ) ?? null;
+    this.loopVideo =
+      this.windowElement?.querySelector<LoopVideoControl>('loop-video') ?? null;
     this.dataset.progress = '0.000';
 
     const moment = this.hero?.querySelector<HTMLElement>('.accent-moment');
@@ -147,6 +161,7 @@ class FeaturedReveal extends HTMLElement {
     window.addEventListener('resize', this.handleResize);
 
     this.measure();
+    this.syncVideoPlaybackMode();
     if (!this.desktopHero.matches) {
       this.queueWarmupOnLoad();
     }
@@ -156,6 +171,7 @@ class FeaturedReveal extends HTMLElement {
     this.enabled = false;
     cancelAnimationFrame(this.frameRequest);
     this.cancelWarmup();
+    this.cancelDeferredVideoPlay();
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
     this.desktopHero.removeEventListener('change', this.observeHeadline);
@@ -163,6 +179,9 @@ class FeaturedReveal extends HTMLElement {
     window.removeEventListener('scroll', this.queueRender);
     window.removeEventListener('resize', this.handleResize);
     this.resetMorph();
+    if (this.loopVideo?.dataset.playback === 'managed') {
+      delete this.loopVideo.dataset.playback;
+    }
     this.heroShift = 0;
     this.hero?.style.removeProperty('opacity');
     this.hero?.style.removeProperty('transform');
@@ -223,6 +242,18 @@ class FeaturedReveal extends HTMLElement {
     }
   };
 
+  private cancelPrewarmFrame() {
+    if (this.prewarmFrame1) {
+      cancelAnimationFrame(this.prewarmFrame1);
+      this.prewarmFrame1 = 0;
+    }
+    if (this.prewarmFrame2) {
+      cancelAnimationFrame(this.prewarmFrame2);
+      this.prewarmFrame2 = 0;
+    }
+    this.morph?.removeAttribute('data-morph-prewarm');
+  }
+
   private cancelWarmup() {
     window.removeEventListener('load', this.scheduleWarmup);
     if (this.warmupIdleId && typeof window.cancelIdleCallback === 'function') {
@@ -233,11 +264,101 @@ class FeaturedReveal extends HTMLElement {
       clearTimeout(this.warmupTimerId);
       this.warmupTimerId = 0;
     }
+    this.cancelPrewarmFrame();
+  }
+
+  private prewarmMorphLayer() {
+    if (
+      !this.enabled ||
+      this.desktopHero.matches ||
+      this.morphActive ||
+      this.morphPrewarmed ||
+      !this.morph
+    ) {
+      return;
+    }
+    this.applyMorphGeometry();
+    this.morph.setAttribute('data-morph-prewarm', '');
+    this.prewarmFrame1 = requestAnimationFrame(() => {
+      this.prewarmFrame1 = 0;
+      this.prewarmFrame2 = requestAnimationFrame(() => {
+        this.prewarmFrame2 = 0;
+        this.morphPrewarmed = true;
+        this.morph?.removeAttribute('data-morph-prewarm');
+      });
+    });
   }
 
   private warmMorphSources() {
     if (!this.enabled || this.desktopHero.matches || !this.workFan) return;
-    this.syncMorphSources(this.getActiveFanIndex());
+    const decodes = this.syncMorphSources(this.getActiveFanIndex());
+    void Promise.allSettled(decodes).then(() => {
+      this.prewarmMorphLayer();
+    });
+  }
+
+  private syncVideoPlaybackMode() {
+    if (!this.loopVideo) return;
+    if (this.desktopHero.matches) {
+      this.cancelDeferredVideoPlay();
+      if (this.loopVideo.dataset.playback === 'managed') {
+        delete this.loopVideo.dataset.playback;
+      }
+    } else if (this.enabled) {
+      this.loopVideo.dataset.playback = 'managed';
+    }
+  }
+
+  private cancelDeferredVideoPlay() {
+    if (this.videoPlayTimerId) {
+      clearTimeout(this.videoPlayTimerId);
+      this.videoPlayTimerId = 0;
+    }
+  }
+
+  private pauseFeaturedVideo() {
+    if (this.loopVideo?.dataset.state === 'playing') {
+      this.loopVideo.pause?.();
+    }
+  }
+
+  private canAutoplayFeaturedVideo() {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    return (
+      !matchMedia(REDUCED_MOTION_QUERY).matches && connection?.saveData !== true
+    );
+  }
+
+  private isLoopVideoInView() {
+    if (!this.loopVideo) return false;
+    const rect = this.loopVideo.getBoundingClientRect();
+    if (rect.height <= 0 || rect.width <= 0) return false;
+    const visibleHeight =
+      Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return visibleHeight >= rect.height * 0.5;
+  }
+
+  private scheduleDeferredVideoPlay() {
+    this.cancelDeferredVideoPlay();
+    this.videoPlayTimerId = window.setTimeout(() => {
+      this.videoPlayTimerId = 0;
+      if (
+        !this.enabled ||
+        this.desktopHero.matches ||
+        this.morphActive ||
+        !this.morphCompleted ||
+        !this.loopVideo ||
+        !this.canAutoplayFeaturedVideo() ||
+        !this.isLoopVideoInView()
+      ) {
+        return;
+      }
+      const state = this.loopVideo.dataset.state;
+      if (state === 'playing' || state === 'ended') return;
+      void this.loopVideo.play?.();
+    }, VIDEO_PLAY_IDLE_MS);
   }
 
   private onFanChange = () => {
@@ -250,6 +371,7 @@ class FeaturedReveal extends HTMLElement {
 
   private handleResize = () => {
     this.measure();
+    this.syncVideoPlaybackMode();
     if (this.desktopHero.matches) {
       this.resetMorph();
     } else {
@@ -359,6 +481,9 @@ class FeaturedReveal extends HTMLElement {
   }
 
   private queueRender = () => {
+    if (!this.desktopHero.matches) {
+      this.scheduleDeferredVideoPlay();
+    }
     if (this.frameRequest) return;
     this.frameRequest = requestAnimationFrame(() => {
       this.frameRequest = 0;
@@ -366,6 +491,16 @@ class FeaturedReveal extends HTMLElement {
       this.render();
     });
   };
+
+  private applyMorphGeometry() {
+    const { peakWidth, peakHeight, cardWidth, cardHeight } = this.measurements;
+    if (this.morphCard && this.morphStage) {
+      this.morphCard.style.width = `${peakWidth}px`;
+      this.morphCard.style.height = `${peakHeight}px`;
+      this.morphStage.style.width = `${cardWidth}px`;
+      this.morphStage.style.height = `${cardHeight}px`;
+    }
+  }
 
   private applyReadyGeometry() {
     if (!this.windowElement || !this.stage) return;
@@ -375,13 +510,7 @@ class FeaturedReveal extends HTMLElement {
     this.windowElement.style.borderRadius = '0';
     this.stage.style.width = `${cardWidth}px`;
     this.stage.style.height = `${cardHeight}px`;
-
-    if (this.morphCard && this.morphStage) {
-      this.morphCard.style.width = `${peakWidth}px`;
-      this.morphCard.style.height = `${peakHeight}px`;
-      this.morphStage.style.width = `${cardWidth}px`;
-      this.morphStage.style.height = `${cardHeight}px`;
-    }
+    this.applyMorphGeometry();
   }
 
   private activate() {
@@ -396,19 +525,32 @@ class FeaturedReveal extends HTMLElement {
   private setMorphActive(active: boolean) {
     if (this.morphActive === active) return;
     this.morphActive = active;
+    if (active) {
+      this.cancelPrewarmFrame();
+    }
     if (this.morph) {
+      this.morph.toggleAttribute('data-morph-active', active);
       this.morph.hidden = !active;
     }
-    if (this.morphCard) {
-      if (active) {
-        this.morphCard.style.willChange = 'transform';
-      } else {
-        this.morphCard.style.removeProperty('will-change');
+    if (active) {
+      if (this.morphCard) this.morphCard.style.willChange = 'transform';
+      if (this.morphFan) this.morphFan.style.willChange = 'transform, opacity';
+      if (this.morphFeatured) {
+        this.morphFeatured.style.willChange = 'transform, opacity';
       }
+      if (this.morphStage) this.morphStage.style.willChange = 'transform';
+    } else {
+      this.morphCard?.style.removeProperty('will-change');
+      this.morphFan?.style.removeProperty('will-change');
+      this.morphFeatured?.style.removeProperty('will-change');
+      this.morphStage?.style.removeProperty('will-change');
     }
   }
 
   private resetMorph() {
+    this.morphCompleted = false;
+    this.cancelDeferredVideoPlay();
+    this.pauseFeaturedVideo();
     this.setMorphActive(false);
     this.windowElement?.style.removeProperty('opacity');
     if (this.workFan) {
@@ -422,23 +564,26 @@ class FeaturedReveal extends HTMLElement {
 
   private decodeImage(img: HTMLImageElement) {
     if (typeof img.decode === 'function') {
-      img.decode().catch(() => {});
+      return img.decode().catch(() => {});
     }
+    return Promise.resolve();
   }
 
   private syncImageSource(
     target: HTMLImageElement | null,
     source: HTMLImageElement | null,
   ) {
-    if (!target || !source) return;
+    if (!target || !source) return Promise.resolve();
     const src = source.currentSrc || source.getAttribute('src');
     if (src && !src.startsWith('data:') && target.getAttribute('src') !== src) {
       target.src = src;
-      this.decodeImage(target);
+      return this.decodeImage(target);
     }
+    return Promise.resolve();
   }
 
   private syncMorphSources(activeIndex: number) {
+    const decodes: Promise<void>[] = [];
     const cardImg =
       this.fanCards[activeIndex]?.querySelector<HTMLImageElement>('img') ??
       null;
@@ -447,7 +592,7 @@ class FeaturedReveal extends HTMLElement {
       if (src && !src.startsWith('data:')) {
         if (this.morphFan.getAttribute('src') !== src) {
           this.morphFan.src = src;
-          this.decodeImage(this.morphFan);
+          decodes.push(this.decodeImage(this.morphFan));
         }
       } else if (this.pendingFanImg !== cardImg) {
         this.pendingFanImg = cardImg;
@@ -464,9 +609,10 @@ class FeaturedReveal extends HTMLElement {
       }
     }
 
-    this.syncImageSource(this.morphBg, this.sourceBg);
-    this.syncImageSource(this.morphPc, this.sourcePc);
-    this.syncImageSource(this.morphPhone, this.sourcePhone);
+    decodes.push(this.syncImageSource(this.morphBg, this.sourceBg));
+    decodes.push(this.syncImageSource(this.morphPc, this.sourcePc));
+    decodes.push(this.syncImageSource(this.morphPhone, this.sourcePhone));
+    return decodes;
   }
 
   private renderMorph(
@@ -531,12 +677,16 @@ class FeaturedReveal extends HTMLElement {
     this.workFan.style.setProperty('--fan-chrome-fade', String(chromeFade));
 
     if (p >= 1) {
+      this.morphCompleted = true;
       this.workFan.style.setProperty('--fan-main-fade', '1');
       this.setMorphActive(false);
       this.windowElement.style.removeProperty('opacity');
       return;
     }
 
+    this.morphCompleted = false;
+    this.cancelDeferredVideoPlay();
+    this.pauseFeaturedVideo();
     this.workFan.style.setProperty('--fan-main-fade', '0');
     this.windowElement.style.opacity = '0';
 
