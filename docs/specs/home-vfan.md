@@ -13,7 +13,7 @@ Figma reference at 1×: [`home-vfan/figma-mobile.jpg`](home-vfan/figma-mobile.jp
 | Item | Value |
 |---|---|
 | Hero box | Starts at the header's bottom edge, ends at page y **844** at 390 × 844 (Figma frame height), so the hero fills the first screen and the featured card starts below the fold. The hero height is a fixed px value at every width below 48rem (not `svh`). |
-| Background | Unchanged: `--color-bg-canvas` + the ambient layer. (Figma's frame fill `#e9eaee` is the PDF cover colour; the live site keeps its canvas. PO confirmed 2026-12-15.) |
+| Background | `--color-bg-canvas` + the ambient layer. **Round 2 (PO 2026-12-15):** below 48rem the orbit **lines** drop to opacity **0.08** (new token `--opacity-home-ambient-orbit-line-mobile`); the orbit dots (0.30), the wash and every value at 48rem and up stay as they are. (Figma's frame fill `#e9eaee` is the PDF cover colour; the live site keeps its canvas. PO confirmed 2026-12-15.) |
 | Horizontal | Type block: left edges as listed, measured from the viewport's left edge. Fan, caption, dots and 「Selected Work ↓」 are **centred on the viewport**; every x below is given at 390 and as an offset from the centre line (195). No horizontal page scroll at 360. |
 | Clipping | The fan layer clips at the hero box (sides and bottom), like the Figma `Fan` frame. Cards may overlap the type block area; the type block stays above them. |
 | Text colours | The site tokens from #136: `--color-text-primary` (Figma still shows `#111`), `--color-text-secondary` (Figma `#5c5c5c`), `--color-text-brand` (`#1f3bd6`, same in both). |
@@ -30,6 +30,7 @@ All y values are **page coordinates at 390 × 844, scroll 0** (Figma frame y; th
 | 5 | Caption title | per work, see Works table (`01 — 88Win`) | `885:2181` | Instrument Sans 700 | 20 px / normal | 0 | text-primary | x 45 (= main card left), y **631** (Figma 649) |
 | 6 | Caption label | per work (`線上娛樂城・PC / H5 / App`) | `885:2182` | Noto Sans TC 400 | 14 px / normal | 0 | text-secondary | baseline-aligned with 5; gap 5 right edge → 6 left edge **10 px** |
 | 7 | Dots | 7 dots | `885:2183` | — | active 20 × 6, others 6 × 6, radius 3, gap 8 | — | active text-brand, others `#c7c9d1` (new token) | group 104 × 6 at y **681** (Figma 699), centred (x 143 at 390) |
+| 7b | Prev / next arrows (round 2, PO 2026-12-15) | `‹` `›` | — (not in Figma yet; check on the branch preview) | inline SVG chevron, 16 × 16, stroke 1.5, round caps | — | — | icon text-brand; circle 1 px `--color-border-default`, fill none | two buttons on the dots row: hit area 44 × 44, visible circle 36, centre y **684** (= dots centre); left button centre x **113** (centre − 82), right **277** (centre + 82), i.e. 16 px from the dots group to each visible circle |
 | 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y **703** (Figma 721) |
 
 - Lines 1 + 2 form the phone **`h1`**, read as 「UI/UX designer, SYUAN CI」. Exactly one `h1` is exposed at any width: below 48rem the current headline block is `display: none`; at 48rem and up the new block is `display: none`.
@@ -92,6 +93,7 @@ Each card has a continuous slot position `s` (0 = main). Its card **centre**, ro
 | After a drag | The `click` that follows a drag never navigates. `pointercancel` never counts as a tap. |
 | Keyboard (focus on the fan) | ← and ↑ previous, → and ↓ next; Enter opens the main card's work. |
 | Two-finger trackpad swipe | Fingers left = previous, right = next; one step per gesture; horizontal wheel events over the fan call `preventDefault` (blocks the browser's back swipe), vertical ones do not. |
+| Arrows `‹` / `›` (round 2) | `‹` = previous work (same as finger left), `›` = next (finger right). One step per tap, same 800 ms tween; the fan loops, so neither button is ever disabled. Pressed state: icon and circle to text-brand at 0.7 for 120 ms. |
 | Dots | Position indicator only, not buttons (7 dots at a 14 px pitch are below the 24 px target size, WCAG 2.5.8). Active = the main work. Width / colour change: 250 ms. |
 
 Motion:
@@ -114,6 +116,7 @@ Motion:
 - Roving tabindex: only the main card's link is in the tab order (`tabindex="0"`, others `-1`); arrow keys move the main work and focus with it. Focus ring: the site's focus style on the main card (radius 10).
 - The visible caption is `aria-hidden="true"`; its link has `tabindex="-1"` (the card link already carries the name and target).
 - Dots: `aria-hidden="true"`.
+- Arrows: `<button type="button">` with `aria-label` 「上一件作品」 / 「下一件作品」, in the tab order after the main card link; focus stays on the button after a step. Rendered `hidden` and shown only once `<work-fan>` is upgraded (no JS = no arrows). Hit area 44 × 44 (WCAG 2.5.8) and a single-pointer alternative to dragging (WCAG 2.5.7).
 - No live region: the focused link announces the new work.
 
 ## Acceptance
@@ -137,6 +140,7 @@ Motion:
 - **E2E** (new `tests/e2e/home-fan.spec.ts`, 390 × 844 with touch):
   - swipe left 60 px → previous (01 → 07); swipe right 60 px → next; a 20 px drag snaps back; a 300 px drag moves one work only; a short fast flick (> 0.3 px/ms, < 32 px) moves one work;
   - a vertical swipe scrolls the page and does not move the fan;
+  - (round 2) tapping `›` moves one work forward and `‹` one back, from 07 `›` wraps to 01; both buttons are 44 × 44 at centre y 684 and absent without JS; below 48rem the orbit line opacity computes to 0.08, at 1920 to 0.14;
   - tap the card below → it becomes main, URL unchanged; tap the main card → navigates to its case;
   - `pointercancel` mid-drag → snaps back, no navigation;
   - keyboard: focus the main card, → / ← change `data-index`, Enter navigates;
