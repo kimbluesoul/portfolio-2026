@@ -53,14 +53,16 @@ Order = the site's `order` field, so the numbers always match the list below the
 Labels 02–07 come from the prototype the PO reviewed (only 01 exists in Figma). The prototype numbered JHANYU 05 / AMD 06 / HUIFA 07; the site order is AMD 5, HUIFA 6, JHANYU 7, and the site order wins. PO confirmed the labels and the numbering 2026-12-15.
 
 ## Media
-- One image per work: `src/assets/projects/<slug>/fan-card.jpg`, **1152 × 722** JPG q90 (ratio 300 : 188; 1152 is the widest size every source supports, FITZONE's screenshot being 1152 wide). Content = the top of the work's full homepage screenshot, **full page width, cut only at the bottom** (PO: never cut at the sides). Delivered by Claude's asset-only PR first; the implementation PR only wires them.
-- Rendered with `ResponsivePicture` and a `MediaSlot` `{ width: 300 }` → files of exactly 300 and 600 px wide, `sizes="300px"`. `object-fit: cover; object-position: top`.
+- One image per work: `src/assets/projects/<slug>/fan-card.jpg`, **1152 × 582** JPG q90 (ratio 1920 : 970; 1152 is the widest size every source supports). Full width, top never cut, only the bottom cut; HUIFA is its whole first screen. Content = the top of the work's full homepage screenshot, **full page width, cut only at the bottom** (PO: never cut at the sides). Delivered by Claude's asset-only PR first; the implementation PR only wires them.
+- Rendered with `ResponsivePicture` and a `MediaSlot` `{ width: 300 }` → files of exactly 300 and 600 px wide, `sizes="300px"`. source ratio = slot ratio, so nothing is cropped in CSS.
 - The main card at first load (01) is `loading="eager" fetchpriority="high"`; the other six are `loading="lazy" decoding="async"`.
 - **At 48rem and up, no fan image may be downloaded** (check the network log at 1920). The PR states how (for example a `<source media="(min-width: 48rem)">` pointing at an empty image, if the CSP allows it, or rendering the eager attributes only for the phone).
 - `alt=""` on card images: each card's link carries the name (see Accessibility).
 
 ## Fan geometry
-Card: **300 × 188**, radius **10**, image clipped to the radius. Shadow on every card: `0 16px 32px -6px rgb(20 23 36 / 0.18), 0 2px 6px 0 rgb(20 23 36 / 0.08)` (Figma `#1417242e`, `#14172414`). Card opacity applies to the whole card including its shadow.
+Card: **300 × 152** (ratio 1920 : 970, PO 2026-12-15: every card takes the HUIFA homepage ratio, because that page does not scroll; Figma still shows 300 × 188), radius **10**, image clipped to the radius. Shadow on every card: `0 16px 32px -6px rgb(20 23 36 / 0.18), 0 2px 6px 0 rgb(20 23 36 / 0.08)` (Figma `#1417242e`, `#14172414`). Card opacity applies to the whole card including its shadow.
+
+**Open (PO, next conversation):** with the shorter card the gap from the main card bottom (616) to the caption (649) grows from 15 to 33 px. Recommended: keep the card centres and move the caption, dots and cue up by 18 px (caption 631, dots 681, cue 703). Until the PO answers, the Figma y values stand.
 
 Each card has a continuous slot position `s` (0 = main). Its card **centre**, rotation and opacity come from these keyframes and a **linear blend** between neighbouring keyframes. Rotation positive = clockwise.
 
@@ -69,7 +71,7 @@ Each card has a continuous slot position `s` (0 = main). Its card **centre**, ro
 | −3 | 300 (+105) | 195 | 38° | 0 | extrapolated, invisible |
 | −2 | 252.2 (+57.2) | 327.7 | 24° | 0.05 | `885:2192` |
 | −1 (previous work, above) | 205 (+10) | 460 | 10° | 0.35 | `885:2153` |
-| 0 (main) | 195 (0) | 540 | 0° | 1 | `885:2156` (box 45, 446) |
+| 0 (main) | 195 (0) | 540 | 0° | 1 | `885:2156` (box 45, 464 at 300 × 152) |
 | +1 (next work, below) | 200 (+5) | 660 | −5° | 0.10 | `885:2155` |
 | +2 | 215 (+20) | 760 | −10° | 0.05 | `885:2154` |
 | +3 | 230 (+35) | 860 | −15° | 0 | extrapolated, invisible |
@@ -121,7 +123,7 @@ Motion:
 |---|---|
 | Header bottom | report |
 | Display line 1 / 2, name, focus line | box left and top as in the Copy table (±1 px); font family, weight, size, tracking |
-| Main card | 300 × 188, left 45, top 446, radius 10, opacity 1 |
+| Main card | 300 × 152, left 45, top 464, radius 10, opacity 1 |
 | Card above (−1) / below (+1) | centre (205, 460) / (200, 660) ±1; rotate 10° / −5°; opacity 0.35 / 0.10 |
 | Cards −2 / +2 | centre (252.2, 327.7) / (215, 760) ±1; rotate 24° / −10°; opacity 0.05 |
 | Caption | title left 45, top 649; label gap 10 |
