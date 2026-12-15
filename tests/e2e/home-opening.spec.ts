@@ -21,16 +21,6 @@ const viewports = [
     peakScale: 1.333,
     heroGap: 112.8,
   },
-  {
-    width: 390,
-    height: 844,
-    cardWidth: 350,
-    cardHeight: 200,
-    stickyTop: 322,
-    peakHeight: 387.8,
-    peakScale: 1.337,
-    heroGap: 8,
-  },
 ] as const;
 
 const checkpoints = [

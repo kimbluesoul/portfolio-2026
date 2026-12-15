@@ -2,7 +2,7 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const HOLD_SHARE = 0.05;
 const STAGE_OVERSHOOT = 1.2;
 const WINDOW_HEIGHT_FACTOR = 1.45;
-const WINDOW_FADE_SHARE = 0.6;
+const PHONE_FADE_DISTANCE = 300;
 
 const smootherstep = (value: number) =>
   value * value * value * (value * (value * 6 - 15) + 10);
@@ -18,6 +18,7 @@ class FeaturedReveal extends HTMLElement {
   private resizeObserver: ResizeObserver | null = null;
   private frameRequest = 0;
   private enabled = false;
+  private mode: 'desktop' | 'phone' | 'none' = 'none';
   private measurements = {
     cardWidth: 0,
     cardHeight: 0,
@@ -64,6 +65,7 @@ class FeaturedReveal extends HTMLElement {
     this.enabled = true;
     this.resizeObserver = new ResizeObserver(this.handleResize);
     this.resizeObserver.observe(this.frame);
+    this.desktopHero.addEventListener('change', this.handleResize);
     window.addEventListener('scroll', this.queueRender, { passive: true });
     window.addEventListener('resize', this.handleResize);
 
@@ -72,18 +74,17 @@ class FeaturedReveal extends HTMLElement {
 
   disconnectedCallback() {
     this.enabled = false;
+    this.mode = 'none';
     cancelAnimationFrame(this.frameRequest);
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
     this.desktopHero.removeEventListener('change', this.observeHeadline);
+    this.desktopHero.removeEventListener('change', this.handleResize);
     window.removeEventListener('scroll', this.queueRender);
     window.removeEventListener('resize', this.handleResize);
-    this.hero?.style.removeProperty('opacity');
-    this.hero?.style.removeProperty('transform');
+    this.clearPhoneStyles();
+    this.clearGrowStyles();
     this.hero?.removeAttribute('data-ambient-paused');
-    this.windowElement?.style.removeProperty('border-radius');
-    this.windowElement?.style.removeProperty('opacity');
-    this.removeAttribute('data-ready');
   }
 
   private observeHeadline = () => {
@@ -99,15 +100,24 @@ class FeaturedReveal extends HTMLElement {
     if (headline) this.headlineObserver?.observe(headline);
   };
 
-  private syncWindowOpacity(growProgress: number) {
-    if (!this.windowElement) return;
-    if (this.desktopHero.matches) {
-      this.windowElement.style.removeProperty('opacity');
-    } else {
-      this.windowElement.style.opacity = String(
-        Math.min(1, Math.max(0, growProgress / WINDOW_FADE_SHARE)),
-      );
-    }
+  private clearPhoneStyles() {
+    this.hero?.style.removeProperty('opacity');
+    this.hero?.removeAttribute('data-hero-hidden');
+    this.windowElement?.style.removeProperty('opacity');
+  }
+
+  private clearGrowStyles() {
+    this.removeAttribute('data-ready');
+    this.dataset.progress = '0.000';
+    this.sticky?.style.removeProperty('--featured-sticky-top');
+    this.windowElement?.style.removeProperty('width');
+    this.windowElement?.style.removeProperty('height');
+    this.windowElement?.style.removeProperty('border-radius');
+    this.windowElement?.style.removeProperty('clip-path');
+    this.stage?.style.removeProperty('width');
+    this.stage?.style.removeProperty('height');
+    this.stage?.style.removeProperty('transform');
+    this.hero?.style.removeProperty('transform');
   }
 
   private handleResize = () => {
@@ -125,6 +135,15 @@ class FeaturedReveal extends HTMLElement {
       return;
     }
 
+    if (!this.desktopHero.matches) {
+      if (this.mode === 'desktop') this.clearGrowStyles();
+      this.mode = 'phone';
+      this.renderPhone();
+      return;
+    }
+
+    if (this.mode === 'phone') this.clearPhoneStyles();
+
     const cardWidth = this.frame.clientWidth;
     const cardHeight = this.frame.clientHeight;
     const peakWidth = document.documentElement.clientWidth;
@@ -134,9 +153,13 @@ class FeaturedReveal extends HTMLElement {
     // The CSS-only runway is the enhancement gate. If it is absent, the
     // element must behave exactly like the unenhanced card.
     if (runway <= 1) {
-      this.enabled = false;
+      this.clearPhoneStyles();
+      this.clearGrowStyles();
+      this.mode = 'none';
       return;
     }
+
+    this.mode = 'desktop';
 
     const peakScale = (peakWidth / cardWidth) * STAGE_OVERSHOOT;
     const peakHeight = Math.max(
@@ -182,20 +205,35 @@ class FeaturedReveal extends HTMLElement {
     };
 
     this.sticky.style.setProperty('--featured-sticky-top', `${stickyTop}px`);
-
-    const offset = stickyTop - this.getBoundingClientRect().top;
-    const progress = this.getProgress(offset);
-    this.syncWindowOpacity(offset < 0 ? progress : 1);
   }
 
   private queueRender = () => {
     if (this.frameRequest) return;
     this.frameRequest = requestAnimationFrame(() => {
       this.frameRequest = 0;
+      if (this.mode === 'phone') {
+        this.renderPhone();
+        return;
+      }
+      if (this.mode !== 'desktop') return;
       this.activate();
       this.render();
     });
   };
+
+  private renderPhone() {
+    if (!this.enabled || !this.windowElement || !this.hero) return;
+    const progress = Math.min(
+      1,
+      Math.max(0, window.scrollY / PHONE_FADE_DISTANCE),
+    );
+    this.hero.style.opacity = String(1 - progress);
+    this.windowElement.style.opacity = String(progress);
+    const hidden = progress === 1;
+    if (hidden !== this.hero.hasAttribute('data-hero-hidden')) {
+      this.hero.toggleAttribute('data-hero-hidden', hidden);
+    }
+  }
 
   private activate() {
     if (this.hasAttribute('data-ready') || !this.windowElement || !this.stage) {
@@ -264,7 +302,6 @@ class FeaturedReveal extends HTMLElement {
     const heroProgress = offset < 0 ? progress : 1;
     this.hero.style.opacity = String(1 - 0.55 * heroProgress);
     this.hero.style.transform = `translateY(${-28 * heroProgress}px)`;
-    this.syncWindowOpacity(heroProgress);
 
     if (offset > runway) this.dataset.progress = '0.000';
   }
