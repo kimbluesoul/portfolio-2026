@@ -7,7 +7,7 @@ Figma reference at 1×: [`home-vfan/figma-mobile.jpg`](home-vfan/figma-mobile.jp
 ## Scope
 - **Below 48rem only** (the site's layout switch point, ARCHITECTURE §10).  **Release (PO 2026-12-15):** the phone PR stays on its branch preview and merges together with the desktop fan, so production never shows a new phone hero next to the old desktop hero. At 48rem and up the Home hero stays exactly as it is today: same markup, copy, height and gates. The desktop fan (`873:16`) is a later, separate spec.
 - Home only. Everything after the hero (the featured card and `<featured-reveal>`, the card grid, About, footer) is unchanged. The live ambient layer (#134) stays behind the new hero.
-- **Out of scope:** desktop fan and the scroll morph into the list; any morph from the fan into the featured card and any phone grow of the featured card (tried in round 8 and dropped; round 9 is a plain cross-fade, see below); the 390 list redesign (`873:174`); per-work colour tones; a View Transition morph from a fan card into the case hero (fan cards carry no `data-vt-*` attribute in this PR); autoplay (never: WCAG 2.2.2).
+- **Out of scope:** desktop fan and the scroll morph into the list; any morph from the fan into the featured card and any phone grow of the featured card (tried in round 8 and dropped); any scroll fade (round 9, dropped; round 10 has no scroll effect on phones, see below); the 390 list redesign (`873:174`); per-work colour tones; a View Transition morph from a fan card into the case hero (fan cards carry no `data-vt-*` attribute in this PR); autoplay (never: WCAG 2.2.2).
 
 ## Page-level
 | Item | Value |
@@ -112,29 +112,25 @@ Motion:
 - **Reduced motion:** steps jump with no tween, caption swaps with no fade; drag still follows the finger.
 - **No JS:** the start pose is server-rendered by CSS (01 main); every card is a plain link to its case; no dots state change.
 
-## Scroll transition: fan → featured card (round 9)
-PO decision 2026-12-16: **on phones the featured card no longer grows.** Round 8 (no morph, featured card fades in while it grows, `22d05ad`) is replaced by a plain cross-fade: the fan fades out and the featured card, now an ordinary card in the page flow, fades in over the same scroll range. History: the morph (round 8, prototype https://claude.ai/artifact/F5q9TJg3QU95mm32GBJ5rR) stuttered on the PO's iPhone and gave the trick away; two no-grow variants (https://claude.ai/artifact/3HVWQqRzmAwmNazGbpe4hx) were rejected; the PO picked the recommended options for both questions on 2026-12-16 (plain card that scrolls up with the page; one shared cross-fade range).
+## Scroll transition: fan → featured card (round 10)
+PO decision 2026-12-16: **on phones there is no scroll effect at all.** The round 9 cross-fade (`b3e3164`: hero fades out, featured card fades in over the first 300 px) looked bad on the PO's phone and is dropped. The page simply scrolls: the hero and the featured card are ordinary content at full opacity. History: the round 8 morph stuttered (prototype https://claude.ai/artifact/F5q9TJg3QU95mm32GBJ5rR); two no-grow variants (https://claude.ai/artifact/3HVWQqRzmAwmNazGbpe4hx) and the round 9 cross-fade were rejected.
 
-Scope: below 48rem only, with JS and without reduced motion. Scroll-linked, plays backwards when scrolling up. 48rem and up stays exactly as ARCHITECTURE v1.22 (grow, `clip-path`, stage scale, hero fade 0.55 + 28 px rise).
+Scope: below 48rem, at every motion setting, with or without JS. 48rem and up stays exactly as ARCHITECTURE v1.22 (grow, `clip-path`, stage scale, hero fade 0.55 + 28 px rise).
 
 | Part | Value (below 48rem) |
 |---|---|
-| Featured card | a plain card in the page flow, its no-JS look: **no runway, no sticky, no grow, no `clip-path`, no stage scale.** The runway CSS gate in `ProjectCard.astro` also needs `(width >= 48rem)`, so the phone page is shorter by the old runway (about 422 px at 390 × 844) and nothing shifts after load. Measured on the #156 preview: the featured card's top is at page y 852 at 390 × 844, so during the fade it rises from the bottom edge to y 552 and is fully on screen. |
-| Progress | `p = clamp(scrollY / 300)`, linear. 0 at scroll 0, 1 at scroll 300 and beyond. |
-| Hero (`.hero`: phone headline, fan, caption, dots, arrows, cue, ambient) | opacity `1 − p`. No `translateY` on phones. At `p = 1` the hero also gets `visibility: hidden` (through a data attribute and CSS), so its invisible links and buttons cannot be tapped or tabbed to; it is visible again as soon as `p < 1`. |
-| Featured window (`[data-featured-window]`, never the hover-transform element) | opacity `p`. |
-| Per frame | only these two `opacity` writes (and the attribute when `p` reaches or leaves 1), from the existing scroll `requestAnimationFrame`. No geometry writes on phones. |
+| Featured card | a plain card in the page flow, its no-JS look (kept from round 9): no runway, no sticky, no grow, no `clip-path`, no stage scale. The runway CSS gate keeps `(width >= 48rem)`. |
+| Hero (`.hero`) | opacity 1, always visible; no `visibility` attribute, no `translateY`. |
+| Featured window | opacity 1. |
+| Per frame | **no writes on phones.** `<featured-reveal>` does no scroll work below 48rem (it may return early); the round 9 progress `p`, the two opacity writes and the hero hide attribute are removed, along with any CSS that only served them. |
 | Videos, headline observer, ambient pause | unchanged (ADR-0013, v1.22). |
-| Crossing 48rem (resize / rotation) | re-measure and clear the other mode's inline styles: the phone opacities and the hero attribute when going to desktop; the grow geometry when going to phone. An early return (no runway) also clears them, so nothing stays part-faded. |
-| Reduced motion, no JS | no fade: hero and featured window opacity 1, hero always visible, no runway. |
+| Crossing 48rem (resize / rotation) | going to phone clears the desktop grow geometry and the desktop hero fade inline styles, so nothing stays part-grown or part-faded; going to desktop re-measures as today. |
 
 **Acceptance (390 × 844, E2E in `tests/e2e/home-vfan.spec.ts`)**
-- No `.fan-morph*` element; the main fan card itself keeps opacity 1 (the hero fades as a whole).
-- No runway: `<featured-reveal>`'s height equals its frame's height, the sticky wrapper is not `position: sticky`, the window has no `clip-path` and the stage no inline `transform` at any scroll.
-- Scroll 0: hero 1, window 0 (±0.02). Scroll 150: both 0.5 (±0.05). Scroll 300 and 600: hero 0 and `visibility: hidden`, window 1. Back to 0: hero 1 and visible, window 0 (±0.02).
-- 390 with reduced motion: hero 1 and window 1 at scroll 0 and 300.
-- 1920: unchanged; the window opacity is 1. `tests/e2e/home-opening.spec.ts` drops its 390 × 844 grow case (phones no longer grow; this file covers them now) and keeps the desktop cases unchanged.
-- PO acceptance on a real phone: the fan fades out and the featured card fades in without stutter.
+- No `.fan-morph*` element; no runway (`<featured-reveal>` height equals its frame's height, the sticky wrapper is not `position: sticky`, no `clip-path`, no inline stage `transform`).
+- At scroll 0, 150, 300 and 600 and back to 0: hero opacity 1 and visible, featured window opacity 1, and neither has an inline `opacity` or `transform`.
+- 1920: unchanged (the desktop cases in `tests/e2e/home-opening.spec.ts` stay as they are).
+- PO acceptance on a real phone: the page scrolls normally, nothing fades.
 
 ## Architecture (summary; full rules in ARCHITECTURE §7 v1.24)
 - New custom element **`<work-fan>`** in `src/elements/work-fan.ts`, loaded only by the Home hero. No library, no framework (ADR-0003). One `requestAnimationFrame` loop that runs only while a step or drag is active; it writes `transform` / `opacity` per card through CSS custom properties or `style.transform` (the CSP allows CSSOM writes; inline `style` **attributes** in markup stay forbidden).
