@@ -86,47 +86,6 @@ test.describe('desktop work fan', () => {
       expect(phoneImages.filter((url) => requests.has(url))).toEqual([]);
       const unit = width / 1920;
       const start = await fan(page);
-      // Temporary review capture for the draft PR, removed after collection.
-      for (const p of width === 1920 ? [0, 0.5, 1] : [0]) {
-        await scroll(page, Math.round(p * 1100 * unit));
-        await page.evaluate(async () => {
-          await Promise.all(
-            Array.from(document.images)
-              .filter(
-                (img) =>
-                  img.getBoundingClientRect().top < innerHeight &&
-                  img.getBoundingClientRect().bottom > 0,
-              )
-              .map((img) => img.decode().catch(() => {})),
-          );
-        });
-        const screen = await page.screenshot({ type: 'jpeg', quality: 80 });
-        for (let offset = 0; offset < screen.length; offset += 6000)
-          console.log(
-            'DFANPIC',
-            width,
-            p,
-            offset,
-            screen.subarray(offset, offset + 6000).toString('base64'),
-          );
-        const metrics = await page
-          .locator(
-            '.phone-intro,.phone-display,.phone-name,.phone-focus,.desktop-caption,.fan-arrow,.work-heading h2,.work-heading p,#work .media,#work .card-copy',
-          )
-          .evaluateAll((elements) =>
-            elements.map((element) => {
-              const { x, y, width, height } = element.getBoundingClientRect();
-              return [element.className, x, y + scrollY, width, height];
-            }),
-          );
-        console.log('DFANMETRIC', width, p, JSON.stringify({ metrics, start }));
-      }
-      if (width === 1920)
-        console.log(
-          'DFANNET',
-          JSON.stringify([...requests].map((url) => new URL(url).pathname)),
-        );
-      await scroll(page, 0);
       poses.forEach(([x, y, r, o], i) =>
         near(start[i]!, [x * unit, y * unit, r, o]),
       );
@@ -211,7 +170,10 @@ test.describe('desktop work fan', () => {
     );
     const start = await fan(page);
     await page.locator('[data-fan-card]').nth(1).focus();
+    const works = page.locator('work-fan, #work').getByRole('link');
+    await expect(works).toHaveCount(7);
     await scroll(page, 550);
+    await expect(works).toHaveCount(7);
     await expect(page.locator('work-fan')).toHaveAttribute('inert', '');
     await expect(page.locator('.fan-card:focus, #work a:focus')).toHaveCount(0);
     await expect(page.locator('#work')).toHaveCSS('opacity', '0');
@@ -231,6 +193,7 @@ test.describe('desktop work fan', () => {
         ),
     ).toBe(true);
     await scroll(page, 1100);
+    await expect(works).toHaveCount(7);
     await expect(page.locator('.phone-copy')).toHaveCSS('opacity', '0');
     await expect(page.locator('#work')).toHaveCSS('opacity', '1');
     await expect(page.locator('#work').getByRole('link')).toHaveCount(7);

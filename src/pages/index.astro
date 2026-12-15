@@ -79,6 +79,10 @@ const structuredData = createHomeStructuredData({
       padding-block: calc(420 * var(--unit)) calc(160 * var(--unit));
     }
 
+    .work[data-pending] {
+      pointer-events: none;
+    }
+
     .work-heading {
       position: absolute;
       top: calc(180 * var(--unit));

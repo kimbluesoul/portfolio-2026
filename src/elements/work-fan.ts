@@ -57,6 +57,7 @@ class WorkFan extends HTMLElement {
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
   private desktop = matchMedia('(width >= 48rem)');
   private list: HTMLElement | null = null;
+  private links: HTMLAnchorElement[] = [];
   private hero: HTMLElement | null = null;
   private copy: HTMLElement | null = null;
   private live: HTMLElement | null = null;
@@ -85,6 +86,7 @@ class WorkFan extends HTMLElement {
     this.copy = this.hero?.querySelector('.phone-copy') ?? null;
     this.live = this.querySelector('.desktop-caption');
     this.list = document.getElementById('work');
+    this.links = Array.from(document.querySelectorAll('#work .project-card a'));
     const headline = this.copy?.querySelector('h1');
     if (headline) {
       this.observer = new IntersectionObserver(([entry]) => {
@@ -158,12 +160,20 @@ class WorkFan extends HTMLElement {
   }
 
   private onScroll = () => {
-    if (this.desktop.matches && !this.motion.matches) this.queueFrame();
+    if (!this.desktop.matches || this.motion.matches) return;
+    if (this.progress === 1 && !this.list?.hasAttribute('data-pending')) {
+      return;
+    }
+    this.queueFrame();
   };
 
   private restoreList() {
     if (!this.list) return;
-    this.list.inert = false;
+    this.list.removeAttribute('data-pending');
+    this.links.forEach((link) => {
+      link.removeAttribute('aria-hidden');
+      link.removeAttribute('tabindex');
+    });
     this.list.style.removeProperty('opacity');
   }
 
@@ -186,6 +196,11 @@ class WorkFan extends HTMLElement {
     for (const card of this.cards) {
       card.removeAttribute('style');
       card.removeAttribute('aria-hidden');
+      if (this.desktop.matches && this.motion.matches) {
+        card.setAttribute('role', 'button');
+      } else {
+        card.removeAttribute('role');
+      }
       card.removeAttribute('data-vt-slug');
       card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
     }
@@ -217,17 +232,8 @@ class WorkFan extends HTMLElement {
     }
     this.inert = p > 0;
     if (this.list) {
-      this.list.inert = !showList;
+      this.list.toggleAttribute('data-pending', !showList);
       this.list.style.opacity = showList ? '1' : String(reveal);
-    }
-    if (
-      this.hero &&
-      document.activeElement === this.hero &&
-      (p === 0 || p === 1)
-    ) {
-      const target =
-        p === 0 ? this.cards[this.index] : this.list?.querySelector('a');
-      target?.focus({ preventScroll: true });
     }
     this.hero?.style.setProperty(
       '--hero-opacity',
@@ -260,11 +266,24 @@ class WorkFan extends HTMLElement {
       const layer = String(Math.floor(slot + 3.5) + 1);
       if (card.style.zIndex !== layer) card.style.zIndex = layer;
       const hidden = Math.abs(slot) > 2.5 || !opacity;
-      if (hidden !== card.hasAttribute('aria-hidden')) {
-        if (hidden) card.setAttribute('aria-hidden', 'true');
+      const silent = hidden || p > 0;
+      if (silent !== card.hasAttribute('aria-hidden')) {
+        if (silent) card.setAttribute('aria-hidden', 'true');
         else card.removeAttribute('aria-hidden');
       }
       card.toggleAttribute('data-fan-offstage', hidden);
+      // The list carries the offstage destinations and takes over the rest
+      // during travel. Only settled cells join the keyboard tab order.
+      const link = this.links[index];
+      if (link) {
+        const duplicate = morph && p === 0 && !hidden;
+        if (duplicate !== link.hasAttribute('aria-hidden')) {
+          if (duplicate) link.setAttribute('aria-hidden', 'true');
+          else link.removeAttribute('aria-hidden');
+        }
+        const tab = showList ? 0 : -1;
+        if (link.tabIndex !== tab) link.tabIndex = tab;
+      }
       if (p === 0 && !card.hasAttribute('data-vt-slug')) {
         card.dataset.vtSlug = card.pathname.split('/')[2]!;
         card.querySelector('.media-frame')?.setAttribute('data-vt-media', '');
@@ -273,6 +292,15 @@ class WorkFan extends HTMLElement {
         card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
       }
     });
+    if (
+      this.hero &&
+      document.activeElement === this.hero &&
+      (p === 0 || p === 1)
+    ) {
+      const target =
+        p === 0 ? this.cards[this.index] : this.list?.querySelector('a');
+      target?.focus({ preventScroll: true });
+    }
   }
 
   private render() {
@@ -525,10 +553,19 @@ class WorkFan extends HTMLElement {
     if (this.progress > 0) return;
     if (this.desktop.matches) {
       if (
+        this.motion.matches &&
+        event.key === ' ' &&
+        this.stage?.contains(event.target as Node)
+      ) {
+        event.preventDefault();
+        this.cards[this.index]?.click();
+        return;
+      }
+      if (
         event.key === 'Tab' &&
         !event.shiftKey &&
         event.target === this.arrows[1] &&
-        this.list?.inert
+        this.list?.hasAttribute('data-pending')
       ) {
         event.preventDefault();
         this.hero?.focus({ preventScroll: true });
