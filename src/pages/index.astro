@@ -108,14 +108,6 @@ const structuredData = createHomeStructuredData({
       margin: 0;
     }
 
-    /* The desktop crossfade owns the reveal, including offscreen cells. */
-    /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
-    .project-grid reveal-on-view[data-home-card] > :global(.project-card) {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
     .project-grid::before,
     .project-grid::after {
       position: absolute;
@@ -129,6 +121,17 @@ const structuredData = createHomeStructuredData({
 
     .project-grid::after {
       left: calc(1160 * var(--unit));
+    }
+  }
+</style>
+
+<style is:global>
+  @media (width >= 48rem) {
+    /* The desktop crossfade owns the reveal, including offscreen cells. */
+    #work .project-grid reveal-on-view[data-home-card] > .project-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 </style>

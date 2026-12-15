@@ -46,9 +46,9 @@ test.describe('desktop work fan', () => {
     viewport: { width: 1920, height: 1080 },
     reducedMotion: 'no-preference',
   });
-  test.beforeEach(({}, info) => {
+  test.beforeEach(({ browserName }, info) => {
     test.skip(
-      info.project.name !== 'chromium-desktop',
+      browserName !== 'chromium' || info.project.name !== 'chromium-desktop',
       'Desktop geometry in Chromium.',
     );
   });
