@@ -12,6 +12,7 @@ class FeaturedReveal extends HTMLElement {
   private windowElement: HTMLElement | null = null;
   private stage: HTMLElement | null = null;
   private hero: HTMLElement | null = null;
+  private desktopHero = matchMedia('(width >= 48rem)');
   private headlineObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private frameRequest = 0;
@@ -38,15 +39,15 @@ class FeaturedReveal extends HTMLElement {
     this.hero = document.querySelector<HTMLElement>('.hero');
     this.dataset.progress = '0.000';
 
-    const headline = this.hero?.querySelector('h1');
     const moment = this.hero?.querySelector<HTMLElement>('.accent-moment');
-    if (headline && !matchMedia(REDUCED_MOTION_QUERY).matches) {
+    if (!matchMedia(REDUCED_MOTION_QUERY).matches) {
       this.headlineObserver = new IntersectionObserver(([entry]) => {
         const isOffscreen = entry?.isIntersecting === false;
         moment?.toggleAttribute('data-headline-offscreen', isOffscreen);
         this.hero?.toggleAttribute('data-ambient-paused', isOffscreen);
       });
-      this.headlineObserver.observe(headline);
+      this.observeHeadline();
+      this.desktopHero.addEventListener('change', this.observeHeadline);
     }
 
     if (
@@ -73,6 +74,7 @@ class FeaturedReveal extends HTMLElement {
     cancelAnimationFrame(this.frameRequest);
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
+    this.desktopHero.removeEventListener('change', this.observeHeadline);
     window.removeEventListener('scroll', this.queueRender);
     window.removeEventListener('resize', this.handleResize);
     this.hero?.style.removeProperty('opacity');
@@ -81,6 +83,19 @@ class FeaturedReveal extends HTMLElement {
     this.windowElement?.style.removeProperty('border-radius');
     this.removeAttribute('data-ready');
   }
+
+  private observeHeadline = () => {
+    const headlines = this.hero?.querySelectorAll<HTMLElement>(
+      '[data-hero-headline]',
+    );
+    const headline =
+      headlines &&
+      Array.from(headlines).find(
+        (candidate) => candidate.getClientRects().length > 0,
+      );
+    this.headlineObserver?.disconnect();
+    if (headline) this.headlineObserver?.observe(headline);
+  };
 
   private handleResize = () => {
     this.measure();

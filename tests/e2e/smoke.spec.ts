@@ -181,7 +181,7 @@ for (const route of routes) {
     const response = await page.goto(route);
     expect(response?.ok()).toBe(true);
     expect(response?.headers()['content-security-policy']).toBe(productionCsp);
-    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 
     // Reduced motion must start no CSS transitions, or axe reads colours
     // mid-fade (WebKit faded text in from the UA default black on load).

@@ -1,0 +1,277 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const phone = { width: 390, height: 844 };
+const desktop = { width: 1920, height: 1080 };
+
+function fan(page: Page) {
+  return page.locator('work-fan');
+}
+
+async function atIndex(page: Page, index: number) {
+  await expect(fan(page)).toHaveAttribute('data-index', String(index));
+  await expect(fan(page)).not.toHaveAttribute('data-moving', '');
+}
+
+async function drag(
+  page: Page,
+  x: number,
+  { hold = false, cancel = false } = {},
+) {
+  await page.mouse.move(195, 540);
+  await page.mouse.down();
+  await page.mouse.move(195 + x, 540);
+  if (hold) await page.waitForTimeout(100);
+  if (cancel) {
+    await page.evaluate(() => {
+      const stage = document.querySelector('.fan-cards')!;
+      stage.dispatchEvent(
+        new PointerEvent('pointercancel', { pointerId: 1, bubbles: true }),
+      );
+    });
+  }
+  await page.mouse.up();
+}
+
+function pose(page: Page) {
+  return page.locator('[data-fan-card]').evaluateAll((cards) =>
+    cards.map((card) => {
+      const { x, y, width, height } = card.getBoundingClientRect();
+      const { transform, opacity, zIndex } = getComputedStyle(card);
+      return {
+        x: Math.round((x + width / 2) * 10) / 10,
+        y: Math.round((y + height / 2) * 10) / 10,
+        transform,
+        opacity,
+        zIndex,
+      };
+    }),
+  );
+}
+
+test.describe('390 phone fan', () => {
+  test.use({ viewport: phone, hasTouch: true });
+
+  test('drags at most one card and suppresses navigation, including on cancel', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await drag(page, -60);
+    await atIndex(page, 6);
+    await expect(page).toHaveURL(/\/$/);
+    await drag(page, 60);
+    await atIndex(page, 0);
+
+    await drag(page, 20, { hold: true });
+    await atIndex(page, 0);
+    await drag(page, -300);
+    await atIndex(page, 6);
+    await drag(page, 70, { cancel: true });
+    await atIndex(page, 6);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('taps a neighbour to select it and taps the main card to open its case', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.touchscreen.tap(195, 692);
+    await atIndex(page, 1);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(fan(page).locator('[data-fan-caption]')).toHaveAttribute(
+      'href',
+      '/work/hwa-fong/',
+    );
+    await page.touchscreen.tap(195, 540);
+    await expect(page).toHaveURL(/\/work\/hwa-fong\/$/);
+  });
+
+  test('uses roving focus and native activation with reduced motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const main = fan(page).locator('[tabindex="0"]');
+    await main.focus();
+    await page.keyboard.press('ArrowRight');
+    expect(await fan(page).getAttribute('data-index')).toBe('1');
+    expect(await fan(page).getAttribute('data-moving')).toBeNull();
+    await expect(main).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await atIndex(page, 0);
+    await page.keyboard.press('ArrowLeft');
+    await atIndex(page, 6);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/work\/jhanyu\/$/);
+  });
+
+  test('takes one step per horizontal wheel gesture', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === 'webkit',
+      'Mobile WebKit does not support mouse.wheel.',
+    );
+    await page.goto('/');
+    await page.mouse.move(195, 540);
+    await page.mouse.wheel(60, 0);
+    await page.mouse.wheel(60, 0);
+    await page.mouse.wheel(60, 0);
+    await atIndex(page, 6);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('handles a short, fast touch flick and leaves vertical touch scrolling native', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Native synthetic touch gestures use Chromium CDP.',
+    );
+    const session = await page.context().newCDPSession(page);
+    const sendTouch = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd',
+      x?: number,
+      y?: number,
+      timestamp?: number,
+    ) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: x !== undefined && y !== undefined ? [{ x, y }] : [],
+        ...(timestamp === undefined ? {} : { timestamp }),
+      });
+    await page.goto('/');
+    const now = Date.now() / 1000;
+    await sendTouch('touchStart', 195, 540, now);
+    await sendTouch('touchMove', 219, 540, now + 0.015);
+    await sendTouch('touchEnd', undefined, undefined, now + 0.03);
+    await atIndex(page, 1);
+    await expect(page).toHaveURL(/\/$/);
+
+    await sendTouch('touchStart', 195, 540);
+    await sendTouch('touchMove', 195, 500);
+    await sendTouch('touchMove', 194, 380);
+    await sendTouch('touchEnd');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0);
+    await atIndex(page, 1);
+  });
+
+  test('matches the server pose and exposes the seven links without JavaScript', async ({
+    page,
+    browser,
+  }) => {
+    await page.goto('/');
+    await expect
+      .poll(() =>
+        fan(page)
+          .locator('[data-fan-card]')
+          .first()
+          .evaluate((card) => card.style.getPropertyValue('--fan-y')),
+      )
+      .toBe('540px');
+    const main = fan(page).locator('[data-fan-card]').first();
+    const mainImage = main.locator('img');
+    await expect
+      .poll(() =>
+        mainImage.evaluate(
+          (img) =>
+            img instanceof HTMLImageElement &&
+            img.complete &&
+            img.currentSrc.includes('fan-card'),
+        ),
+      )
+      .toBe(true);
+    expect(await mainImage.boundingBox()).toEqual(await main.boundingBox());
+    const enhanced = await pose(page);
+    const staticContext = await browser.newContext({
+      viewport: phone,
+      javaScriptEnabled: false,
+    });
+    try {
+      const staticPage = await staticContext.newPage();
+      await staticPage.goto(page.url());
+      const initial = await pose(staticPage);
+      expect(initial).toEqual(enhanced);
+      expect(initial.map(({ x, y, opacity }) => [x, y, opacity])).toEqual([
+        [195, 540, '1'],
+        [200, 660, '0.1'],
+        [215, 760, '0.05'],
+        [230, 860, '0'],
+        [300, 195, '0'],
+        [252.2, 327.7, '0.05'],
+        [205, 460, '0.35'],
+      ]);
+      const cards = fan(staticPage).getByRole('link');
+      await expect(cards).toHaveCount(8);
+      await expect(
+        fan(staticPage).getByRole('group').getByRole('link'),
+      ).toHaveCount(7);
+      await expect(
+        fan(staticPage).locator('[data-fan-card]').first(),
+      ).toHaveAttribute('href', '/work/88win/');
+      await expect(staticPage.getByRole('heading', { level: 1 })).toHaveCount(
+        1,
+      );
+    } finally {
+      await staticContext.close();
+    }
+  });
+
+  test('shows one heading and passes axe', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+      'UI/UX designer, SYUAN CI',
+    );
+    const hero = await new AxeBuilder({ page }).include('.hero').analyze();
+    expect(hero.violations).toEqual([]);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(
+      violations.filter(
+        ({ impact }) => impact === 'serious' || impact === 'critical',
+      ),
+    ).toEqual([]);
+  });
+
+  test('stays centred with no horizontal scroll at 360', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 844 });
+    await page.goto('/');
+    expect(
+      (await fan(page).locator('[data-fan-card]').first().boundingBox())?.x,
+    ).toBeCloseTo(30);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(360);
+  });
+});
+
+test('desktop shows one heading and never requests a fan image', async ({
+  page,
+}) => {
+  await page.setViewportSize(desktop);
+  const requests = new Set<string>();
+  page.on('request', (request) => requests.add(request.url()));
+  await page.goto('/', { waitUntil: 'load' });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(fan(page)).toBeHidden();
+  const fanSources = await fan(page)
+    .locator('source')
+    .evaluateAll((sources) =>
+      sources.flatMap((source) =>
+        (source.getAttribute('srcset') ?? '')
+          .split(',')
+          .map(
+            (entry) =>
+              new URL(entry.trim().split(/\s+/)[0]!, document.baseURI).href,
+          ),
+      ),
+    );
+  expect(fanSources.length).toBeGreaterThan(0);
+  expect(fanSources.filter((url) => requests.has(url))).toEqual([]);
+  expect([...requests].filter((url) => url.includes('fan-card'))).toEqual([]);
+});

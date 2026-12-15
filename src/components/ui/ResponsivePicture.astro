@@ -22,6 +22,8 @@ interface Props {
   media: ImageMedia;
   mobileMedia?: ImageMedia | undefined;
   eager?: boolean;
+  /** Serve the picture only below the layout breakpoint. */
+  mobileOnly?: boolean;
   class?: string | undefined;
   /** Rendered width for the srcset; defaults to the case column. */
   sizes?: string | undefined;
@@ -36,6 +38,7 @@ const {
   eager = false,
   media,
   mobileMedia,
+  mobileOnly = false,
   sizes: sizesProp,
   mediaSlot,
   quality,
@@ -74,6 +77,23 @@ const artDirected = mobileMedia
       getImage({ src: media.src }),
     ])
   : undefined;
+const phoneSources =
+  mobileOnly && mediaSlot
+    ? await Promise.all(
+        (['avif', 'webp'] as const).map((format) =>
+          getImage({
+            src: media.src,
+            format,
+            width: mediaSlot.width,
+            widths: [mediaSlot.width, mediaSlot.width * 2],
+            ...(quality === undefined ? {} : { quality }),
+          }),
+        ),
+      )
+    : undefined;
+// The fallback has no network URL, even for the eager image on desktop.
+const emptyImage =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const artDirectedImageAttributes = artDirected
   ? {
       ...artDirected[4].attributes,
@@ -90,7 +110,27 @@ const artDirectedImageAttributes = artDirected
   class={frameClass}
   pending={media.status === 'pending' || mobileMedia?.status === 'pending'}
 >
-  {mobileMedia && artDirected ? (
+  {phoneSources ? (
+    <picture>
+      {phoneSources.map((source) => (
+        <source
+          media="(width < 48rem)"
+          srcset={source.srcSet.attribute}
+          sizes={sizes}
+          type={`image/${source.options.format}`}
+        />
+      ))}
+      <img
+        src={emptyImage}
+        width={media.src.width}
+        height={media.src.height}
+        alt={media.decorative ? '' : media.alt}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding="async"
+      />
+    </picture>
+  ) : mobileMedia && artDirected ? (
     <picture>
       <source
         media="(width < 48rem)"
