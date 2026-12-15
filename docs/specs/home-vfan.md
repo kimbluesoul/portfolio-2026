@@ -53,7 +53,7 @@ Order = the site's `order` field, so the numbers always match the list below the
 Labels 02–07 come from the prototype the PO reviewed (only 01 exists in Figma). The prototype numbered JHANYU 05 / AMD 06 / HUIFA 07; the site order is AMD 5, HUIFA 6, JHANYU 7, and the site order wins. PO confirmed the labels and the numbering 2026-12-15.
 
 ## Media
-- One image per work: `src/assets/projects/<slug>/fan-card.jpg`, **1200 × 752** JPG q90 (16 : 10, 2× of a future larger slot; ratio 300 : 188). Content = the top of the work's full homepage screenshot, **full page width, cut only at the bottom** (PO: never cut at the sides). Delivered by Claude's asset-only PR first; the implementation PR only wires them.
+- One image per work: `src/assets/projects/<slug>/fan-card.jpg`, **1152 × 722** JPG q90 (ratio 300 : 188; 1152 is the widest size every source supports, FITZONE's screenshot being 1152 wide). Content = the top of the work's full homepage screenshot, **full page width, cut only at the bottom** (PO: never cut at the sides). Delivered by Claude's asset-only PR first; the implementation PR only wires them.
 - Rendered with `ResponsivePicture` and a `MediaSlot` `{ width: 300 }` → files of exactly 300 and 600 px wide, `sizes="300px"`. `object-fit: cover; object-position: top`.
 - The main card at first load (01) is `loading="eager" fetchpriority="high"`; the other six are `loading="lazy" decoding="async"`.
 - **At 48rem and up, no fan image may be downloaded** (check the network log at 1920). The PR states how (for example a `<source media="(min-width: 48rem)">` pointing at an empty image, if the CSP allows it, or rendering the eager attributes only for the phone).
