@@ -27,11 +27,11 @@ All y values are **page coordinates at 390 × 844, scroll 0** (Figma frame y; th
 | 2 | Display line 2 | `SYUAN CI` | `885:2149` | Instrument Sans 700 | 64 px / normal | −2.24 px (−3.5 %) | text-brand | x 21, y 152 |
 | 3 | Name | `周泫淇` | `885:2150` | Noto Sans TC 700 | 22 px / normal | 0 | text-primary | x 24, y 236 |
 | 4 | Focus line | `介面設計・設計系統・互動設計・動態設計` | `885:2151` | Noto Sans TC 400 | 14 px / normal | 0 | text-secondary | x 24, y 272 |
-| 5 | Caption title | per work, see Works table (`01 — 88Win`) | `885:2181` | Instrument Sans 700 | 20 px / normal | 0 | text-primary | x 45 (= main card left), y **591** (Figma 649) |
+| 5 | Caption title | per work, see Works table (`01 — 88Win`) | `885:2181` | Instrument Sans 700 | 20 px / normal | 0 | text-primary | x 45 (= main card left), y **535** (Figma 649) |
 | 6 | Caption label | per work (`線上娛樂城・PC / H5 / App`) | `885:2182` | Noto Sans TC 400 | 14 px / normal | 0 | text-secondary | baseline-aligned with 5; gap 5 right edge → 6 left edge **10 px** |
-| 7 | Dots | 7 dots | `885:2183` | — | active 20 × 6, others 6 × 6, radius 3, gap 8 | — | active text-brand, others `#c7c9d1` (new token) | group 104 × 6 at y **641** (Figma 699), centred (x 143 at 390) |
-| 7b | Prev / next arrows (round 2, PO 2026-12-15) | `‹` `›` | — (not in Figma yet; check on the branch preview) | inline SVG chevron, 16 × 16, stroke 1.5, round caps | — | — | icon text-brand; circle fill `--color-bg-surface` (white), **no border**, shadow `0 2px 8px rgb(20 23 36 / 12%), 0 1px 2px rgb(20 23 36 / 8%)` (round 4, PO 2026-12-15: option A) | two buttons on the dots row: hit area 44 × 44, visible circle 36, centre y **644** (= dots centre); left button centre x **113** (centre − 82), right **277** (centre + 82), i.e. 16 px from the dots group to each visible circle |
-| 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y **663** (Figma 721) |
+| 7 | Dots | 7 dots | `885:2183` | — | active 20 × 6, others 6 × 6, radius 3, gap 8 | — | active text-brand, others `#c7c9d1` (new token) | group 104 × 6 at y **585** (Figma 699), centred (x 143 at 390) |
+| 7b | Prev / next arrows (round 2, PO 2026-12-15) | `‹` `›` | — (not in Figma yet; check on the branch preview) | inline SVG chevron, 16 × 16, stroke 1.5, round caps | — | — | icon text-brand; circle fill `--color-bg-surface` (white), **no border**, shadow `0 2px 8px rgb(20 23 36 / 12%), 0 1px 2px rgb(20 23 36 / 8%)` (round 4, PO 2026-12-15: option A) | two buttons on the dots row: hit area 44 × 44, visible circle 36, centre y **588** (= dots centre); left button centre x **113** (centre − 82), right **277** (centre + 82), i.e. 16 px from the dots group to each visible circle |
+| 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y **712** (Figma 721; does not move with the fan group, round 5) |
 
 - Lines 1 + 2 form the phone **`h1`**, read as 「UI/UX designer, SYUAN CI」. Exactly one `h1` is exposed at any width: below 48rem the current headline block is `display: none`; at 48rem and up the new block is `display: none`.
 - The current eyebrow, headline, introduction and credentials are not shown below 48rem (PO 2026-12-15). Their content stays in `site.yaml`; nothing is deleted.
@@ -65,21 +65,23 @@ Card: **300 × 152** (ratio 1920 : 970, PO 2026-12-15: every card takes the HUIF
 
 **Caption position (PO 2026-12-15):** with the shorter card the gap from the main card bottom (616) to the caption would grow from 15 to 33 px, so the card centres stay and the caption, dots and cue move **up 18 px**: caption 631, dots 681, cue 703 (Figma still shows 649 / 699 / 721). The gap is back to Figma's 15 px.
 
+**Round 5 position (PO 2026-12-15, tuned in a mock after a real-phone check):** the main card still sat too low. Every card centre, the caption, dots and arrows move **up another 56 px** together (x, rotation, sizes and gaps unchanged); the scroll cue does **not** move with them and goes to y **712**, near the bottom of the first screen. The card above (slot −1) fades to opacity **0.15** (was 0.35) so it stays quiet where it now reaches the name / focus lines (its top corner is about y 263; the focus line ends about y 292). Results: main card top 368, caption 535, dots 585, arrows centre y 588, cue 712. The type block and the hero box (bottom 844) do not move.
+
 **Arrow buttons, round 4 (PO 2026-12-15, after a real-phone check):** the outline-only circles were too faint on the hero background, so the visible 36 px circle becomes a white button with a soft shadow, matching the white fan cards (PO picked option A of four: white + shadow, white + grey border, pale blue, solid brand blue). Values in row 7b. Pressed (`:active` / `[data-pressed]`): opacity 0.7 and only the small shadow layer (`0 1px 2px rgb(20 23 36 / 8%)`), 120 ms. Hit area, positions, icon and focus ring do not change.
 
-**Round 2 position (PO 2026-12-15, after a real-phone check):** the whole fan group sits too low and the cue runs into Safari's bottom toolbar, so every card centre, the caption, dots, arrows and cue move **up 40 px** together (x, rotation, opacity, sizes and gaps unchanged). The numbers in this spec already include the move: main card top 424, caption 591, dots 641, arrows centre y 644, cue 663. The type block and the hero box (bottom 844) do not move.
+**Round 2 position (PO 2026-12-15, after a real-phone check):** the whole fan group sits too low and the cue runs into Safari's bottom toolbar, so every card centre, the caption, dots, arrows and cue move **up 40 px** together (x, rotation, opacity, sizes and gaps unchanged). (Superseded by round 5 below; the numbers in this spec are the round 5 values.) The type block and the hero box (bottom 844) do not move.
 
 Each card has a continuous slot position `s` (0 = main). Its card **centre**, rotation and opacity come from these keyframes and a **linear blend** between neighbouring keyframes. Rotation positive = clockwise.
 
 | Slot | Centre x at 390 (offset from 195) | Centre y (page) | Rotate | Opacity | Source |
 |---|---|---|---|---|---|
-| −3 | 300 (+105) | 155 | 38° | 0 | extrapolated, invisible |
-| −2 | 252.2 (+57.2) | 287.7 | 24° | 0.05 | `885:2192` |
-| −1 (previous work, above) | 205 (+10) | 420 | 10° | 0.35 | `885:2153` |
-| 0 (main) | 195 (0) | 500 | 0° | 1 | `885:2156` (box 45, 424 at 300 × 152) |
-| +1 (next work, below) | 200 (+5) | 620 | −5° | 0.10 | `885:2155` |
-| +2 | 215 (+20) | 720 | −10° | 0.05 | `885:2154` |
-| +3 | 230 (+35) | 820 | −15° | 0 | extrapolated, invisible |
+| −3 | 300 (+105) | 99 | 38° | 0 | extrapolated, invisible |
+| −2 | 252.2 (+57.2) | 231.7 | 24° | 0.05 | `885:2192` |
+| −1 (previous work, above) | 205 (+10) | 364 | 10° | **0.15** (round 5; Figma 0.35) | `885:2153` |
+| 0 (main) | 195 (0) | 444 | 0° | 1 | `885:2156` (box 45, 368 at 300 × 152) |
+| +1 (next work, below) | 200 (+5) | 564 | −5° | 0.10 | `885:2155` |
+| +2 | 215 (+20) | 664 | −10° | 0.05 | `885:2154` |
+| +3 | 230 (+35) | 764 | −15° | 0 | extrapolated, invisible |
 
 - **Loop:** 7 works fill slots −3 … +3. `s = wrap(index − position)` into (−3.5, 3.5]; beyond ±3 the ±3 keyframe applies (opacity 0), so the wrap jump is invisible.
 - **Start:** 01 main; 07 above (−1), 06 (−2), 05 (−3); 02 below (+1), 03 (+2), 04 (+3).
@@ -130,12 +132,12 @@ Motion:
 |---|---|
 | Header bottom | report |
 | Display line 1 / 2, name, focus line | box left and top as in the Copy table (±1 px); font family, weight, size, tracking |
-| Main card | 300 × 152, left 45, top 424, radius 10, opacity 1 |
-| Card above (−1) / below (+1) | centre (205, 420) / (200, 620) ±1; rotate 10° / −5°; opacity 0.35 / 0.10 |
-| Cards −2 / +2 | centre (252.2, 287.7) / (215, 720) ±1; rotate 24° / −10°; opacity 0.05 |
-| Caption | title left 45, top 591; label gap 10 |
-| Dots | group 104 × 6, top 641, centred |
-| Scroll cue | top 663, centred |
+| Main card | 300 × 152, left 45, top 368, radius 10, opacity 1 |
+| Card above (−1) / below (+1) | centre (205, 364) / (200, 564) ±1; rotate 10° / −5°; opacity 0.15 / 0.10 |
+| Cards −2 / +2 | centre (252.2, 231.7) / (215, 664) ±1; rotate 24° / −10°; opacity 0.05 |
+| Caption | title left 45, top 535; label gap 10 |
+| Dots | group 104 × 6, top 585, centred |
+| Scroll cue | top 712, centred |
 | Hero bottom | 844 |
 | Featured card top | > 844 (below the fold) |
 
@@ -144,7 +146,7 @@ Motion:
 - **E2E** (new `tests/e2e/home-fan.spec.ts`, 390 × 844 with touch):
   - swipe left 60 px → previous (01 → 07); swipe right 60 px → next; a 20 px drag snaps back; a 300 px drag moves one work only; a short fast flick (> 0.3 px/ms, < 32 px) moves one work;
   - a vertical swipe scrolls the page and does not move the fan;
-  - (round 2) tapping `›` moves one work forward and `‹` one back, from 07 `›` wraps to 01; both buttons are 44 × 44 at centre y 644 and absent without JS; below 48rem the orbit line opacity computes to 0.08, at 1920 to 0.14;
+  - (round 2) tapping `›` moves one work forward and `‹` one back, from 07 `›` wraps to 01; both buttons are 44 × 44 at centre y 588 and absent without JS; below 48rem the orbit line opacity computes to 0.08, at 1920 to 0.14;
   - tap the card below → it becomes main, URL unchanged; tap the main card → navigates to its case;
   - `pointercancel` mid-drag → snaps back, no navigation;
   - keyboard: focus the main card, → / ← change `data-index`, Enter navigates;
