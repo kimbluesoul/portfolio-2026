@@ -7,7 +7,7 @@ Figma reference at 1×: [`home-vfan/figma-mobile.jpg`](home-vfan/figma-mobile.jp
 ## Scope
 - **Below 48rem only** (the site's layout switch point, ARCHITECTURE §10).  **Release (PO 2026-12-15):** the phone PR stays on its branch preview and merges together with the desktop fan, so production never shows a new phone hero next to the old desktop hero. At 48rem and up the Home hero stays exactly as it is today: same markup, copy, height and gates. The desktop fan (`873:16`) is a later, separate spec.
 - Home only. Everything after the hero (the featured card and `<featured-reveal>`, the card grid, About, footer) is unchanged. The live ambient layer (#134) stays behind the new hero.
-- **Out of scope:** desktop fan and the scroll morph into the list (the phone scroll transition into the featured card is in scope since round 8, see below); the 390 list redesign (`873:174`); per-work colour tones; a View Transition morph from a fan card into the case hero (fan cards carry no `data-vt-*` attribute in this PR); autoplay (never: WCAG 2.2.2).
+- **Out of scope:** desktop fan and the scroll morph into the list; any morph from the fan into the featured card (tried in round 8 and dropped; only a fade-in of the featured card remains, see below); the 390 list redesign (`873:174`); per-work colour tones; a View Transition morph from a fan card into the case hero (fan cards carry no `data-vt-*` attribute in this PR); autoplay (never: WCAG 2.2.2).
 
 ## Page-level
 | Item | Value |
@@ -112,40 +112,23 @@ Motion:
 - **Reduced motion:** steps jump with no tween, caption swaps with no fade; drag still follows the finger.
 - **No JS:** the start pose is server-rendered by CSS (01 main); every card is a plain link to its case; no dots state change.
 
-## Scroll transition: fan → featured card (round 8)
-PO decision 2026-12-15, after feeling the prototype https://claude.ai/artifact/F5q9TJg3QU95mm32GBJ5rR (source `pf-backup/scroll-proto/scroll.src.html`): **every work morphs** (prototype option 「一律變形」, PO later the same day; it replaces the first pick 「自動」). Scrolling down moves and grows the main card, whichever work it is, into the featured card. The featured slot always shows 01 88Win, so for any other work the picture changes to the 88Win picture halfway through the morph (PO accepted this; the alternatives "land on the work's own list card", "turn the fan back to 88Win first" and "make the featured slot follow the main work" were rejected).
+## Scroll transition: fan → featured card (round 8, revised)
+PO decision 2026-12-15 (late): **no morph.** The main card growing into the featured card (prototype https://claude.ai/artifact/F5q9TJg3QU95mm32GBJ5rR, option 「一律變形」) was built and tuned, but on the PO's iPhone the growing card gave the trick away and the scroll still stuttered after two performance-only fixes; two no-grow variants (slide then cross-fade, https://claude.ai/artifact/3HVWQqRzmAwmNazGbpe4hx) were rejected too. Now: the fan scrolls away with the page exactly as in round 7 (`9d9b224`): no moving card, no fan fade, no input lock, no picture change. The only addition is that **the featured card fades in** while it grows.
 
-Scope: below 48rem only, with JS and without reduced motion (the same gate as `<featured-reveal>`). The transition is **scroll-linked**: it follows `scrollY` and plays backwards when the user scrolls up; there is no time-based animation. At scroll 0 everything is exactly as in the sections above.
+Scope: below 48rem only, with JS and without reduced motion (the same gate as `<featured-reveal>`). Scroll-linked, plays backwards when scrolling up.
 
-**Distance.** `D` = the scroll at which `<featured-reveal>` reaches full size (its grow distance; **530** at 390 × 844, measured on the #139 preview). Use the measured value, not a constant. `p = clamp(scrollY / D, 0, 1)`; `e` = ease-in-out cubic of `p` (`p < 0.5 ? 4p³ : 1 − (−2p + 2)³ / 2`). `smoother(x)` = the smootherstep already in `featured-reveal.ts`.
-
-**Fan parts**
 | Part | Value |
 |---|---|
-| Fan cards other than the main card | opacity × `1 − smoother(clamp(scrollY / (0.45 D)))` (gone at 239 px) |
-| Caption, dots, arrows, scroll cue | opacity `1 − smoother(clamp(scrollY / 160))` |
-| Fan input (swipe, arrows, keys, wheel) | ignored while `scrollY > 0.1 D` (53 px); a step already running finishes first. The moving card shows the main work at each frame (the target index during a step). |
-| Hero fade from `<featured-reveal>` | unchanged (opacity `1 − 0.55 × progress`, −28 px); the morph layer below is **not** faded by it |
+| Featured window opacity | `clamp(g / 0.6)`, where `g` = `<featured-reveal>`'s progress while it grows (`offset < 0`) and 1 after that, the same rule as its hero fade. So: 0 at scroll 0, 1 at about 290 px of scroll at 390 × 844 (grow progress 0.6), and it stays 1 during the hold and the fold back. |
+| Where | opacity on the featured window element that already carries the `clip-path`, never on the element with the hover transform. Only `opacity` is added per frame. |
+| Everything else | unchanged from round 7 and ARCHITECTURE v1.22: grow, clip-path, stage scale, hero fade, videos (ADR-0013). |
+| 48rem and up, reduced motion, no JS | no fade: opacity 1 (equals `main`). |
 
-**Morph (every work)**
-| Part | Value |
-|---|---|
-| Start rect | the main card's rect at the current scroll (300 × 152, top 368 at scroll 0; it scrolls with the page and includes the hero's −28 px shift) |
-| End rect | the featured window's **visible** rect at the current scroll (its `clip-path` box: 350 × 200 at progress 0, 390 × 388 at progress 1) |
-| Moving card | rect = `lerp(start, end, e)`; corner radius 10 → 0; card shadow alpha × `(1 − e)` |
-| Picture inside | layer 1 = **the main work's** fan image (88Win, DURO, …), covering the rect, top-anchored, opacity 1 while `e < 0.6`, 0 from `e` 0.6 (layer 2 covers it fully by then; PO 2026-12-15 short cross-fade, was 1 until `e` 0.8 then a fade). Layer 2 (on top) = the featured card's own picture (PC poster + phone poster, same layout as the featured stage), centred in the rect, scale `lerp(rectWidth / 350, stageScale, e)`, opacity `smoother(clamp((e − 0.45) / 0.15))` (PO 2026-12-15 short cross-fade, about 80 px of scroll at 390 × 844; was `(e − 0.3) / 0.45`). For 88Win both layers show the same work; for every other work this is the picture change. |
-| Real main fan card | opacity 0 while `0 < p < 1` (the moving card stands in for it) |
-| Real featured window | opacity 0 while `0 < p < 1`, 1 at `p ≥ 1`; at `p = 1` the moving card equals the window exactly, so the swap is invisible. The featured videos play as today once the window is shown. |
-
-**Architecture.** `<featured-reveal>` owns the transition (it already reads scroll and drives the featured window); it reads `<work-fan>`'s `data-index` and main card and writes the fan's scroll state; `<work-fan>` keeps owning swipes and steps and ignores input as stated above. The moving card is one extra element in the Home markup below 48rem (`aria-hidden="true"`, hidden until used), outside the fan's clipping layer. Only `transform`, `opacity` and `clip-path` change per frame (ARCHITECTURE §8). It reuses the image URLs already on the page (the seven fan cards and the featured posters; a fan image not yet loaded may load when the morph starts), so it adds no new file; at 48rem and up it downloads nothing. No library.
-
-**Acceptance (390 × 844, E2E in `tests/e2e/home-fan.spec.ts`)**
-- `data-index` 0, scroll `D / 2`: the moving card is visible, its rect lies strictly between the start and end rects; the real main card and the featured window have opacity 0.
-- `data-index` 0, scroll `D`: the moving card is hidden, the featured window opacity 1, and the window's visible rect equals the morph end rect (±1 px).
-- `data-index` 1 (DURO), scroll `D / 2`: the moving card is visible and its layer 1 shows the DURO fan image; at scroll `D` the featured window (88Win) opacity is 1 and the moving card is hidden.
-- Scroll back to 0: the start pose matches the fan table again (no leftover transform or opacity).
-- Reduced motion and 1920: no moving card, nothing changes from `main`.
-- PO acceptance on a real phone: scroll down and up with 88Win and with another work as the main card (the picture change halfway is expected).
+**Acceptance (390 × 844, E2E in `tests/e2e/home-vfan.spec.ts`)**
+- No `.fan-morph*` element in the Home markup; the main fan card keeps opacity 1 at any scroll.
+- Featured window opacity: 0 (±0.02) at scroll 0, between 0 and 1 at scroll 120, 1 at scroll `D` and at the end of the runway; back to 0 after scrolling back to 0.
+- 1920 and reduced motion: featured window opacity 1 at scroll 0.
+- PO acceptance on a real phone: scrolling past the fan does not stutter.
 
 ## Architecture (summary; full rules in ARCHITECTURE §7 v1.24)
 - New custom element **`<work-fan>`** in `src/elements/work-fan.ts`, loaded only by the Home hero. No library, no framework (ADR-0003). One `requestAnimationFrame` loop that runs only while a step or drag is active; it writes `transform` / `opacity` per card through CSS custom properties or `style.transform` (the CSP allows CSSOM writes; inline `style` **attributes** in markup stay forbidden).
@@ -182,7 +165,7 @@ Scope: below 48rem only, with JS and without reduced motion (the same gate as `<
 
 - **360:** no horizontal scroll; main card centred (left 30).
 - **1920:** Home hero pixel-identical to `main` (existing gates pass unchanged); no fan image requested.
-- **E2E** (new `tests/e2e/home-fan.spec.ts`, 390 × 844 with touch):
+- **E2E** (new `tests/e2e/home-vfan.spec.ts`, 390 × 844 with touch):
   - swipe left 60 px → previous (01 → 07); swipe right 60 px → next; a 20 px drag snaps back; a 300 px drag moves one work only; a short fast flick (> 0.3 px/ms, < 32 px) moves one work;
   - a vertical swipe scrolls the page and does not move the fan;
   - (round 2) tapping `›` moves one work forward and `‹` one back, from 07 `›` wraps to 01; both buttons are 44 × 44 at centre y 588 and absent without JS; below 48rem the orbit line opacity computes to 0.08, at 1920 to 0.14;
