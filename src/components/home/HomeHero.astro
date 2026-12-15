@@ -218,7 +218,7 @@ const first = cards[0]!;
         ))}
       </div>
       <p class="desktop-caption" aria-live="polite" aria-atomic="true">
-        <span>{first.title}</span>
+        <span class="fan-title">{first.title}</span>
       </p>
       <a
         class="fan-caption"
@@ -1020,6 +1020,9 @@ const first = cards[0]!;
       display: block;
       font-family: var(--font-family-display);
       font-size: calc(28 * var(--unit));
+    }
+
+    .fan-title {
       font-weight: 700;
     }
 

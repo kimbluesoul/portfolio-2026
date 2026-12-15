@@ -31,7 +31,7 @@ const structuredData = createHomeStructuredData({
   <HomeHero mobile={site.hero.mobile} />
   <section id="work" class="work" aria-label="SELECTED WORK">
     <header class="work-heading" lang="en">
-      <h2>Selected Work</h2>
+      <h2 class="fan-title">Selected Work</h2>
       <p>07 PROJECTS · 2024–2026</p>
     </header>
     <ProjectCard project={featuredProject} featured />
@@ -89,8 +89,11 @@ const structuredData = createHomeStructuredData({
 
     .work-heading h2 {
       font-size: calc(112 * var(--unit));
-      font-weight: 700;
       letter-spacing: -0.035em;
+    }
+
+    .fan-title {
+      font-weight: 700;
     }
 
     .work-heading p {
