@@ -17,7 +17,7 @@ All numbers below are px in the **1920-wide design**. At 48rem and up every hero
 ## Hero (Figma E `895:228`)
 | Part | Value at 1920 |
 |---|---|
-| Type block | Figma `895:236` at (96, 380): 「UI/UX designer,」 (Instrument Serif italic), 「SYUAN CI」 (Instrument Sans 700, text-brand), 「周泫淇」, 「介面設計・設計系統・互動設計・動態設計」 (text-secondary). Same copy as the phone `h1` block. Sizes, line heights and offsets: measure from Figma and list them in the PR. |
+| Type block | Figma `895:236` at (96, 380): 「UI/UX designer,」 (Instrument Serif italic), 「SYUAN CI」 (Instrument Sans 700, text-brand), 「周泫淇」, 「介面設計・設計系統・互動設計・動態設計」 (text-secondary). Same copy as the phone `h1` block. Measured 2026-12-16 (block origin = (96, 380), line-height normal): 「UI/UX designer,」 100 px, tracking −1 px, top 0, #111; 「SYUAN CI」 160 px, tracking −5.6 px, top 110, left −7 (optical), text-brand; 「周泫淇」 Noto Sans TC 700 40 px, top 304, #111; tagline Noto Sans TC 400 22 px, top 364, text-secondary. Use the existing tokens for these colours. |
 | Caption | `895:261`: 「01 — 88Win」, Instrument Sans 700 28 px, text-primary, at (96, 816). Names the **centre** card (slot 0). On change: fade out 140 ms, swap text, fade in 140 ms (reduced motion: swap only). No subtitle, no dots. |
 | Arrows | `895:252` `‹` at (398, 809) and `895:255` `›` at (466, 809), 48 × 48 white circles with the phone round 4 shadow; icon text-primary. `‹` = previous work, `›` = next work. Never disabled (the fan loops). Pressed: opacity 0.7, 120 ms. Absent without JS. |
 | Top fade | `895:235`: 280 px gradient from the canvas colour to transparent, under the navigation, above the cards. |
