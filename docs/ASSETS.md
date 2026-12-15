@@ -61,7 +61,7 @@
 | 華豐輪胎 | `src/assets/projects/hwa-fong/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:1763`） |
 | FITZONE | `src/assets/projects/fitzone/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:1537`） |
 | SSS | `src/assets/projects/sss/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:1811`） |
-| AMD | `src/assets/projects/amd/fan-card.jpg` | `360:2237` |
+| AMD | `src/assets/projects/amd/fan-card.jpg` | `360:2237`（裁掉原圖左右與上方的灰白邊，只取第一屏） |
 | HUIFA | `src/assets/projects/huifa/fan-card.jpg` | `360:2446`（整個第一屏） |
 | JHANYU | `src/assets/projects/jhanyu/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:2026`） |
 
