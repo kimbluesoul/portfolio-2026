@@ -898,16 +898,19 @@ const first = cards[0]!;
       place-items: center;
       width: 36px;
       height: 36px;
-      border: 1px solid var(--color-border-default);
       border-radius: 50%;
+      background: var(--color-bg-surface);
+      box-shadow:
+        0 2px 8px rgb(20 23 36 / 12%),
+        0 1px 2px rgb(20 23 36 / 8%);
       transition:
-        border-color 120ms,
+        box-shadow 120ms,
         opacity 120ms;
     }
 
     .fan-arrow:active .fan-arrow-circle,
     .fan-arrow[data-pressed] .fan-arrow-circle {
-      border-color: var(--color-text-brand);
+      box-shadow: 0 1px 2px rgb(20 23 36 / 8%);
       opacity: 0.7;
     }
 
