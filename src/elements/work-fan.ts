@@ -72,7 +72,8 @@ class WorkFan extends HTMLElement {
   private aboutScroll: {
     from: number;
     distance: number;
-    since: number;
+    last: number;
+    elapsed: number;
   } | null = null;
   private gesture: Gesture | null = null;
   private step: { from: number; to: number; since: number } | null = null;
@@ -206,7 +207,8 @@ class WorkFan extends HTMLElement {
     this.aboutScroll = {
       from: scrollY,
       distance: about.getBoundingClientRect().top - margin,
-      since: performance.now(),
+      last: performance.now(),
+      elapsed: 0,
     };
     this.queueFrame();
   };
@@ -444,8 +446,11 @@ class WorkFan extends HTMLElement {
   private tick = (now: number) => {
     this.frame = 0;
     if (this.aboutScroll) {
-      const { from, distance, since } = this.aboutScroll;
-      const t = clamp((now - since) / STEP_DURATION, 0, 1);
+      const { from, distance, last } = this.aboutScroll;
+      // A slow first paint must not consume the entire scroll in one frame.
+      this.aboutScroll.elapsed += clamp(now - last, 0, STEP_DURATION / 5);
+      this.aboutScroll.last = now;
+      const t = Math.min(this.aboutScroll.elapsed / STEP_DURATION, 1);
       const ease = t * t * (3 - 2 * t);
       window.scrollTo({ top: from + distance * ease, behavior: 'instant' });
       if (t < 1) this.queueFrame();

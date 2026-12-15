@@ -371,7 +371,18 @@ test('home header About link scrolls smoothly to its anchor', async ({
   const about = page.locator('#about');
   const aboutLink = header.getByRole('link', { name: 'About', exact: true });
   // Exercise a first visit without pre-scrolling through every video twice.
-  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('work-fan')).toHaveAttribute('data-morph', '');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(
+        document.querySelectorAll<HTMLImageElement>(
+          '.fan-card:not([data-fan-offstage]) img',
+        ),
+        (img) => img.decode(),
+      ),
+    );
+  });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const targetScrollY = await about.evaluate((element) => {
     const scrollMarginTop = Number.parseFloat(
@@ -388,8 +399,11 @@ test('home header About link scrolls smoothly to its anchor', async ({
   await aboutLink.evaluate((link) => {
     link.addEventListener(
       'click',
-      () => {
+      (event) => {
         const positions: number[] = [];
+        const root = document.documentElement;
+        root.dataset.aboutStart = String(window.scrollY);
+        root.dataset.aboutHandled = String(event.defaultPrevented);
         window.addEventListener(
           'scroll',
           () => {
@@ -418,15 +432,19 @@ test('home header About link scrolls smoothly to its anchor', async ({
     })
     .toBeLessThanOrEqual(2);
   const finishedAt = await page.evaluate(() => performance.now());
-  const positions = await page.evaluate(
-    () =>
-      JSON.parse(
-        document.documentElement.dataset.aboutPositions ?? '[]',
-      ) as number[],
-  );
+  const result = await page.evaluate(() => {
+    const { aboutStart, aboutHandled, aboutPositions } =
+      document.documentElement.dataset;
+    return {
+      aboutStart,
+      aboutHandled,
+      positions: JSON.parse(aboutPositions ?? '[]') as number[],
+    };
+  });
+  const { positions } = result;
   expect(
     positions.some((y) => y > 0 && y < targetScrollY - 2),
-    `About target ${targetScrollY}, positions ${positions.join(', ')}`,
+    `About target ${targetScrollY}, ${JSON.stringify(result)}, ${finishedAt - startedAt} ms`,
   ).toBe(true);
   console.info(
     `${browserName} home-to-About smooth scroll: ${Math.round(finishedAt - startedAt)}ms`,
