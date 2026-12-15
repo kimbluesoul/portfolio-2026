@@ -82,7 +82,9 @@ class WorkFan extends HTMLElement {
     });
     this.motion.addEventListener('change', this.onMotionChange, { signal });
 
-    this.render();
+    // The server already paints position zero. Reapply a pose only if this
+    // instance is reconnecting after an interaction.
+    if (this.position !== 0) this.render();
   }
 
   disconnectedCallback() {

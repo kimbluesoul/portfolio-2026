@@ -164,15 +164,21 @@ test.describe('390 phone fan', () => {
     page,
     browser,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect
-      .poll(() =>
-        fan(page)
-          .locator('[data-fan-card]')
-          .first()
-          .evaluate((card) => card.style.getPropertyValue('--fan-y')),
-      )
-      .toBe('540px');
+    const initialCard = fan(page).locator('[tabindex="0"]');
+    await initialCard.focus();
+    await page.keyboard.press('ArrowRight');
+    await atIndex(page, 1);
+    await page.keyboard.press('ArrowLeft');
+    await atIndex(page, 0);
+    const readableType = await page.locator('.phone-focus').evaluate((line) => {
+      const { x, y, width, height } = line.getBoundingClientRect();
+      return line.contains(
+        document.elementFromPoint(x + width * 0.75, y + height / 2),
+      );
+    });
+    expect(readableType).toBe(true);
     const main = fan(page).locator('[data-fan-card]').first();
     const mainImage = main.locator('img');
     await expect

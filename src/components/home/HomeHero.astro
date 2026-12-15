@@ -1,5 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { bodyFontPreloadHref } from '../../lib/font-preload';
+import generatedFontCss from '../../styles/noto-sans-tc.generated.css?raw';
 import type { MediaSlot } from '../../lib/media-srcset';
 import { getOrderedProjects } from '../../lib/project-content';
 import AccentText from '../ui/AccentText.astro';
@@ -15,6 +17,7 @@ interface Props {
 
 const { credentials, eyebrow, heading, introduction, mobile } = Astro.props;
 const [intro, name] = mobile.display;
+const bodyFont = bodyFontPreloadHref(generatedFontCss);
 const fanSlot: MediaSlot = { width: 300, sizes: '300px' };
 const cards = (await getOrderedProjects()).map(({ id, data }) => ({
   ...data.fan,
@@ -24,6 +27,16 @@ const cards = (await getOrderedProjects()).map(({ id, data }) => ({
 const first = cards[0]!;
 ---
 
+{bodyFont && (
+  <link
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href={bodyFont}
+    crossorigin
+    media="(width < 48rem)"
+  />
+)}
 <section class="hero" aria-labelledby="home-heading">
   <div class="home-ambient" aria-hidden="true">
     <div class="ambient-wash">
@@ -649,6 +662,11 @@ const first = cards[0]!;
       top: calc(272px - var(--phone-header));
       color: var(--color-text-secondary);
       font-size: 14px;
+    }
+
+    work-fan {
+      /* Keep the card stacking order below the headline and focus text. */
+      contain: layout paint;
     }
 
     .fan-cards {
