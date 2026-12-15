@@ -2,7 +2,7 @@
 
 Product Owner decisions 2026-12-16: scope = hero fan **and** the scroll change into the new list (Figma A → B → C on page 「首頁改版 · 混合版（草稿）」 `873:2`); the PO's own frame **`895:228` 「E 首屏 · 扇形 1921」** for the hero; the fan rotates like the phone fan but with little text; the card stacking stays as drawn in E (the lower card covers the upper one, the centre card is **not** raised); the caption names the **centre** card. Feel approved in the prototype https://claude.ai/artifact/Gn2wSSh5AMLVWjQBEVuCW4 (PO 2026-12-16 「可以，寫規格」). Figma wins over this sheet; raise any difference in the PR.
 
-**Status: draft.** The open questions at the end must be answered by the PO before an implementation brief is written.
+**Status: ready for implementation** (PO answers 2026-12-16 at the end of this sheet; ARCHITECTURE v1.29).
 
 ## Scope
 - **48rem and up only.** Below 48rem the phone hero of [`home-vfan.md`](home-vfan.md) (round 10) is unchanged.
@@ -98,7 +98,7 @@ Progress `p = clamp(scrollY / (1100 × vw / 1920), 0, 1)`, eased with in-out cub
 - 390 × 844: the phone hero of `home-vfan.md` unchanged (existing tests stay green).
 - 1280 × 800: layout scales, nothing overlaps the navigation, no horizontal scroll.
 
-## Open questions (PO, before the brief)
-1. **List card media:** the list cards today show their own media (videos / posters). The moving card shows `fan-card.jpg`. At p 1, does each list cell (a) keep `fan-card.jpg` as a still image, or (b) cross-fade to its current media (video poster, then video)? Claude recommends (b): the list keeps today's media; only the moving layer uses the fan image.
-2. **Widths 768–1279:** the whole hero and list scale down with the width (at 1024 the cards are 405 px wide, the 「SYUAN CI」 line about 90 px). OK, or a separate tablet layout? Claude recommends: scale, and check on an iPad before merge.
-3. **Hover on list cards:** keep today's card hover (media zoom) in the new list? Claude recommends yes.
+## Product Owner answers (2026-12-16, the PO took Claude's recommendation on all three)
+1. **List card media = (b), today's media.** Each list cell shows the media it has today (poster image, then video per ADR-0013; 88Win keeps its featured composition, cropped to the 1728 × 720 cell). Only the moving fan layer uses `fan-card.jpg`. Hand-over: from p 0.8 to 1 the list media fades in (same curve as the list info) while the moving card fades out over it; at p 1 only the list cell is visible. Scrolling back reverses it. List videos follow ADR-0013 as today (load after `load`, play when in view); none plays while `p < 1`.
+2. **768–1279 = scale.** No separate tablet layout: hero and list scale with the viewport width as in 「Scaling」. The PR adds a 1024 × 768 screenshot; the PO checks it on an iPad before merge.
+3. **List hover = keep today's card hover** (media zoom) on the list cells, active only at p = 1. The moving fan cards have no hover zoom (pointer cursor only).
