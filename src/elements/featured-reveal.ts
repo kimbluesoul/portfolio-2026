@@ -2,10 +2,15 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const HOLD_SHARE = 0.05;
 const STAGE_OVERSHOOT = 1.2;
 const WINDOW_HEIGHT_FACTOR = 1.45;
-const MORPH_CORNER_RADIUS = 10;
 const FAN_CHROME_FADE_DISTANCE = 160;
 const FAN_OTHER_FADE_SHARE = 0.45;
 const FAN_LOCK_SHARE = 0.1;
+const VIDEO_PLAY_IDLE_MS = 200;
+
+type LoopVideoControl = HTMLElement & {
+  play?: () => Promise<void>;
+  pause?: () => void;
+};
 
 const clampRange = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
@@ -29,6 +34,7 @@ class FeaturedReveal extends HTMLElement {
   private morph: HTMLElement | null = null;
   private morphShadow: HTMLElement | null = null;
   private morphCard: HTMLElement | null = null;
+  private morphInner: HTMLElement | null = null;
   private morphFan: HTMLImageElement | null = null;
   private morphFeatured: HTMLElement | null = null;
   private morphBg: HTMLImageElement | null = null;
@@ -38,11 +44,20 @@ class FeaturedReveal extends HTMLElement {
   private sourceBg: HTMLImageElement | null = null;
   private sourcePc: HTMLImageElement | null = null;
   private sourcePhone: HTMLImageElement | null = null;
+  private loopVideo: LoopVideoControl | null = null;
   private pendingFanImg: HTMLImageElement | null = null;
   private desktopHero = matchMedia('(width >= 48rem)');
   private headlineObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private frameRequest = 0;
+  private warmupIdleId = 0;
+  private warmupTimerId = 0;
+  private prewarmFrame1 = 0;
+  private prewarmFrame2 = 0;
+  private videoPlayTimerId = 0;
+  private morphActive = false;
+  private morphCompleted = false;
+  private morphPrewarmed = false;
   private enabled = false;
   private heroShift = 0;
   private measurements = {
@@ -82,6 +97,8 @@ class FeaturedReveal extends HTMLElement {
       this.morph?.querySelector<HTMLElement>('[data-fan-morph-shadow]') ?? null;
     this.morphCard =
       this.morph?.querySelector<HTMLElement>('[data-fan-morph-card]') ?? null;
+    this.morphInner =
+      this.morph?.querySelector<HTMLElement>('[data-fan-morph-inner]') ?? null;
     this.morphFan =
       this.morph?.querySelector<HTMLImageElement>('[data-fan-morph-fan]') ??
       null;
@@ -111,6 +128,8 @@ class FeaturedReveal extends HTMLElement {
       this.windowElement?.querySelector<HTMLImageElement>(
         'img.composite-phone.composite-poster',
       ) ?? null;
+    this.loopVideo =
+      this.windowElement?.querySelector<LoopVideoControl>('loop-video') ?? null;
     this.dataset.progress = '0.000';
 
     const moment = this.hero?.querySelector<HTMLElement>('.accent-moment');
@@ -142,11 +161,17 @@ class FeaturedReveal extends HTMLElement {
     window.addEventListener('resize', this.handleResize);
 
     this.measure();
+    this.syncVideoPlaybackMode();
+    if (!this.desktopHero.matches) {
+      this.queueWarmupOnLoad();
+    }
   }
 
   disconnectedCallback() {
     this.enabled = false;
     cancelAnimationFrame(this.frameRequest);
+    this.cancelWarmup();
+    this.cancelDeferredVideoPlay();
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
     this.desktopHero.removeEventListener('change', this.observeHeadline);
@@ -154,6 +179,9 @@ class FeaturedReveal extends HTMLElement {
     window.removeEventListener('scroll', this.queueRender);
     window.removeEventListener('resize', this.handleResize);
     this.resetMorph();
+    if (this.loopVideo?.dataset.playback === 'managed') {
+      delete this.loopVideo.dataset.playback;
+    }
     this.heroShift = 0;
     this.hero?.style.removeProperty('opacity');
     this.hero?.style.removeProperty('transform');
@@ -175,16 +203,179 @@ class FeaturedReveal extends HTMLElement {
     if (headline) this.headlineObserver?.observe(headline);
   };
 
+  private getActiveFanIndex() {
+    return Number(
+      this.workFan?.dataset.targetIndex ?? this.workFan?.dataset.index ?? 0,
+    );
+  }
+
+  private queueWarmupOnLoad() {
+    if (document.readyState === 'complete') {
+      this.scheduleWarmup();
+    } else {
+      window.addEventListener('load', this.scheduleWarmup, { once: true });
+    }
+  }
+
+  private scheduleWarmup = () => {
+    if (
+      !this.enabled ||
+      this.desktopHero.matches ||
+      this.warmupIdleId ||
+      this.warmupTimerId
+    ) {
+      return;
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      this.warmupIdleId = window.requestIdleCallback(
+        () => {
+          this.warmupIdleId = 0;
+          this.warmMorphSources();
+        },
+        { timeout: 1000 },
+      );
+    } else {
+      this.warmupTimerId = window.setTimeout(() => {
+        this.warmupTimerId = 0;
+        this.warmMorphSources();
+      }, 0);
+    }
+  };
+
+  private cancelPrewarmFrame() {
+    if (this.prewarmFrame1) {
+      cancelAnimationFrame(this.prewarmFrame1);
+      this.prewarmFrame1 = 0;
+    }
+    if (this.prewarmFrame2) {
+      cancelAnimationFrame(this.prewarmFrame2);
+      this.prewarmFrame2 = 0;
+    }
+    this.morph?.removeAttribute('data-morph-prewarm');
+  }
+
+  private cancelWarmup() {
+    window.removeEventListener('load', this.scheduleWarmup);
+    if (this.warmupIdleId && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(this.warmupIdleId);
+      this.warmupIdleId = 0;
+    }
+    if (this.warmupTimerId) {
+      clearTimeout(this.warmupTimerId);
+      this.warmupTimerId = 0;
+    }
+    this.cancelPrewarmFrame();
+  }
+
+  private prewarmMorphLayer() {
+    if (
+      !this.enabled ||
+      this.desktopHero.matches ||
+      this.morphActive ||
+      this.morphPrewarmed ||
+      !this.morph
+    ) {
+      return;
+    }
+    this.applyMorphGeometry();
+    this.morph.setAttribute('data-morph-prewarm', '');
+    this.prewarmFrame1 = requestAnimationFrame(() => {
+      this.prewarmFrame1 = 0;
+      this.prewarmFrame2 = requestAnimationFrame(() => {
+        this.prewarmFrame2 = 0;
+        this.morphPrewarmed = true;
+        this.morph?.removeAttribute('data-morph-prewarm');
+      });
+    });
+  }
+
+  private warmMorphSources() {
+    if (!this.enabled || this.desktopHero.matches || !this.workFan) return;
+    const decodes = this.syncMorphSources(this.getActiveFanIndex());
+    void Promise.allSettled(decodes).then(() => {
+      this.prewarmMorphLayer();
+    });
+  }
+
+  private syncVideoPlaybackMode() {
+    if (!this.loopVideo) return;
+    if (this.desktopHero.matches) {
+      this.cancelDeferredVideoPlay();
+      if (this.loopVideo.dataset.playback === 'managed') {
+        delete this.loopVideo.dataset.playback;
+      }
+    } else if (this.enabled) {
+      this.loopVideo.dataset.playback = 'managed';
+    }
+  }
+
+  private cancelDeferredVideoPlay() {
+    if (this.videoPlayTimerId) {
+      clearTimeout(this.videoPlayTimerId);
+      this.videoPlayTimerId = 0;
+    }
+  }
+
+  private pauseFeaturedVideo() {
+    if (this.loopVideo?.dataset.state === 'playing') {
+      this.loopVideo.pause?.();
+    }
+  }
+
+  private canAutoplayFeaturedVideo() {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    return (
+      !matchMedia(REDUCED_MOTION_QUERY).matches && connection?.saveData !== true
+    );
+  }
+
+  private isLoopVideoInView() {
+    if (!this.loopVideo) return false;
+    const rect = this.loopVideo.getBoundingClientRect();
+    if (rect.height <= 0 || rect.width <= 0) return false;
+    const visibleHeight =
+      Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return visibleHeight >= rect.height * 0.5;
+  }
+
+  private scheduleDeferredVideoPlay() {
+    this.cancelDeferredVideoPlay();
+    this.videoPlayTimerId = window.setTimeout(() => {
+      this.videoPlayTimerId = 0;
+      if (
+        !this.enabled ||
+        this.desktopHero.matches ||
+        this.morphActive ||
+        !this.morphCompleted ||
+        !this.loopVideo ||
+        !this.canAutoplayFeaturedVideo() ||
+        !this.isLoopVideoInView()
+      ) {
+        return;
+      }
+      const state = this.loopVideo.dataset.state;
+      if (state === 'playing' || state === 'ended') return;
+      void this.loopVideo.play?.();
+    }, VIDEO_PLAY_IDLE_MS);
+  }
+
   private onFanChange = () => {
-    if (!this.desktopHero.matches && window.scrollY > 0) {
+    if (this.desktopHero.matches) return;
+    this.syncMorphSources(this.getActiveFanIndex());
+    if (window.scrollY > 0) {
       this.queueRender();
     }
   };
 
   private handleResize = () => {
     this.measure();
+    this.syncVideoPlaybackMode();
     if (this.desktopHero.matches) {
       this.resetMorph();
+    } else {
+      this.queueWarmupOnLoad();
     }
     if (this.hasAttribute('data-ready')) {
       this.applyReadyGeometry();
@@ -290,6 +481,9 @@ class FeaturedReveal extends HTMLElement {
   }
 
   private queueRender = () => {
+    if (!this.desktopHero.matches) {
+      this.scheduleDeferredVideoPlay();
+    }
     if (this.frameRequest) return;
     this.frameRequest = requestAnimationFrame(() => {
       this.frameRequest = 0;
@@ -297,6 +491,16 @@ class FeaturedReveal extends HTMLElement {
       this.render();
     });
   };
+
+  private applyMorphGeometry() {
+    const { peakWidth, peakHeight, cardWidth, cardHeight } = this.measurements;
+    if (this.morphCard && this.morphStage) {
+      this.morphCard.style.width = `${peakWidth}px`;
+      this.morphCard.style.height = `${peakHeight}px`;
+      this.morphStage.style.width = `${cardWidth}px`;
+      this.morphStage.style.height = `${cardHeight}px`;
+    }
+  }
 
   private applyReadyGeometry() {
     if (!this.windowElement || !this.stage) return;
@@ -306,13 +510,7 @@ class FeaturedReveal extends HTMLElement {
     this.windowElement.style.borderRadius = '0';
     this.stage.style.width = `${cardWidth}px`;
     this.stage.style.height = `${cardHeight}px`;
-
-    if (this.morphCard && this.morphStage) {
-      this.morphCard.style.width = `${peakWidth}px`;
-      this.morphCard.style.height = `${peakHeight}px`;
-      this.morphStage.style.width = `${cardWidth}px`;
-      this.morphStage.style.height = `${cardHeight}px`;
-    }
+    this.applyMorphGeometry();
   }
 
   private activate() {
@@ -324,10 +522,36 @@ class FeaturedReveal extends HTMLElement {
     this.dataset.ready = '';
   }
 
-  private resetMorph() {
-    if (this.morph) {
-      this.morph.hidden = true;
+  private setMorphActive(active: boolean) {
+    if (this.morphActive === active) return;
+    this.morphActive = active;
+    if (active) {
+      this.cancelPrewarmFrame();
     }
+    if (this.morph) {
+      this.morph.toggleAttribute('data-morph-active', active);
+      this.morph.hidden = !active;
+    }
+    if (active) {
+      if (this.morphCard) this.morphCard.style.willChange = 'transform';
+      if (this.morphFan) this.morphFan.style.willChange = 'transform, opacity';
+      if (this.morphFeatured) {
+        this.morphFeatured.style.willChange = 'transform, opacity';
+      }
+      if (this.morphStage) this.morphStage.style.willChange = 'transform';
+    } else {
+      this.morphCard?.style.removeProperty('will-change');
+      this.morphFan?.style.removeProperty('will-change');
+      this.morphFeatured?.style.removeProperty('will-change');
+      this.morphStage?.style.removeProperty('will-change');
+    }
+  }
+
+  private resetMorph() {
+    this.morphCompleted = false;
+    this.cancelDeferredVideoPlay();
+    this.pauseFeaturedVideo();
+    this.setMorphActive(false);
     this.windowElement?.style.removeProperty('opacity');
     if (this.workFan) {
       this.workFan.removeAttribute('data-scroll-morph');
@@ -338,18 +562,28 @@ class FeaturedReveal extends HTMLElement {
     }
   }
 
+  private decodeImage(img: HTMLImageElement) {
+    if (typeof img.decode === 'function') {
+      return img.decode().catch(() => {});
+    }
+    return Promise.resolve();
+  }
+
   private syncImageSource(
     target: HTMLImageElement | null,
     source: HTMLImageElement | null,
   ) {
-    if (!target || !source) return;
+    if (!target || !source) return Promise.resolve();
     const src = source.currentSrc || source.getAttribute('src');
     if (src && !src.startsWith('data:') && target.getAttribute('src') !== src) {
       target.src = src;
+      return this.decodeImage(target);
     }
+    return Promise.resolve();
   }
 
   private syncMorphSources(activeIndex: number) {
+    const decodes: Promise<void>[] = [];
     const cardImg =
       this.fanCards[activeIndex]?.querySelector<HTMLImageElement>('img') ??
       null;
@@ -358,6 +592,7 @@ class FeaturedReveal extends HTMLElement {
       if (src && !src.startsWith('data:')) {
         if (this.morphFan.getAttribute('src') !== src) {
           this.morphFan.src = src;
+          decodes.push(this.decodeImage(this.morphFan));
         }
       } else if (this.pendingFanImg !== cardImg) {
         this.pendingFanImg = cardImg;
@@ -365,16 +600,19 @@ class FeaturedReveal extends HTMLElement {
           'load',
           () => {
             if (this.pendingFanImg === cardImg) this.pendingFanImg = null;
-            this.queueRender();
+            if (!this.enabled || this.desktopHero.matches) return;
+            this.syncMorphSources(this.getActiveFanIndex());
+            if (window.scrollY > 0) this.queueRender();
           },
           { once: true },
         );
       }
     }
 
-    this.syncImageSource(this.morphBg, this.sourceBg);
-    this.syncImageSource(this.morphPc, this.sourcePc);
-    this.syncImageSource(this.morphPhone, this.sourcePhone);
+    decodes.push(this.syncImageSource(this.morphBg, this.sourceBg));
+    decodes.push(this.syncImageSource(this.morphPc, this.sourcePc));
+    decodes.push(this.syncImageSource(this.morphPhone, this.sourcePhone));
+    return decodes;
   }
 
   private renderMorph(
@@ -388,6 +626,7 @@ class FeaturedReveal extends HTMLElement {
       !this.workFan ||
       !this.morph ||
       !this.morphCard ||
+      !this.morphInner ||
       !this.morphShadow ||
       !this.morphFan ||
       !this.morphFeatured ||
@@ -438,19 +677,20 @@ class FeaturedReveal extends HTMLElement {
     this.workFan.style.setProperty('--fan-chrome-fade', String(chromeFade));
 
     if (p >= 1) {
+      this.morphCompleted = true;
       this.workFan.style.setProperty('--fan-main-fade', '1');
-      this.morph.hidden = true;
+      this.setMorphActive(false);
       this.windowElement.style.removeProperty('opacity');
       return;
     }
 
+    this.morphCompleted = false;
+    this.cancelDeferredVideoPlay();
+    this.pauseFeaturedVideo();
     this.workFan.style.setProperty('--fan-main-fade', '0');
     this.windowElement.style.opacity = '0';
 
-    const activeIndex = Number(
-      this.workFan.dataset.targetIndex ?? this.workFan.dataset.index ?? 0,
-    );
-    this.syncMorphSources(activeIndex);
+    this.syncMorphSources(this.getActiveFanIndex());
 
     const e = easeInOutCubic(p);
 
@@ -467,20 +707,20 @@ class FeaturedReveal extends HTMLElement {
     const rectTop = lerp(startTop, endTop, e);
     const rectWidth = lerp(startWidth, endWidth, e);
     const rectHeight = lerp(startHeight, endHeight, e);
-    const cornerRadius = MORPH_CORNER_RADIUS * (1 - e);
 
     const rectCenterX = rectLeft + rectWidth / 2;
     const rectCenterY = rectTop + rectHeight / 2;
     const cardTx = rectCenterX - peakWidth / 2;
     const cardTy = rectCenterY - peakHeight / 2;
-    const hInset = Math.max(0, (peakWidth - rectWidth) / 2);
+    const scaleX = Math.max(0.001, rectWidth / peakWidth);
+    const scaleY = Math.max(0.001, rectHeight / peakHeight);
     const vInset = Math.max(0, (peakHeight - rectHeight) / 2);
 
-    this.morph.hidden = false;
-    this.morphCard.style.transform = `translate3d(${cardTx}px, ${cardTy}px, 0)`;
-    this.morphCard.style.clipPath = `inset(${vInset}px ${hInset}px round ${cornerRadius}px)`;
+    this.setMorphActive(true);
+    this.morphCard.style.transform = `translate3d(${cardTx}px, ${cardTy}px, 0) scale(${scaleX}, ${scaleY})`;
+    this.morphInner.style.transform = `scale(${1 / scaleX}, ${1 / scaleY})`;
 
-    this.morphShadow.style.transform = `translate3d(${rectLeft}px, ${rectTop}px, 0) scale(${rectWidth / startWidth}, ${rectHeight / startHeight})`;
+    this.morphShadow.style.transform = `translate3d(${rectCenterX - startWidth / 2}px, ${rectCenterY - startHeight / 2}px, 0)`;
     this.morphShadow.style.opacity = String(1 - e);
 
     const fanScale = Math.max(rectWidth / startWidth, rectHeight / startHeight);
