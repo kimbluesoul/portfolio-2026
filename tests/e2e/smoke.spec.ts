@@ -516,13 +516,25 @@ test('home uses the approved copy, links, and card assets', async ({
   await expect(
     page.getByRole('link', { name: 'Work', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText('HELLO, I’M SYUAN CI')).toBeVisible();
-  await expect(
-    page.getByText(
-      'UI 設計師，擅長把介面整理成可以重複使用的規則，再用動態讓畫面更好懂、更有節奏。',
-      { exact: true },
-    ),
-  ).toBeVisible();
+  const eyebrow = page.getByText('HELLO, I’M SYUAN CI');
+  const introduction = page.getByText(
+    'UI 設計師，擅長把介面整理成可以重複使用的規則，再用動態讓畫面更好懂、更有節奏。',
+    { exact: true },
+  );
+  const isPhone = await page.evaluate(
+    () => matchMedia('(width < 48rem)').matches,
+  );
+  if (isPhone) {
+    await expect(eyebrow).toBeHidden();
+    await expect(introduction).toBeHidden();
+    await expect(page.locator('.credentials')).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+      'UI/UX designer, SYUAN CI',
+    );
+  } else {
+    await expect(eyebrow).toBeVisible();
+    await expect(introduction).toBeVisible();
+  }
   await expect(page.getByText('精選作品', { exact: true })).toHaveCount(0);
 
   const credentials = page.locator('.credentials li');
@@ -2277,48 +2289,54 @@ test('390 home premium type matches the approved geometry', async ({
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
 
-  const geometry = await page.evaluate(() => {
-    const label = document.querySelector<HTMLElement>('.hero-eyebrow')!;
-    const heading = document.querySelector<HTMLElement>('#home-heading')!;
-    const introduction =
-      document.querySelector<HTMLElement>('.hero-introduction')!;
-    const featured = document.querySelector<HTMLElement>(
-      '[data-featured-frame]',
-    )!;
-    const labelStyle = getComputedStyle(label);
-    const headingStyle = getComputedStyle(heading);
-    const labelBox = label.getBoundingClientRect();
-    const headingBox = heading.getBoundingClientRect();
-    const introductionBox = introduction.getBoundingClientRect();
-
-    return {
-      label: {
-        fontSize: Number.parseFloat(labelStyle.fontSize),
-        fontWeight: labelStyle.fontWeight,
-        letterSpacing: Number.parseFloat(labelStyle.letterSpacing),
-        color: labelStyle.color,
-      },
-      heading: {
-        fontSize: Number.parseFloat(headingStyle.fontSize),
-        lines: headingBox.height / Number.parseFloat(headingStyle.lineHeight),
-      },
-      gaps: {
-        labelToHeading: headingBox.top - labelBox.bottom,
-        headingToIntroduction: introductionBox.top - headingBox.bottom,
-      },
-      featuredBottom: featured.getBoundingClientRect().bottom,
-    };
-  });
-
-  expect(geometry.label.fontSize).toBeCloseTo(12, 1);
-  expect(geometry.label.fontWeight).toBe('500');
-  expect(geometry.label.letterSpacing).toBeCloseTo(1.68, 2);
-  expect(geometry.label.color).toBe('rgb(93, 100, 117)');
-  expect(geometry.heading.fontSize).toBeCloseTo(42, 1);
-  expect(geometry.heading.lines).toBeCloseTo(3, 1);
-  expect(geometry.gaps.labelToHeading).toBeCloseTo(14, 0);
-  expect(geometry.gaps.headingToIntroduction).toBeCloseTo(14, 0);
-  expect(geometry.featuredBottom).toBeLessThanOrEqual(844);
+  const expected = [
+    {
+      selector: '.phone-intro',
+      x: 24,
+      y: 110,
+      size: '40px',
+      weight: '400',
+      tracking: '-0.4px',
+    },
+    {
+      selector: '.phone-display',
+      x: 21,
+      y: 152,
+      size: '64px',
+      weight: '700',
+      tracking: '-2.24px',
+    },
+    {
+      selector: '.phone-name',
+      x: 24,
+      y: 236,
+      size: '22px',
+      weight: '700',
+      tracking: 'normal',
+    },
+    {
+      selector: '.phone-focus',
+      x: 24,
+      y: 272,
+      size: '14px',
+      weight: '400',
+      tracking: 'normal',
+    },
+  ];
+  for (const { selector, x, y, size, weight, tracking } of expected) {
+    const text = page.locator(selector);
+    await expect(text).toBeVisible();
+    const box = await text.boundingBox();
+    expect(box?.x).toBeCloseTo(x, 0);
+    expect(box?.y).toBeCloseTo(y, 0);
+    await expect(text).toHaveCSS('font-size', size);
+    await expect(text).toHaveCSS('font-weight', weight);
+    await expect(text).toHaveCSS('letter-spacing', tracking);
+  }
+  const hero = await page.locator('.hero').boundingBox();
+  expect((hero?.y ?? 0) + (hero?.height ?? 0)).toBeCloseTo(844, 0);
+  const featured = await page.locator('[data-featured-frame]').boundingBox();
+  expect(featured?.y).toBeGreaterThan(844);
 
   await page.locator('#about-heading').scrollIntoViewIfNeeded();
   const about = await page.locator('#about-heading').evaluate((heading) => {
