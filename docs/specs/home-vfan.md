@@ -27,10 +27,10 @@ All y values are **page coordinates at 390 × 844, scroll 0** (Figma frame y; th
 | 2 | Display line 2 | `SYUAN CI` | `885:2149` | Instrument Sans 700 | 64 px / normal | −2.24 px (−3.5 %) | text-brand | x 21, y 152 |
 | 3 | Name | `周泫淇` | `885:2150` | Noto Sans TC 700 | 22 px / normal | 0 | text-primary | x 24, y 236 |
 | 4 | Focus line | `介面設計・設計系統・互動設計・動態設計` | `885:2151` | Noto Sans TC 400 | 14 px / normal | 0 | text-secondary | x 24, y 272 |
-| 5 | Caption title | per work, see Works table (`01 — 88Win`) | `885:2181` | Instrument Sans 700 | 20 px / normal | 0 | text-primary | x 45 (= main card left), y 649 |
+| 5 | Caption title | per work, see Works table (`01 — 88Win`) | `885:2181` | Instrument Sans 700 | 20 px / normal | 0 | text-primary | x 45 (= main card left), y **631** (Figma 649) |
 | 6 | Caption label | per work (`線上娛樂城・PC / H5 / App`) | `885:2182` | Noto Sans TC 400 | 14 px / normal | 0 | text-secondary | baseline-aligned with 5; gap 5 right edge → 6 left edge **10 px** |
-| 7 | Dots | 7 dots | `885:2183` | — | active 20 × 6, others 6 × 6, radius 3, gap 8 | — | active text-brand, others `#c7c9d1` (new token) | group 104 × 6 at y 699, centred (x 143 at 390) |
-| 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y 721 |
+| 7 | Dots | 7 dots | `885:2183` | — | active 20 × 6, others 6 × 6, radius 3, gap 8 | — | active text-brand, others `#c7c9d1` (new token) | group 104 × 6 at y **681** (Figma 699), centred (x 143 at 390) |
+| 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y **703** (Figma 721) |
 
 - Lines 1 + 2 form the phone **`h1`**, read as 「UI/UX designer, SYUAN CI」. Exactly one `h1` is exposed at any width: below 48rem the current headline block is `display: none`; at 48rem and up the new block is `display: none`.
 - The current eyebrow, headline, introduction and credentials are not shown below 48rem (PO 2026-12-15). Their content stays in `site.yaml`; nothing is deleted.
@@ -62,7 +62,7 @@ Labels 02–07 come from the prototype the PO reviewed (only 01 exists in Figma)
 ## Fan geometry
 Card: **300 × 152** (ratio 1920 : 970, PO 2026-12-15: every card takes the HUIFA homepage ratio, because that page does not scroll; Figma still shows 300 × 188), radius **10**, image clipped to the radius. Shadow on every card: `0 16px 32px -6px rgb(20 23 36 / 0.18), 0 2px 6px 0 rgb(20 23 36 / 0.08)` (Figma `#1417242e`, `#14172414`). Card opacity applies to the whole card including its shadow.
 
-**Open (PO, next conversation):** with the shorter card the gap from the main card bottom (616) to the caption (649) grows from 15 to 33 px. Recommended: keep the card centres and move the caption, dots and cue up by 18 px (caption 631, dots 681, cue 703). Until the PO answers, the Figma y values stand.
+**Caption position (PO 2026-12-15):** with the shorter card the gap from the main card bottom (616) to the caption would grow from 15 to 33 px, so the card centres stay and the caption, dots and cue move **up 18 px**: caption 631, dots 681, cue 703 (Figma still shows 649 / 699 / 721). The gap is back to Figma's 15 px.
 
 Each card has a continuous slot position `s` (0 = main). Its card **centre**, rotation and opacity come from these keyframes and a **linear blend** between neighbouring keyframes. Rotation positive = clockwise.
 
@@ -126,9 +126,9 @@ Motion:
 | Main card | 300 × 152, left 45, top 464, radius 10, opacity 1 |
 | Card above (−1) / below (+1) | centre (205, 460) / (200, 660) ±1; rotate 10° / −5°; opacity 0.35 / 0.10 |
 | Cards −2 / +2 | centre (252.2, 327.7) / (215, 760) ±1; rotate 24° / −10°; opacity 0.05 |
-| Caption | title left 45, top 649; label gap 10 |
-| Dots | group 104 × 6, top 699, centred |
-| Scroll cue | top 721, centred |
+| Caption | title left 45, top 631; label gap 10 |
+| Dots | group 104 × 6, top 681, centred |
+| Scroll cue | top 703, centred |
 | Hero bottom | 844 |
 | Featured card top | > 844 (below the fold) |
 
