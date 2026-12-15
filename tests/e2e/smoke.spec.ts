@@ -370,23 +370,9 @@ test('home header About link scrolls smoothly to its anchor', async ({
   const header = page.locator('.site-header');
   const about = page.locator('#about');
   const aboutLink = header.getByRole('link', { name: 'About', exact: true });
-  await page.evaluate(async () => {
-    for (let pass = 0; pass < 2; pass += 1) {
-      for (
-        let top = window.innerHeight / 2;
-        top < document.documentElement.scrollHeight;
-        top += window.innerHeight / 2
-      ) {
-        window.scrollTo({ top, behavior: 'instant' });
-        await new Promise(requestAnimationFrame);
-        await new Promise(requestAnimationFrame);
-      }
-    }
-    await new Promise((resolve) => window.setTimeout(resolve, 500));
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    await new Promise(requestAnimationFrame);
-    await new Promise(requestAnimationFrame);
-  });
+  // Exercise a first visit without pre-scrolling through every video twice.
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const targetScrollY = await about.evaluate((element) => {
     const scrollMarginTop = Number.parseFloat(
       getComputedStyle(element).scrollMarginTop,
@@ -397,30 +383,28 @@ test('home header About link scrolls smoothly to its anchor', async ({
   });
   expect(targetScrollY).toBeGreaterThan(0);
 
-  await page.evaluate((target) => {
-    const root = document.documentElement;
-    root.dataset.sawIntermediateScroll = 'false';
-    const startedAt = performance.now();
-    const observe = () => {
-      if (window.scrollY > 0 && window.scrollY < target) {
-        root.dataset.sawIntermediateScroll = 'true';
-      }
-      if (
-        root.dataset.sawIntermediateScroll === 'false' &&
-        performance.now() - startedAt < 5_000
-      ) {
-        requestAnimationFrame(observe);
-      }
-    };
-    requestAnimationFrame(observe);
-  }, targetScrollY);
+  // Observe the navigation itself, after Playwright's actionability checks.
+  // A separate rAF sampler can miss intermediate scroll events in WebKit.
+  await aboutLink.evaluate((link) => {
+    link.addEventListener(
+      'click',
+      () => {
+        const positions: number[] = [];
+        window.addEventListener(
+          'scroll',
+          () => {
+            positions.push(window.scrollY);
+            document.documentElement.dataset.aboutPositions =
+              JSON.stringify(positions);
+          },
+          { passive: true },
+        );
+      },
+      { once: true },
+    );
+  });
   const startedAt = await page.evaluate(() => performance.now());
   await aboutLink.click();
-  await page.waitForTimeout(100);
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-saw-intermediate-scroll',
-    'true',
-  );
 
   await expect
     .poll(async () => {
@@ -434,6 +418,16 @@ test('home header About link scrolls smoothly to its anchor', async ({
     })
     .toBeLessThanOrEqual(2);
   const finishedAt = await page.evaluate(() => performance.now());
+  const positions = await page.evaluate(
+    () =>
+      JSON.parse(
+        document.documentElement.dataset.aboutPositions ?? '[]',
+      ) as number[],
+  );
+  expect(
+    positions.some((y) => y > 0 && y < targetScrollY - 2),
+    `About target ${targetScrollY}, positions ${positions.join(', ')}`,
+  ).toBe(true);
   console.info(
     `${browserName} home-to-About smooth scroll: ${Math.round(finishedAt - startedAt)}ms`,
   );
@@ -516,38 +510,29 @@ test('home uses the approved copy, links, and card assets', async ({
   await expect(
     page.getByRole('link', { name: 'Work', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
-  const eyebrow = page.getByText('HELLO, I’M SYUAN CI');
-  const introduction = page.getByText(
-    'UI 設計師，擅長把介面整理成可以重複使用的規則，再用動態讓畫面更好懂、更有節奏。',
-    { exact: true },
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveCount(1);
+  await expect(heading).toHaveAccessibleName('UI/UX designer, SYUAN CI');
+  await expect(page.locator('.phone-name')).toHaveText('周泫淇');
+  await expect(page.locator('.phone-focus')).toHaveText(
+    '介面設計・設計系統・互動設計・動態設計',
   );
+  await expect(
+    page.locator('.hero-eyebrow, .hero-introduction, .credentials'),
+  ).toHaveCount(0);
+  await expect(page.getByText('精選作品', { exact: true })).toHaveCount(0);
   const isPhone = await page.evaluate(
     () => matchMedia('(width < 48rem)').matches,
   );
+  const workHeading = page.locator('.work-heading');
   if (isPhone) {
-    await expect(eyebrow).toBeHidden();
-    await expect(introduction).toBeHidden();
-    await expect(page.locator('.credentials')).toBeHidden();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
-      'UI/UX designer, SYUAN CI',
-    );
+    await expect(workHeading).toBeHidden();
   } else {
-    await expect(eyebrow).toBeVisible();
-    await expect(introduction).toBeVisible();
+    await expect(workHeading.locator('h2')).toHaveText('Selected Work');
+    await expect(workHeading.locator('p')).toHaveText(
+      '07 PROJECTS · 2024–2026',
+    );
   }
-  await expect(page.getByText('精選作品', { exact: true })).toHaveCount(0);
-
-  const credentials = page.locator('.credentials li');
-  await expect(credentials).toHaveCount(3);
-  await expect(credentials.nth(0)).toContainText(
-    /EXPERIENCE\s*6 年以上 UI 與數位介面設計/u,
-  );
-  await expect(credentials.nth(1)).toContainText(
-    /FOCUS\s*介面設計・設計系統・互動設計・動態設計/u,
-  );
-  await expect(credentials.nth(2)).toContainText(
-    /CURRENTLY\s*Available for opportunities/u,
-  );
 
   const cards = page.locator('#work article');
   const expectedCardCopy = [
@@ -2276,7 +2261,13 @@ test('every text node renders with a self-hosted font', async ({
 
 test('home preserves the explicit Figma heading breaks', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#home-heading br')).toHaveCount(1);
+  const intro = page.locator('#home-heading .phone-intro');
+  const name = page.locator('#home-heading .phone-display');
+  await expect(intro).toHaveText('UI/UX designer,');
+  await expect(name).toHaveText('SYUAN CI');
+  expect((await name.boundingBox())!.y).toBeGreaterThan(
+    (await intro.boundingBox())!.y,
+  );
   await expect(page.locator('#about-heading br')).toHaveCount(1);
 });
 
@@ -2352,6 +2343,42 @@ test('390 home premium type matches the approved geometry', async ({
   expect(about.lines).toBeCloseTo(2, 1);
 });
 
+async function checkDesktopHeroType(page: Page, width: number) {
+  const unit = width / 1920;
+  const expected = [
+    ['.phone-intro', 96, 380, 100, 400, -1],
+    ['.phone-display', 89, 490, 160, 700, -5.6],
+    ['.phone-name', 96, 684, 40, 700, 0],
+    ['.phone-focus', 96, 744, 22, 400, 0],
+  ] as const;
+  for (const [selector, x, y, size, weight, tracking] of expected) {
+    const line = page.locator(selector);
+    await expect(line).toBeVisible();
+    const metrics = await line.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return {
+        x: rect.x,
+        y: rect.y,
+        size: Number.parseFloat(style.fontSize),
+        weight: Number(style.fontWeight),
+        tracking: Number.parseFloat(style.letterSpacing) || 0,
+        lines: new Set(
+          Array.from(range.getClientRects(), (r) => Math.round(r.top)),
+        ).size,
+      };
+    });
+    expect(metrics.x).toBeCloseTo(x * unit, 0);
+    expect(metrics.y).toBeCloseTo(y * unit, 0);
+    expect(metrics.size).toBeCloseTo(size * unit, 1);
+    expect(metrics.weight).toBe(weight);
+    expect(metrics.tracking).toBeCloseTo(tracking * unit, 1);
+    expect(metrics.lines).toBe(1);
+  }
+}
+
 test('1920 home premium headings match the approved scale', async ({
   page,
 }, testInfo) => {
@@ -2361,17 +2388,7 @@ test('1920 home premium headings match the approved scale', async ({
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
 
-  const hero = await page.locator('#home-heading').evaluate((heading) => {
-    const style = getComputedStyle(heading);
-    return {
-      fontSize: Number.parseFloat(style.fontSize),
-      lines:
-        heading.getBoundingClientRect().height /
-        Number.parseFloat(style.lineHeight),
-    };
-  });
-  expect(hero.fontSize).toBeCloseTo(104, 0);
-  expect(hero.lines).toBeCloseTo(2, 1);
+  await checkDesktopHeroType(page, 1920);
 
   await page.locator('#about-heading').scrollIntoViewIfNeeded();
   const about = await page.locator('#about-heading').evaluate((heading) => {
@@ -2405,7 +2422,7 @@ test('1024 home premium headings keep their two-line layout', async ({
       );
     });
 
-  expect(await lineCount('#home-heading')).toBeCloseTo(2, 1);
+  await checkDesktopHeroType(page, 1024);
   await page.locator('#about-heading').scrollIntoViewIfNeeded();
   expect(await lineCount('#about-heading')).toBeCloseTo(2, 1);
 });
