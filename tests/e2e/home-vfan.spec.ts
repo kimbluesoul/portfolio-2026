@@ -298,7 +298,7 @@ test.describe('390 phone fan', () => {
     ).toBe(360);
   });
 
-  test('cross-fades hero and featured window on scroll without runway or grow', async ({
+  test('scrolls normally on phones without runway, grow, or fade', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -341,9 +341,6 @@ test.describe('390 phone fan', () => {
     const readState = () =>
       page.evaluate(() => {
         const hero = document.querySelector<HTMLElement>('.hero')!;
-        const mainCard = document.querySelector<HTMLElement>(
-          '[data-fan-card][tabindex="0"]',
-        )!;
         const featuredWindow = document.querySelector<HTMLElement>(
           '[data-featured-window]',
         )!;
@@ -351,79 +348,31 @@ test.describe('390 phone fan', () => {
           '[data-featured-stage]',
         )!;
         return {
-          main: Number(getComputedStyle(mainCard).opacity),
           heroOpacity: Number(getComputedStyle(hero).opacity),
           heroVisibility: getComputedStyle(hero).visibility,
+          heroInlineOpacity: hero.style.opacity,
+          heroInlineTransform: hero.style.transform,
           windowOpacity: Number(getComputedStyle(featuredWindow).opacity),
+          windowInlineOpacity: featuredWindow.style.opacity,
+          windowInlineTransform: featuredWindow.style.transform,
           clipPath: getComputedStyle(featuredWindow).clipPath,
           stageTransform: stage.style.transform,
         };
       });
 
-    const at0 = await readState();
-    expect(at0.main).toBe(1);
-    expect(Math.abs(at0.heroOpacity - 1)).toBeLessThanOrEqual(0.02);
-    expect(at0.heroVisibility).toBe('visible');
-    expect(at0.windowOpacity).toBeLessThanOrEqual(0.02);
-    expect(at0.clipPath).toBe('none');
-    expect(at0.stageTransform).toBe('');
-
-    await scrollToY(150);
-    const at150 = await readState();
-    expect(at150.main).toBe(1);
-    expect(Math.abs(at150.heroOpacity - 0.5)).toBeLessThanOrEqual(0.05);
-    expect(at150.heroVisibility).toBe('visible');
-    expect(Math.abs(at150.windowOpacity - 0.5)).toBeLessThanOrEqual(0.05);
-    expect(at150.clipPath).toBe('none');
-    expect(at150.stageTransform).toBe('');
-
-    for (const top of [300, 600]) {
+    for (const top of [0, 150, 300, 600, 0]) {
       await scrollToY(top);
       const state = await readState();
-      expect(state.main).toBe(1);
-      expect(state.heroOpacity).toBe(0);
-      expect(state.heroVisibility).toBe('hidden');
+      expect(state.heroOpacity).toBe(1);
+      expect(state.heroVisibility).toBe('visible');
+      expect(state.heroInlineOpacity).toBe('');
+      expect(state.heroInlineTransform).toBe('');
       expect(state.windowOpacity).toBe(1);
+      expect(state.windowInlineOpacity).toBe('');
+      expect(state.windowInlineTransform).toBe('');
       expect(state.clipPath).toBe('none');
       expect(state.stageTransform).toBe('');
     }
-
-    await scrollToY(0);
-    const back0 = await readState();
-    expect(back0.main).toBe(1);
-    expect(Math.abs(back0.heroOpacity - 1)).toBeLessThanOrEqual(0.02);
-    expect(back0.heroVisibility).toBe('visible');
-    expect(back0.windowOpacity).toBeLessThanOrEqual(0.02);
-    expect(back0.clipPath).toBe('none');
-    expect(back0.stageTransform).toBe('');
-  });
-
-  test('keeps hero and featured window at opacity 1 under reduced motion', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await expect(page.locator('.hero')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.hero')).toHaveCSS('visibility', 'visible');
-    await expect(page.locator('[data-featured-window]')).toHaveCSS(
-      'opacity',
-      '1',
-    );
-
-    await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }),
-    );
-
-    await expect(page.locator('.hero')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.hero')).toHaveCSS('visibility', 'visible');
-    await expect(page.locator('[data-featured-window]')).toHaveCSS(
-      'opacity',
-      '1',
-    );
   });
 });
 

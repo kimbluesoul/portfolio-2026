@@ -2,7 +2,6 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const HOLD_SHARE = 0.05;
 const STAGE_OVERSHOOT = 1.2;
 const WINDOW_HEIGHT_FACTOR = 1.45;
-const PHONE_FADE_DISTANCE = 300;
 
 const smootherstep = (value: number) =>
   value * value * value * (value * (value * 6 - 15) + 10);
@@ -18,7 +17,7 @@ class FeaturedReveal extends HTMLElement {
   private resizeObserver: ResizeObserver | null = null;
   private frameRequest = 0;
   private enabled = false;
-  private mode: 'desktop' | 'phone' | 'none' = 'none';
+  private active = false;
   private measurements = {
     cardWidth: 0,
     cardHeight: 0,
@@ -74,7 +73,7 @@ class FeaturedReveal extends HTMLElement {
 
   disconnectedCallback() {
     this.enabled = false;
-    this.mode = 'none';
+    this.active = false;
     cancelAnimationFrame(this.frameRequest);
     this.resizeObserver?.disconnect();
     this.headlineObserver?.disconnect();
@@ -82,7 +81,6 @@ class FeaturedReveal extends HTMLElement {
     this.desktopHero.removeEventListener('change', this.handleResize);
     window.removeEventListener('scroll', this.queueRender);
     window.removeEventListener('resize', this.handleResize);
-    this.clearPhoneStyles();
     this.clearGrowStyles();
     this.hero?.removeAttribute('data-ambient-paused');
   }
@@ -100,12 +98,6 @@ class FeaturedReveal extends HTMLElement {
     if (headline) this.headlineObserver?.observe(headline);
   };
 
-  private clearPhoneStyles() {
-    this.hero?.style.removeProperty('opacity');
-    this.hero?.removeAttribute('data-hero-hidden');
-    this.windowElement?.style.removeProperty('opacity');
-  }
-
   private clearGrowStyles() {
     this.removeAttribute('data-ready');
     this.dataset.progress = '0.000';
@@ -117,6 +109,7 @@ class FeaturedReveal extends HTMLElement {
     this.stage?.style.removeProperty('width');
     this.stage?.style.removeProperty('height');
     this.stage?.style.removeProperty('transform');
+    this.hero?.style.removeProperty('opacity');
     this.hero?.style.removeProperty('transform');
   }
 
@@ -136,13 +129,10 @@ class FeaturedReveal extends HTMLElement {
     }
 
     if (!this.desktopHero.matches) {
-      if (this.mode === 'desktop') this.clearGrowStyles();
-      this.mode = 'phone';
-      this.renderPhone();
+      if (this.active) this.clearGrowStyles();
+      this.active = false;
       return;
     }
-
-    if (this.mode === 'phone') this.clearPhoneStyles();
 
     const cardWidth = this.frame.clientWidth;
     const cardHeight = this.frame.clientHeight;
@@ -153,13 +143,12 @@ class FeaturedReveal extends HTMLElement {
     // The CSS-only runway is the enhancement gate. If it is absent, the
     // element must behave exactly like the unenhanced card.
     if (runway <= 1) {
-      this.clearPhoneStyles();
-      this.clearGrowStyles();
-      this.mode = 'none';
+      if (this.active) this.clearGrowStyles();
+      this.active = false;
       return;
     }
 
-    this.mode = 'desktop';
+    this.active = true;
 
     const peakScale = (peakWidth / cardWidth) * STAGE_OVERSHOOT;
     const peakHeight = Math.max(
@@ -208,32 +197,14 @@ class FeaturedReveal extends HTMLElement {
   }
 
   private queueRender = () => {
-    if (this.frameRequest) return;
+    if (!this.active || this.frameRequest) return;
     this.frameRequest = requestAnimationFrame(() => {
       this.frameRequest = 0;
-      if (this.mode === 'phone') {
-        this.renderPhone();
-        return;
-      }
-      if (this.mode !== 'desktop') return;
+      if (!this.active) return;
       this.activate();
       this.render();
     });
   };
-
-  private renderPhone() {
-    if (!this.enabled || !this.windowElement || !this.hero) return;
-    const progress = Math.min(
-      1,
-      Math.max(0, window.scrollY / PHONE_FADE_DISTANCE),
-    );
-    this.hero.style.opacity = String(1 - progress);
-    this.windowElement.style.opacity = String(progress);
-    const hidden = progress === 1;
-    if (hidden !== this.hero.hasAttribute('data-hero-hidden')) {
-      this.hero.toggleAttribute('data-hero-hidden', hidden);
-    }
-  }
 
   private activate() {
     if (this.hasAttribute('data-ready') || !this.windowElement || !this.stage) {
