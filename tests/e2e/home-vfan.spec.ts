@@ -246,12 +246,12 @@ test.describe('390 phone fan', () => {
       expect(initial).toEqual(enhanced);
       expect(initial.map(({ x, y, opacity }) => [x, y, opacity])).toEqual([
         [195, 444, '1'],
-        [200, 564, '0.1'],
-        [215, 664, '0.05'],
+        [200, 564, '0.08'],
+        [215, 664, '0.03'],
         [230, 764, '0'],
         [300, 99, '0'],
-        [252.2, 231.7, '0.05'],
-        [205, 364, '0.15'],
+        [252.2, 231.7, '0.03'],
+        [205, 364, '0.1'],
       ]);
       const cards = fan(staticPage).getByRole('link');
       await expect(cards).toHaveCount(8);
