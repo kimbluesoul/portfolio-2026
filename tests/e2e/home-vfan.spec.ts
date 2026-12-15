@@ -18,9 +18,9 @@ async function drag(
   x: number,
   { hold = false, cancel = false } = {},
 ) {
-  await page.mouse.move(195, 500);
+  await page.mouse.move(195, 444);
   await page.mouse.down();
-  await page.mouse.move(195 + x, 500);
+  await page.mouse.move(195 + x, 444);
   if (hold) await page.waitForTimeout(100);
   if (cancel) {
     await page.evaluate(() => {
@@ -75,14 +75,14 @@ test.describe('390 phone fan', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.touchscreen.tap(195, 652);
+    await page.touchscreen.tap(195, 596);
     await atIndex(page, 1);
     await expect(page).toHaveURL(/\/$/);
     await expect(fan(page).locator('[data-fan-caption]')).toHaveAttribute(
       'href',
       '/work/hwa-fong/',
     );
-    await page.touchscreen.tap(195, 500);
+    await page.touchscreen.tap(195, 444);
     await expect(page).toHaveURL(/\/work\/hwa-fong\/$/);
   });
 
@@ -104,9 +104,9 @@ test.describe('390 phone fan', () => {
     expect(nextBox?.width).toBeCloseTo(44, 0);
     expect(nextBox?.height).toBeCloseTo(44, 0);
     expect(prevBox!.x + prevBox!.width / 2).toBeCloseTo(113, 0);
-    expect(prevBox!.y + prevBox!.height / 2).toBeCloseTo(644, 0);
+    expect(prevBox!.y + prevBox!.height / 2).toBeCloseTo(588, 0);
     expect(nextBox!.x + nextBox!.width / 2).toBeCloseTo(277, 0);
-    expect(nextBox!.y + nextBox!.height / 2).toBeCloseTo(644, 0);
+    expect(nextBox!.y + nextBox!.height / 2).toBeCloseTo(588, 0);
 
     await next.tap();
     await atIndex(page, 1);
@@ -156,7 +156,7 @@ test.describe('390 phone fan', () => {
       'Mobile WebKit does not support mouse.wheel.',
     );
     await page.goto('/');
-    await page.mouse.move(195, 500);
+    await page.mouse.move(195, 444);
     await page.mouse.wheel(60, 0);
     await page.mouse.wheel(60, 0);
     await page.mouse.wheel(60, 0);
@@ -186,15 +186,15 @@ test.describe('390 phone fan', () => {
       });
     await page.goto('/');
     const now = Date.now() / 1000;
-    await sendTouch('touchStart', 195, 500, now);
-    await sendTouch('touchMove', 219, 500, now + 0.015);
+    await sendTouch('touchStart', 195, 444, now);
+    await sendTouch('touchMove', 219, 444, now + 0.015);
     await sendTouch('touchEnd', undefined, undefined, now + 0.03);
     await atIndex(page, 1);
     await expect(page).toHaveURL(/\/$/);
 
-    await sendTouch('touchStart', 195, 500);
-    await sendTouch('touchMove', 195, 460);
-    await sendTouch('touchMove', 194, 340);
+    await sendTouch('touchStart', 195, 444);
+    await sendTouch('touchMove', 195, 404);
+    await sendTouch('touchMove', 194, 284);
     await sendTouch('touchEnd');
     await expect
       .poll(() => page.evaluate(() => window.scrollY))
@@ -245,13 +245,13 @@ test.describe('390 phone fan', () => {
       const initial = await pose(staticPage);
       expect(initial).toEqual(enhanced);
       expect(initial.map(({ x, y, opacity }) => [x, y, opacity])).toEqual([
-        [195, 500, '1'],
-        [200, 620, '0.1'],
-        [215, 720, '0.05'],
-        [230, 820, '0'],
-        [300, 155, '0'],
-        [252.2, 287.7, '0.05'],
-        [205, 420, '0.35'],
+        [195, 444, '1'],
+        [200, 564, '0.1'],
+        [215, 664, '0.05'],
+        [230, 764, '0'],
+        [300, 99, '0'],
+        [252.2, 231.7, '0.05'],
+        [205, 364, '0.15'],
       ]);
       const cards = fan(staticPage).getByRole('link');
       await expect(cards).toHaveCount(8);

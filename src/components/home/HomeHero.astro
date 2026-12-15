@@ -742,7 +742,7 @@ const first = cards[0]!;
         0 2px 6px rgb(20 23 36 / 8%);
       opacity: var(--fan-opacity, 1);
       pointer-events: var(--fan-hit, auto);
-      transform: translate(var(--fan-x, 0), var(--fan-y, 500px))
+      transform: translate(var(--fan-x, 0), var(--fan-y, 444px))
         rotate(var(--fan-angle, 0deg));
     }
 
@@ -753,7 +753,7 @@ const first = cards[0]!;
     /* Server pose in project order. The E2E compares this with position zero. */
     .fan-card:nth-child(2) {
       --fan-x: 5px;
-      --fan-y: 620px;
+      --fan-y: 564px;
       --fan-angle: -5deg;
       --fan-opacity: 0.1;
       --fan-layer: 6;
@@ -761,7 +761,7 @@ const first = cards[0]!;
 
     .fan-card:nth-child(3) {
       --fan-x: 20px;
-      --fan-y: 720px;
+      --fan-y: 664px;
       --fan-angle: -10deg;
       --fan-opacity: 0.05;
       --fan-layer: 4;
@@ -769,7 +769,7 @@ const first = cards[0]!;
 
     .fan-card:nth-child(4) {
       --fan-x: 35px;
-      --fan-y: 820px;
+      --fan-y: 764px;
       --fan-angle: -15deg;
       --fan-opacity: 0;
       --fan-layer: 2;
@@ -778,7 +778,7 @@ const first = cards[0]!;
 
     .fan-card:nth-child(5) {
       --fan-x: 105px;
-      --fan-y: 155px;
+      --fan-y: 99px;
       --fan-angle: 38deg;
       --fan-opacity: 0;
       --fan-layer: 1;
@@ -787,7 +787,7 @@ const first = cards[0]!;
 
     .fan-card:nth-child(6) {
       --fan-x: 57.2px;
-      --fan-y: 287.7px;
+      --fan-y: 231.7px;
       --fan-angle: 24deg;
       --fan-opacity: 0.05;
       --fan-layer: 3;
@@ -795,9 +795,9 @@ const first = cards[0]!;
 
     .fan-card:nth-child(7) {
       --fan-x: 10px;
-      --fan-y: 420px;
+      --fan-y: 364px;
       --fan-angle: 10deg;
-      --fan-opacity: 0.35;
+      --fan-opacity: 0.15;
       --fan-layer: 5;
     }
 
@@ -812,7 +812,7 @@ const first = cards[0]!;
     }
 
     .fan-caption {
-      top: calc(591px - var(--phone-header));
+      top: calc(535px - var(--phone-header));
       align-items: baseline;
       gap: var(--space-2-5);
       width: 300px;
@@ -838,7 +838,7 @@ const first = cards[0]!;
     }
 
     .fan-dots {
-      top: calc(641px - var(--phone-header));
+      top: calc(585px - var(--phone-header));
       gap: var(--space-2);
       pointer-events: none;
     }
@@ -861,7 +861,7 @@ const first = cards[0]!;
     .fan-arrow {
       position: absolute;
       z-index: 8;
-      top: calc(622px - var(--phone-header));
+      top: calc(566px - var(--phone-header));
       left: calc(50% + var(--fan-arrow-offset));
       display: grid;
       place-items: center;
@@ -915,7 +915,7 @@ const first = cards[0]!;
     }
 
     .fan-cue {
-      top: calc(663px - var(--phone-header));
+      top: calc(712px - var(--phone-header));
       align-items: baseline;
       font-family: var(--font-family-display);
       font-size: 14px;
