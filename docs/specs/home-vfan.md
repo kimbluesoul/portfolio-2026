@@ -31,7 +31,7 @@ All y values are **page coordinates at 390 × 844, scroll 0** (Figma frame y; th
 | 6 | Caption label | per work (`線上娛樂城・PC / H5 / App`) | `885:2182` | Noto Sans TC 400 | 14 px / normal | 0 | text-secondary | baseline-aligned with 5; gap 5 right edge → 6 left edge **10 px** |
 | 7 | Dots | 7 dots | `885:2183` | — | active 20 × 6, others 6 × 6, radius 3, gap 8 | — | active text-brand, others `#c7c9d1` (new token) | group 104 × 6 at y **585** (Figma 699), centred (x 143 at 390) |
 | 7b | Prev / next arrows (round 2, PO 2026-12-15) | `‹` `›` | — (not in Figma yet; check on the branch preview) | inline SVG chevron, 16 × 16, stroke 1.5, round caps | — | — | icon text-brand; circle fill `--color-bg-surface` (white), **no border**, shadow `0 2px 8px rgb(20 23 36 / 12%), 0 1px 2px rgb(20 23 36 / 8%)` (round 4, PO 2026-12-15: option A) | two buttons on the dots row: hit area 44 × 44, visible circle 36, centre y **588** (= dots centre); left button centre x **113** (centre − 82), right **277** (centre + 82), i.e. 16 px from the dots group to each visible circle |
-| 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y **712** (Figma 721; does not move with the fan group, round 5) |
+| 8 | Scroll cue | `Selected Work ↓` | `885:2180` | Instrument Sans 700 (arrow from the existing arrows face) | 14 px / normal | 0 | text-brand | centred, y **676** (Figma 721; does not move with the fan group; round 6) |
 
 - Lines 1 + 2 form the phone **`h1`**, read as 「UI/UX designer, SYUAN CI」. Exactly one `h1` is exposed at any width: below 48rem the current headline block is `display: none`; at 48rem and up the new block is `display: none`.
 - The current eyebrow, headline, introduction and credentials are not shown below 48rem (PO 2026-12-15). Their content stays in `site.yaml`; nothing is deleted.
@@ -66,6 +66,8 @@ Card: **300 × 152** (ratio 1920 : 970, PO 2026-12-15: every card takes the HUIF
 **Caption position (PO 2026-12-15):** with the shorter card the gap from the main card bottom (616) to the caption would grow from 15 to 33 px, so the card centres stay and the caption, dots and cue move **up 18 px**: caption 631, dots 681, cue 703 (Figma still shows 649 / 699 / 721). The gap is back to Figma's 15 px.
 
 **Round 5 position (PO 2026-12-15, tuned in a mock after a real-phone check):** the main card still sat too low. Every card centre, the caption, dots and arrows move **up another 56 px** together (x, rotation, sizes and gaps unchanged); the scroll cue does **not** move with them and goes to y **712**, near the bottom of the first screen. The card above (slot −1) fades to opacity **0.15** (was 0.35) so it stays quiet where it now reaches the name / focus lines (its top corner is about y 263; the focus line ends about y 292). Results: main card top 368, caption 535, dots 585, arrows centre y 588, cue 712. The type block and the hero box (bottom 844) do not move.
+
+**Round 6 cue (PO 2026-12-15):** in the PO's iPhone screenshot Safari's bottom toolbar starts at about page y 712, so a cue at 712 sits under it. The cue moves to y **676** (bottom about 693, about 20 px clear of the toolbar). Nothing else moves. The round 5 text above that says 712 is superseded.
 
 **Arrow buttons, round 4 (PO 2026-12-15, after a real-phone check):** the outline-only circles were too faint on the hero background, so the visible 36 px circle becomes a white button with a soft shadow, matching the white fan cards (PO picked option A of four: white + shadow, white + grey border, pale blue, solid brand blue). Values in row 7b. Pressed (`:active` / `[data-pressed]`): opacity 0.7 and only the small shadow layer (`0 1px 2px rgb(20 23 36 / 8%)`), 120 ms. Hit area, positions, icon and focus ring do not change.
 
@@ -137,7 +139,7 @@ Motion:
 | Cards −2 / +2 | centre (252.2, 231.7) / (215, 664) ±1; rotate 24° / −10°; opacity 0.05 |
 | Caption | title left 45, top 535; label gap 10 |
 | Dots | group 104 × 6, top 585, centred |
-| Scroll cue | top 712, centred |
+| Scroll cue | top 676, centred |
 | Hero bottom | 844 |
 | Featured card top | > 844 (below the fold) |
 
