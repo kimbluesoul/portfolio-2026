@@ -51,6 +51,22 @@
 
 ---
 
+## 首頁手機扇形卡片（`fan-card`）
+
+2026-12-15 由 Claude 從 Figma 製作（規格 [`specs/home-vfan.md`](specs/home-vfan.md)），**不用 Product Owner 匯出**。每張都是該作品首頁第一屏：全寬、上緣不裁、只裁下緣，比例統一用 HUIFA 首頁的 1920 : 970。尺寸 **1152 × 582**，JPG q90（4:4:4）。放在 `src/assets`（由網站自動產生 300 / 600 寬），不在 `/media`，所以換檔不用加 `.vN`。
+
+| 專案 | 網站檔案 | Figma 來源 |
+|---|---|---|
+| 88Win | `src/assets/projects/88win/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:272`） |
+| 華豐輪胎 | `src/assets/projects/hwa-fong/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:1763`） |
+| FITZONE | `src/assets/projects/fitzone/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:1537`） |
+| SSS | `src/assets/projects/sss/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:1811`） |
+| AMD | `src/assets/projects/amd/fan-card.jpg` | `360:2237`（裁掉原圖左右與上方的灰白邊，只取第一屏） |
+| HUIFA | `src/assets/projects/huifa/fan-card.jpg` | `360:2446`（整個第一屏） |
+| JHANYU | `src/assets/projects/jhanyu/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:2026`） |
+
+---
+
 ## 88Win（`88win`）
 
 Figma：Desktop `360:251`／Mobile `475:953`。

@@ -42,10 +42,9 @@ class FeaturedReveal extends HTMLElement {
     const moment = this.hero?.querySelector<HTMLElement>('.accent-moment');
     if (headline && !matchMedia(REDUCED_MOTION_QUERY).matches) {
       this.headlineObserver = new IntersectionObserver(([entry]) => {
-        moment?.toggleAttribute(
-          'data-headline-offscreen',
-          entry?.isIntersecting === false,
-        );
+        const isOffscreen = entry?.isIntersecting === false;
+        moment?.toggleAttribute('data-headline-offscreen', isOffscreen);
+        this.hero?.toggleAttribute('data-ambient-paused', isOffscreen);
       });
       this.headlineObserver.observe(headline);
     }
@@ -78,6 +77,7 @@ class FeaturedReveal extends HTMLElement {
     window.removeEventListener('resize', this.handleResize);
     this.hero?.style.removeProperty('opacity');
     this.hero?.style.removeProperty('transform');
+    this.hero?.removeAttribute('data-ambient-paused');
     this.windowElement?.style.removeProperty('border-radius');
     this.removeAttribute('data-ready');
   }

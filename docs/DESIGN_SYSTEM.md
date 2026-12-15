@@ -21,22 +21,24 @@ Child-node citations are included beside each measured value. Values are direct 
 
 ## Typography
 
+Site-wide text ink tokens (refined 2026-12): `--ink-900: #1c2333` (`--color-text-primary`) and `--ink-600: #5d6475` (`--color-text-secondary`, 5.34:1 contrast on `#f3f3f3`); `--black: #111` is unchanged.
+
 | Use | Desktop | Mobile | Family / weight | Source |
 |---|---:|---:|---|---|
-| Home label 「HELLO, I'M SYUAN CI」 | 14 / 16.8 px, +0.14em, `#5c5c5c` | 12 / 14.4 px, same | Instrument Sans 500 | `803:1803`, `803:1887` |
-| Home Chinese display | 104 / 116.48 px (1.12), −0.035em; proportional `5.417vw`, 42 px floor | 42 / 47.04 px, −0.035em (3 lines) | Noto Sans TC 700 | spec option C; `803:1804`, `803:1888` |
-| Home introduction | 18 / 23 px | 15 / 24.75 px | Noto Sans TC 400 | `360:9`, `474:1073` |
+| Home label 「HELLO, I'M SYUAN CI」 | 14 / 16.8 px, +0.14em, `#5d6475` (`--ink-600`) | 12 / 14.4 px, same | Instrument Sans 500 | `803:1803`, `803:1887`; type refine |
+| Home Chinese display | 104 / 126.88 px (1.22), −0.01em; proportional `5.417vw`, 42 px floor | 42 / 51.24 px (1.22), −0.01em (3 lines) | Noto Sans TC 500 | spec option C; `803:1804`, `803:1888`; type refine |
+| Home introduction | 18 / 28.8 px (1.6) | 15 / 24 px (1.6) | Noto Sans TC 400 | `360:9`, `474:1073`; type refine |
 | Section cue | 14 / 18 px | 12 / 15 px | Instrument Sans 700 / 500 | `360:25`, `474:1258` |
-| About display | 70 / 78.4 px (1.12), −0.035em; capped at `14.7cqi` of the heading column | 35 / 39.2 px, −0.035em | Noto Sans TC 700 | spec option C; `803:1858`, `803:2073` |
+| About display | 70 / 85.4 px (1.22), −0.01em; capped at `14.7cqi` of the heading column | 35 / 42.7 px (1.22), −0.01em | Noto Sans TC 500 | spec option C; `803:1858`, `803:2073`; type refine |
 | About body | 20 / 36 px | 15 / 26.25 px | Noto Sans TC 400 | `451:670`, `474:1261` |
-| Project card title | 30 / 39 px | 22 / 30 px | Instrument Sans 700 + Noto Sans TC 700 | `465:1040`, `474:1130` |
-| Project card summary | 20 / 26 px | 15 / 24.75 px | Noto Sans TC 400, text-primary | `465:1043`, `474:1133` |
+| Project card title | 30 / 39 px | 22 / 30 px | Instrument Sans 500 + Noto Sans TC 500 | `465:1040`, `474:1130`; type refine |
+| Project card summary | 20 / 34 px (1.7) | 15 / 25.5 px (1.7) | Noto Sans TC 400, text-primary | `465:1043`, `474:1133`; type refine |
 | Tag chip | 13 / 17 px | 12 / 17 px | Noto Sans TC 400 (years: Instrument Sans 500) | `465:1045`, `474:1135` |
 | About tool / skill chip | 14 / 20 px | 14 / 20 px | Noto Sans TC 400 | `451:675`, `474:1267` |
 | Nav item | 16 / 18 px | 12.8 / 14.4 px | Instrument Sans 500 | `466:895`, `473:918` |
 | Footer title | 64 px | 38 / 1.1 | Instrument Sans 700 | `212:209`, `473:923` |
 
-Format is `font-size / line-height`. The About and section labels use `0.12em` letter spacing; the Home label uses `0.14em` (`451:666`, `474:1258`).
+Format is `font-size / line-height`. The About and section labels use `0.12em` letter spacing; the Home label uses `0.14em` (`451:666`, `474:1258`). Case-page display titles (`.hero-copy h1`) use weight 500 with `−0.02em` letter spacing; `.hero-headline`, `.hero-stats dd`, `.story-title`, and `.case-study h2`/`h3` use weight 500.
 
 ### Case-study component type
 
@@ -58,14 +60,15 @@ Desktop close-up and mobile-panel captions begin 20 px after their media. Deskto
 
 Instrument Sans arrows are self-hosted as an OFL-licensed two-glyph WOFF2 subset from the `google/fonts` Instrument Sans original. The face is limited to `U+2192` and `U+2197`: external-link `↗` uses 40 px / 500 and the desktop Next `→` uses 72 px / 700. The 390 px Next arrow keeps its responsive size (`360:251`, `475:953`).
 
-**Noto Sans TC weight usage (implementation constraint, ADR-0012, amended 2026-11-02):** every Chinese glyph is drawn with Noto Sans TC, including text set in the display stack (`--font-family-display` is Instrument Sans for Latin, then Noto Sans TC). Chinese uses only 400 or 700:
+**Noto Sans TC weight usage (implementation constraint, ADR-0012, amended 2026-12):** every Chinese glyph is drawn with Noto Sans TC, including text set in the display stack (`--font-family-display` is Instrument Sans for Latin, then Noto Sans TC). Chinese uses 400, 500, or 700:
 
 | Weight | Where Chinese renders at it | Selectors (`WEIGHT_SELECTORS` in `scripts/font-text.mjs`) |
 |---|---|---|
-| 700 (and 600) | Headings, hero headline, stats values, story titles, caption / step / link titles, pending-media label, link-card eyebrow (`H5／APP PROTOTYPE`), case hero eyebrow and next-project arrow | `h1`–`h6`, `strong`, `b`, `th` (UA-default bold), `.hero-headline`, `.hero-stats dd`, `.story-title`, `.case-study strong`, `.pending-label`, `.link-eyebrow` (600), `.case-hero .case-eyebrow`, `.next-arrow` |
+| 700 (and 600) | Resume headings/role, caption / step / link titles (`strong`), emphasis accents, pending-media label, link-card eyebrow (`H5／APP PROTOTYPE`), case hero eyebrow and next-project arrow | `.resume-page h1`–`h3`, `h4`–`h6`, `strong`, `b`, `th` (UA-default bold), `.case-study strong`, `.accent-emphasis`, `.pending-label`, `.link-eyebrow` (600), `.case-hero .case-eyebrow`, `.resume-role`, `.next-arrow` |
+| 500 | Home & About display headings, project card headings, case hero title / headline / stats values, case story titles and section `h2`/`h3` | `.hero-copy h1`, `.about-intro h2`, `.card-heading`, `.card-heading h3`, `.hero-headline`, `.hero-stats dd`, `.story-title`, `.case-study h2`, `.case-study h3` |
 | 400 | Everything else | all rendered text |
 
-Fonts are subset per weight to the text inside those selectors. Any CSS rule that sets another weight must be either listed there or in `LATIN_ONLY_WEIGHT_SELECTORS` (Latin-only labels such as `OVERVIEW`); the build fails otherwise. Only 400 / 700 Noto Sans TC faces exist, so a 600 rule (Figma SemiBold) is drawn with the 700 face and is checked against the 700 list. The coverage gate rejects 500 unless its selector is explicitly Latin-only. A Chromium E2E test fails if any text node on the main routes is drawn with a system font.
+Fonts are subset per weight to the text inside those selectors. Any CSS rule that sets another weight must be either listed there or in `LATIN_ONLY_WEIGHT_SELECTORS` (Latin-only labels such as `OVERVIEW`); the build fails otherwise. Noto Sans TC faces are generated at 400 / 500 / 700, so a 600 rule (Figma SemiBold) is drawn with the 700 face and is checked against the 700 list. A Chromium E2E test fails if any text node on the main routes is drawn with a system font.
 
 **Which face draws Latin text (recorded 2026-11-05, measured with CDP `CSS.getPlatformFontsForNode` on staging; Figma was updated to match in session 3, 24 ranges):**
 
