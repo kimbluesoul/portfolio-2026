@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { bodyFontPreloadHref } from '../../lib/font-preload';
@@ -11,9 +12,16 @@ interface Props {
 const { mobile } = Astro.props;
 const [intro, name] = mobile.display;
 const bodyFont = bodyFontPreloadHref(generatedFontCss);
+const desktopImages = import.meta.glob<ImageMetadata>(
+  '../../assets/projects/*/fan-card-desktop.jpg',
+  { eager: true, import: 'default' },
+);
 const cards = await Promise.all(
   (await getOrderedProjects()).map(async ({ id, data }) => {
     const src = data.fan.image;
+    const desktopImage =
+      desktopImages[`../../assets/projects/${id}/fan-card-desktop.jpg`];
+    if (!desktopImage) throw new Error(`Missing desktop fan card for ${id}`);
     const sources = await Promise.all(
       (['avif', 'webp'] as const).map(async (format) => {
         const phone = await getImage({
@@ -23,9 +31,9 @@ const cards = await Promise.all(
           quality: data.order === 1 ? 50 : 38,
         });
         const desktop = await getImage({
-          src,
+          src: desktopImage,
           format,
-          widths: [576, 960, 1152],
+          widths: [760, 1520],
           quality: data.order === 1 ? 70 : 58,
         });
         return {
@@ -37,6 +45,11 @@ const cards = await Promise.all(
     );
     return {
       ...data.fan,
+      desktopFallback: await getImage({
+        src: desktopImage,
+        format: 'jpg',
+        widths: [760, 1520],
+      }),
       title: `${String(data.order).padStart(2, '0')} — ${data.fan.title}`,
       href: `/work/${id}/`,
       sources,
@@ -195,11 +208,17 @@ const first = cards[0]!;
                     <source
                       media="(width >= 48rem)"
                       srcset={desktop}
-                      sizes="49vw"
+                      sizes="39.58333vw"
                       type={`image/${format}`}
                     />
                   </>
                 ))}
+                <source
+                  media="(width >= 48rem)"
+                  srcset={card.desktopFallback.srcSet.attribute}
+                  sizes="39.58333vw"
+                  type="image/jpeg"
+                />
                 <img
                   src={card.image.src}
                   width={card.image.width}
@@ -933,6 +952,11 @@ const first = cards[0]!;
       pointer-events: none;
     }
 
+    /* At the end of the pinned scroll, keep the full card below the nav. */
+    .hero:has(work-fan[data-morph]) {
+      height: calc(1100 * var(--unit));
+    }
+
     .phone-hero:has(work-fan[data-morph]) {
       position: fixed;
       inset: 0;
@@ -957,7 +981,7 @@ const first = cards[0]!;
     }
 
     .phone-copy {
-      top: calc(380 * var(--unit));
+      top: calc(260 * var(--unit));
       left: calc(96 * var(--unit));
       font-family: var(--font-family-body);
       white-space: nowrap;
@@ -1017,7 +1041,7 @@ const first = cards[0]!;
     }
 
     .desktop-caption {
-      top: calc(816 * var(--unit));
+      top: calc(696 * var(--unit));
       left: calc(96 * var(--unit));
       display: block;
       font-family: var(--font-family-display);
@@ -1037,7 +1061,7 @@ const first = cards[0]!;
     }
 
     .fan-arrow:not([hidden]) {
-      top: calc(809 * var(--unit));
+      top: calc(689 * var(--unit));
       left: calc(398 * var(--unit));
       width: calc(48 * var(--unit));
       height: calc(48 * var(--unit));
@@ -1087,7 +1111,7 @@ const first = cards[0]!;
       top: 0;
       left: 0;
       width: calc(760 * var(--unit));
-      height: calc(475 * var(--unit));
+      height: calc(384 * var(--unit));
       overflow: hidden;
       border-radius: calc(20 * var(--unit));
       box-shadow:
@@ -1096,7 +1120,7 @@ const first = cards[0]!;
       pointer-events: auto;
       transform: translate(
           calc((var(--x, 1330) - 380) * var(--unit)),
-          calc((var(--y, 630) - 237.5) * var(--unit))
+          calc((var(--y, 630) - 192) * var(--unit))
         )
         rotate(var(--angle, 0deg));
     }

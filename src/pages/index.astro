@@ -30,10 +30,6 @@ const structuredData = createHomeStructuredData({
 >
   <HomeHero mobile={site.hero.mobile} />
   <section id="work" class="work" aria-label="SELECTED WORK">
-    <header class="work-heading" lang="en">
-      <h2 class="fan-title">Selected Work</h2>
-      <p>07 PROJECTS · 2024–2026</p>
-    </header>
     <ProjectCard project={featuredProject} featured />
     <div class="project-grid">
       {secondaryProjects.map((project) => (
@@ -65,18 +61,9 @@ const structuredData = createHomeStructuredData({
     margin-block-start: var(--space-12);
   }
 
-  .work-heading {
-    display: none;
-  }
-
   @media (width >= 48rem) {
     .work {
-      --unit: calc(100vw / 1920);
-
-      position: relative;
-      width: 90vw;
-      margin-inline: 5vw 0;
-      padding-block: calc(420 * var(--unit)) calc(160 * var(--unit));
+      padding-block-end: var(--space-35);
     }
 
     /* Keep the anchor stationary while About fades in on a first visit. */
@@ -88,51 +75,10 @@ const structuredData = createHomeStructuredData({
       pointer-events: none;
     }
 
-    .work-heading {
-      position: absolute;
-      top: calc(180 * var(--unit));
-      display: block;
-      font-family: var(--font-family-display);
-      line-height: normal;
-    }
-
-    .work-heading h2 {
-      font-size: calc(112 * var(--unit));
-      letter-spacing: -0.035em;
-    }
-
-    .fan-title {
-      font-weight: 700;
-    }
-
-    .work-heading p {
-      position: absolute;
-      top: calc(140 * var(--unit));
-      font-size: calc(22 * var(--unit));
-      letter-spacing: var(--letter-spacing-label);
-    }
-
     .project-grid {
-      position: relative;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: calc(612 * var(--unit));
-      gap: 0 calc(48 * var(--unit));
-      margin: 0;
-    }
-
-    .project-grid::before,
-    .project-grid::after {
-      position: absolute;
-      top: calc(-40 * var(--unit));
-      left: calc(568 * var(--unit));
-      width: var(--header-border-width);
-      height: calc(1189 * var(--unit));
-      background: var(--color-border-default);
-      content: '';
-    }
-
-    .project-grid::after {
-      left: calc(1160 * var(--unit));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--layout-card-gap);
+      margin-block-start: var(--layout-card-gap);
     }
   }
 </style>

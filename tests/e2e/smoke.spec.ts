@@ -539,18 +539,8 @@ test('home uses the approved copy, links, and card assets', async ({
     page.locator('.hero-eyebrow, .hero-introduction, .credentials'),
   ).toHaveCount(0);
   await expect(page.getByText('精選作品', { exact: true })).toHaveCount(0);
-  const isPhone = await page.evaluate(
-    () => matchMedia('(width < 48rem)').matches,
-  );
-  const workHeading = page.locator('.work-heading');
-  if (isPhone) {
-    await expect(workHeading).toBeHidden();
-  } else {
-    await expect(workHeading.locator('h2')).toHaveText('Selected Work');
-    await expect(workHeading.locator('p')).toHaveText(
-      '07 PROJECTS · 2024–2026',
-    );
-  }
+  await expect(page.locator('#work')).toHaveAccessibleName('SELECTED WORK');
+  await expect(page.locator('.work-heading')).toHaveCount(0);
 
   const cards = page.locator('#work article');
   const expectedCardCopy = [
@@ -2364,10 +2354,10 @@ test('390 home premium type matches the approved geometry', async ({
 async function checkDesktopHeroType(page: Page, width: number) {
   const unit = width / 1920;
   const expected = [
-    ['.phone-intro', 96, 380, 100, 400, -1],
-    ['.phone-display', 89, 490, 160, 700, -5.6],
-    ['.phone-name', 96, 684, 40, 700, 0],
-    ['.phone-focus', 96, 744, 22, 400, 0],
+    ['.phone-intro', 96, 260, 100, 400, -1],
+    ['.phone-display', 89, 370, 160, 700, -5.6],
+    ['.phone-name', 96, 564, 40, 700, 0],
+    ['.phone-focus', 96, 624, 22, 400, 0],
   ] as const;
   for (const [selector, x, y, size, weight, tracking] of expected) {
     const line = page.locator(selector);

@@ -41,6 +41,53 @@ function near(actual: number[], expected: readonly number[]) {
   );
 }
 
+// getBoundingClientRect includes the clipped part of a transformed card.
+async function expectLanding(page: Page) {
+  const results = await page.locator('[data-fan-card]').evaluateAll((cards) =>
+    cards.map((card) => {
+      const link = document.querySelector(
+        `#work a[href="${card.getAttribute('href')}"]`,
+      )!;
+      const target = link
+        .querySelector('[data-vt-media]')!
+        .getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
+      const style = getComputedStyle(card);
+      const matrix = new DOMMatrix(style.transform);
+      const inset = style.clipPath.match(/^inset\(([^)]*?)(?: round |\))/)![1]!;
+      const [top = 0, right = top, bottom = top, left = right] = inset
+        .split(' ')
+        .map(Number.parseFloat);
+      return {
+        href: link.getAttribute('href'),
+        actual: [
+          rect.left + left * matrix.a,
+          rect.top + top * matrix.d,
+          rect.right - right * matrix.a,
+          rect.bottom - bottom * matrix.d,
+        ],
+        expected: [target.left, target.top, target.right, target.bottom],
+        crop: [top, right, bottom, left],
+        transform: [matrix.a, matrix.b, matrix.c, matrix.d],
+        opacity: style.opacity,
+      };
+    }),
+  );
+  expect(results).toHaveLength(7);
+  for (const { href, actual, expected, crop, transform, opacity } of results) {
+    expect(opacity).toBe('0');
+    expect(transform).toEqual([transform[0], 0, 0, transform[0]]);
+    expect(crop[0]).toBe(0);
+    expect(crop[1]).toBe(crop[3]);
+    expect(Math.min(crop[1]!, crop[2]!)).toBeLessThan(0.01);
+    actual.forEach((edge, i) =>
+      expect(Math.abs(edge - expected[i]!), String(href)).toBeLessThanOrEqual(
+        2,
+      ),
+    );
+  }
+}
+
 test.describe('desktop work fan', () => {
   test.use({
     viewport: { width: 1920, height: 1080 },
@@ -61,8 +108,8 @@ test.describe('desktop work fan', () => {
     test(`initial pose, navigation and image selection at ${width}`, async ({
       page,
     }) => {
-      const requests = new Set<string>();
-      page.on('request', (request) => requests.add(request.url()));
+      const requests: string[] = [];
+      page.on('request', (request) => requests.push(request.url()));
       await page.setViewportSize({ width, height });
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
@@ -83,7 +130,37 @@ test.describe('desktop work fan', () => {
           ),
         );
       expect(phoneImages.length).toBeGreaterThan(0);
-      expect(phoneImages.filter((url) => requests.has(url))).toEqual([]);
+      const desktopSources = await page
+        .locator('.fan-card source[media*=">"]')
+        .evaluateAll((sources) =>
+          sources.map((source) =>
+            (source as HTMLSourceElement).srcset
+              .split(',')
+              .map((item) => item.trim().split(' ').at(-1)),
+          ),
+        );
+      expect(desktopSources.length).toBeGreaterThanOrEqual(7);
+      for (const widths of desktopSources)
+        expect(widths).toEqual(['760w', '1520w']);
+      const background = page.locator('#work img.composite-background');
+      await expect(background).toHaveAttribute('loading', 'lazy');
+      await expect(background).toHaveAttribute('decoding', 'async');
+      await expect(
+        page.locator('.fan-card').first().locator('img'),
+      ).toHaveAttribute('fetchpriority', 'high');
+      expect(phoneImages.filter((url) => requests.includes(url))).toEqual([]);
+      const fanRequests = requests.filter((url) => url.includes('fan-card'));
+      expect(fanRequests.length).toBeGreaterThan(0);
+      expect(fanRequests.every((url) => url.includes('fan-card-desktop'))).toBe(
+        true,
+      );
+      expect(new Set(fanRequests).size).toBe(fanRequests.length);
+      if (width === 1920) {
+        console.info(
+          'home-dfan 1920 requests',
+          JSON.stringify(requests.map((url) => new URL(url).pathname)),
+        );
+      }
       const unit = width / 1920;
       const start = await fan(page);
       poses.forEach(([x, y, r, o], i) =>
@@ -97,6 +174,20 @@ test.describe('desktop work fan', () => {
       const nav = await page.locator('.site-header').boundingBox();
       const intro = await page.locator('.phone-intro').boundingBox();
       expect(intro!.y).toBeGreaterThan(nav!.y + nav!.height);
+      const centre = (await page
+        .locator('[data-fan-card]')
+        .first()
+        .boundingBox())!;
+      near([centre.width, centre.height], [760 * unit, 384 * unit]);
+      near([intro!.x, intro!.y], [96 * unit, 260 * unit]);
+      for (const [selector, x, y] of [
+        ['.desktop-caption', 96, 696],
+        ['.fan-arrow--prev', 398, 689],
+        ['.fan-arrow--next', 466, 689],
+      ] as const) {
+        const box = (await page.locator(selector).boundingBox())!;
+        near([box.x, box.y], [x * unit, y * unit]);
+      }
       expect(
         await page.evaluate(
           (scale) =>
@@ -177,9 +268,16 @@ test.describe('desktop work fan', () => {
     await expect(page.locator('work-fan')).toHaveAttribute('inert', '');
     await expect(page.locator('.fan-card:focus, #work a:focus')).toHaveCount(0);
     await expect(page.locator('#work')).toHaveCSS('opacity', '0');
+    const duro = (await page.locator('#work .media').nth(1).boundingBox())!;
+    const scaledHeight = Math.max((duro.width * 384) / 760, duro.height);
+    const trim = (scaledHeight - duro.height) / scaledHeight;
+    const moving = (await page
+      .locator('[data-fan-card]')
+      .nth(1)
+      .boundingBox())!;
     near((await fan(page))[1]!, [
-      (1330 + 368) / 2,
-      (630 + 2686 - 550) / 2,
+      (1330 + duro.x + duro.width / 2) / 2,
+      (630 + duro.y + duro.height / 2) / 2 + (moving.height * trim) / 4,
       0,
       1,
     ]);
@@ -198,16 +296,18 @@ test.describe('desktop work fan', () => {
     await expect(page.locator('#work')).toHaveCSS('opacity', '1');
     await expect(page.locator('#work').getByRole('link')).toHaveCount(7);
     await expect(page.locator('work-fan').getByRole('link')).toHaveCount(0);
-    const end = await fan(page);
     const cells = page.locator('#work .media');
     await expect(cells).toHaveCount(7);
+    const featured = (await cells.first().boundingBox())!;
+    near([featured.width, featured.height], [1728, 500]);
+    const left = (await cells.nth(1).boundingBox())!;
+    const right = (await cells.nth(2).boundingBox())!;
+    near([left.y, left.width], [right.y, right.width]);
+    expect(right.x).toBeGreaterThan(left.x + left.width);
+    expect((await cells.nth(3).boundingBox())!.y).toBeGreaterThan(
+      left.y + left.height,
+    );
     for (let i = 0; i < 7; i++) {
-      const { x, y, width, height } = (await cells.nth(i).boundingBox())!;
-      const left = i ? 96 + ((i - 1) % 3) * 592 : 96;
-      const top = i ? 1416 + Math.floor((i - 1) / 3) * 612 : 400;
-      near([x, y], [left, top]);
-      near([width, height], i ? [544, 340] : [1728, 720]);
-      near(end[i]!, [x + width / 2, y + height / 2, 0, 0]);
       expect(await page.locator('#work a').nth(i).getAttribute('href')).toBe(
         await page.locator('[data-fan-card]').nth(i).getAttribute('href'),
       );
@@ -215,6 +315,38 @@ test.describe('desktop work fan', () => {
     await scroll(page, 0);
     expect(await fan(page)).toEqual(start);
     await expect(page.locator('[data-fan-card]').nth(1)).toBeFocused();
+  });
+
+  test('each clipped card lands on its own media box, including after resize', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await page
+      .locator('.fan-cards')
+      .dispatchEvent('wheel', { deltaX: 90, deltaY: 0 });
+    await expect(page.locator('work-fan')).toHaveAttribute('data-index', '1');
+    await expect(page.locator('work-fan')).not.toHaveAttribute(
+      'data-moving',
+      '',
+    );
+    for (const [width, height] of [
+      [1920, 1080],
+      [1280, 800],
+      [1024, 768],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await scroll(page, Math.ceil((1100 * width) / 1920));
+      await expect(page.locator('#work')).toHaveCSS('opacity', '1');
+      await expectLanding(page);
+    }
+    const link = page.locator('#work a').first();
+    await link.hover();
+    await expect(link).not.toHaveCSS('transform', 'none');
+    await expect(link.locator('.media-composite')).not.toHaveCSS(
+      'transform',
+      'none',
+    );
   });
 
   for (const javaScriptEnabled of [true, false]) {

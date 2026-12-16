@@ -12,8 +12,8 @@ const number = String(project.data.order).padStart(2, '0');
 const media = project.data.card.media;
 const widths = featured ? [350, 700, 1152, 1728] : [350, 700, 844];
 const sizes = featured
-  ? '(min-width: 48rem) 90vw, calc(100vw - 2.5rem)'
-  : '(min-width: 48rem) 28.333vw, calc(100vw - 2.5rem)';
+  ? '(min-width: 48rem) calc(100vw - 12rem), calc(100vw - 2.5rem)'
+  : '(min-width: 48rem) calc((100vw - 14.5rem) / 2), calc(100vw - 2.5rem)';
 const compositeDesktopWidths = [350, 600];
 const compositeDesktopSizes =
   '(min-width: 48rem) calc((100vw - 12rem) * 0.488426), calc((100vw - 2.5rem) * 1.008571)';
@@ -40,8 +40,8 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
                   sizes={sizes}
                   width={1728}
                   height={500}
-                  loading="eager"
-                  decoding="sync"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div class="featured-stage" data-featured-stage>
                   <loop-video class="card-composite" data-state="idle">
@@ -143,8 +143,8 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
               sizes={sizes}
               width={1728}
               height={500}
-              loading="eager"
-              decoding="sync"
+              loading="lazy"
+              decoding="async"
             />
             <loop-video class="card-composite" data-state="idle">
               <Picture
@@ -405,38 +405,16 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
 
   @media (width >= 48rem) {
     .project-card:not(.featured) {
+      /* All seven media boxes participate in the measured desktop handoff. */
       content-visibility: visible;
     }
 
-    .featured {
-      min-height: calc(1016 * var(--unit));
-    }
-
-    .project-card a {
-      gap: calc(24 * var(--unit));
-    }
-
-    .project-card a:is(:hover, :focus-visible) {
-      transform: none;
-    }
-
     .media {
-      aspect-ratio: 544 / 340;
-      border-radius: calc(14 * var(--unit));
+      aspect-ratio: 844 / 400;
     }
 
     .featured .media {
-      aspect-ratio: 1728 / 720;
-      border-radius: calc(20 * var(--unit));
-    }
-
-    .featured-window {
-      border-radius: inherit;
-    }
-
-    /* Centre crop the original composition as a unit, including both devices. */
-    .featured .media-composite {
-      inset-inline: -22%;
+      aspect-ratio: 1728 / 500;
     }
 
     /* stylelint-disable selector-pseudo-class-no-unknown */
@@ -471,26 +449,26 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
     }
     /* stylelint-enable selector-pseudo-class-no-unknown */
 
-    .card-copy {
-      gap: calc(14 * var(--unit));
-    }
-
+    .card-copy,
     .card-heading {
-      gap: calc(16 * var(--unit));
-      font-size: calc(28 * var(--unit));
-    }
-
-    .summary {
-      font-size: calc(18 * var(--unit));
+      gap: var(--space-4);
     }
 
     ul {
-      gap: calc(8 * var(--unit));
+      gap: var(--space-2);
     }
 
-    li {
-      padding: calc(6 * var(--unit)) calc(8 * var(--unit));
-      font-size: calc(13 * var(--unit));
+    .featured a {
+      gap: var(--space-7-5);
+    }
+
+    .featured .card-copy {
+      gap: var(--space-4-5);
+      padding-inline: var(--space-2-5);
+    }
+
+    .featured .card-heading {
+      gap: var(--space-4-5);
     }
   }
 </style>

@@ -30,6 +30,18 @@ const DESKTOP = [
   [1510, 1390, -39, 0],
 ] as const;
 
+const CARD_WIDTH = 760;
+const CARD_HEIGHT = 384;
+const SCROLL_DISTANCE = 1100;
+
+interface MediaTarget {
+  x: number;
+  y: number;
+  scale: number;
+  side: number;
+  bottom: number;
+}
+
 interface Gesture {
   id: number;
   x: number;
@@ -58,6 +70,9 @@ class WorkFan extends HTMLElement {
   private desktop = matchMedia('(width >= 48rem)');
   private list: HTMLElement | null = null;
   private links: HTMLAnchorElement[] = [];
+  private targets: MediaTarget[] = [];
+  private resize?: ResizeObserver;
+  private needsMeasure = false;
   private hero: HTMLElement | null = null;
   private copy: HTMLElement | null = null;
   private live: HTMLElement | null = null;
@@ -130,7 +145,8 @@ class WorkFan extends HTMLElement {
     this.motion.addEventListener('change', this.onMotionChange, { signal });
 
     this.desktop.addEventListener('change', this.onLayout, { signal });
-    window.addEventListener('resize', this.onScroll, { signal });
+    this.resize = new ResizeObserver(this.onResize);
+    window.addEventListener('resize', this.onResize, { signal });
     window.addEventListener('scroll', this.onScroll, { signal, passive: true });
     document
       .querySelector<HTMLAnchorElement>('.site-header a[href="/#about"]')
@@ -152,6 +168,7 @@ class WorkFan extends HTMLElement {
 
   disconnectedCallback() {
     this.listeners?.abort();
+    this.resize?.disconnect();
     this.observer?.disconnect();
     this.cancelAbout();
     this.restoreList();
@@ -213,6 +230,37 @@ class WorkFan extends HTMLElement {
     this.queueFrame();
   };
 
+  private onResize = () => {
+    if (!this.hasAttribute('data-morph')) return;
+    this.needsMeasure = true;
+    this.queueFrame();
+  };
+
+  // Cache resting document coordinates, independent of scroll and fan order.
+  // A hovered or focused list link may be lifted when the viewport changes.
+  private measureTargets() {
+    this.needsMeasure = false;
+    const unit = innerWidth / 1920;
+    this.targets = this.links.map((link) => {
+      const box = link
+        .querySelector('[data-vt-media]')!
+        .getBoundingClientRect();
+      const transform = getComputedStyle(link).transform;
+      const lift =
+        transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+      const width = box.width / unit;
+      const height = box.height / unit;
+      const scale = Math.max(width / CARD_WIDTH, height / CARD_HEIGHT);
+      return {
+        x: (box.left + box.width / 2) / unit,
+        y: (box.top + scrollY - lift) / unit + height / 2,
+        scale,
+        side: Math.max(0, (CARD_WIDTH - width / scale) / 2),
+        bottom: Math.max(0, CARD_HEIGHT - height / scale),
+      };
+    });
+  }
+
   private onScroll = () => {
     if (!this.desktop.matches || this.motion.matches) return;
     if (this.progress === 1 && !this.list?.hasAttribute('data-pending')) {
@@ -241,6 +289,13 @@ class WorkFan extends HTMLElement {
       this.desktop.matches && !this.motion.matches,
     );
     this.observer?.disconnect();
+    this.resize?.disconnect();
+    this.targets = [];
+    this.needsMeasure = this.hasAttribute('data-morph');
+    if (this.needsMeasure && this.list) {
+      this.resize?.observe(this.list);
+      for (const link of this.links) this.resize?.observe(link);
+    }
     const headline = this.copy?.querySelector('h1');
     if (headline && !this.hasAttribute('data-morph')) {
       this.observer?.observe(headline);
@@ -264,11 +319,12 @@ class WorkFan extends HTMLElement {
 
   private get progress() {
     return this.desktop.matches && !this.motion.matches
-      ? clamp(scrollY / ((1100 * innerWidth) / 1920), 0, 1)
+      ? clamp(scrollY / ((SCROLL_DISTANCE * innerWidth) / 1920), 0, 1)
       : 0;
   }
 
   private renderDesktop(p: number) {
+    if (this.needsMeasure) this.measureTargets();
     const unit = innerWidth / 1920;
     const e = p < 0.5 ? 4 * p ** 3 : 1 - 4 * (1 - p) ** 3;
     const reveal = clamp(5 * p - 4, 0, 1);
@@ -304,20 +360,21 @@ class WorkFan extends HTMLElement {
       const b = DESKTOP[Math.ceil(key)]!;
       const mix = (axis: 0 | 1 | 2 | 3, end: number) =>
         (a[axis] + (b[axis] - a[axis]) * (key % 1)) * (1 - e) + end * e;
-      // Target centres in document coordinates, independent of fan order.
-      const column = (index - 1) % 3;
-      const row = Math.floor((index - 1) / 3);
-      const x = mix(0, index ? 368 + column * 592 : 960);
-      const y = mix(1, (index ? 2686 + row * 612 : 1860) - scrollY / unit);
-      const scale = 1 + ((index ? 544 : 1728) / 760 - 1) * e;
+      const target = this.targets[index];
+      const x = mix(0, target?.x ?? 0);
+      const y = mix(1, (target?.y ?? 0) - p * SCROLL_DISTANCE);
+      const scale = 1 + ((target?.scale ?? 1) - 1) * e;
+      const side = (target?.side ?? 0) * e * unit;
+      const bottom = (target?.bottom ?? 0) * e * unit;
+      // Keep the visible centre on the path as the bottom is clipped away.
+      const tx = (x - CARD_WIDTH / 2) * unit;
+      const ty = (y - CARD_HEIGHT / 2) * unit + (bottom * scale) / 2;
       const opacity = mix(3, 1) * (1 - reveal);
-      card.style.transform = `translate(${(x - 380) * unit}px, ${(y - 237.5) * unit}px) rotate(${mix(2, 0)}deg) scale(${scale})`;
+      card.style.transform = `translate(${tx}px, ${ty}px) rotate(${mix(2, 0)}deg) scale(${scale})`;
       card.style.opacity = String(opacity);
-      if (!index) {
-        card.style.clipPath = p
-          ? `inset(${(e * 100) / 6}% 0 round ${(20 * unit) / scale}px)`
-          : '';
-      }
+      card.style.clipPath = p
+        ? `inset(0 ${side}px ${bottom}px round ${(20 * unit) / scale}px)`
+        : '';
       const layer = String(Math.floor(slot + 3.5) + 1);
       if (card.style.zIndex !== layer) card.style.zIndex = layer;
       const hidden = Math.abs(slot) > 2.5 || !opacity;
@@ -643,7 +700,7 @@ class WorkFan extends HTMLElement {
         event.preventDefault();
         this.hero?.focus({ preventScroll: true });
         window.scrollTo({
-          top: Math.ceil((1100 * innerWidth) / 1920),
+          top: Math.ceil((SCROLL_DISTANCE * innerWidth) / 1920),
           behavior: 'instant',
         });
         return;
