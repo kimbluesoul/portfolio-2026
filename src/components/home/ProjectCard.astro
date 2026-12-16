@@ -26,7 +26,7 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
 <article class:list={['project-card', { featured }]} data-vt-slug={project.id}>
   <a href={`/work/${project.id}/`}>
     {featured && media.kind === 'composite' ? (
-      <featured-reveal>
+      <div class="featured-media">
         <div class="featured-sticky" data-featured-sticky>
           <div class="media" data-featured-frame data-vt-media>
             <div class="featured-window" data-featured-window>
@@ -40,9 +40,8 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
                   sizes={sizes}
                   width={1728}
                   height={500}
-                  loading="eager"
-                  fetchpriority="high"
-                  decoding="sync"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div class="featured-stage" data-featured-stage>
                   <loop-video class="card-composite" data-state="idle">
@@ -94,7 +93,7 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
             </div>
           </div>
         </div>
-      </featured-reveal>
+      </div>
     ) : (
       <div class="media" data-vt-media>
         {media.kind === 'image' && (
@@ -144,9 +143,8 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
               sizes={sizes}
               width={1728}
               height={500}
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
+              loading="lazy"
+              decoding="async"
             />
             <loop-video class="card-composite" data-state="idle">
               <Picture
@@ -239,7 +237,7 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
     aspect-ratio: 7 / 4;
   }
 
-  .featured featured-reveal {
+  .featured-media {
     display: block;
     position: relative;
   }
@@ -407,7 +405,8 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
 
   @media (width >= 48rem) {
     .project-card:not(.featured) {
-      contain-intrinsic-size: auto 36rem;
+      /* All seven media boxes participate in the measured desktop handoff. */
+      content-visibility: visible;
     }
 
     .media {
@@ -438,6 +437,16 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
       width: 8.4491%;
       height: 60.2%;
     }
+
+    /* A boxless player stays outside loop-video's intersection observer.
+         Its poster still paints against the positioned media wrapper. */
+    :global(#work[data-pending]) .media :global(loop-video) {
+      display: contents;
+    }
+
+    :global(#work[data-pending]) .media :global(video) {
+      display: none;
+    }
     /* stylelint-enable selector-pseudo-class-no-unknown */
 
     .card-copy,
@@ -462,42 +471,6 @@ const isLatinTag = (tag: string) => /^[\x20-\x7e–]+$/u.test(tag);
       gap: var(--space-4-5);
     }
   }
-
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 48rem) {
-    .featured featured-reveal::after {
-      display: block;
-      height: 50svh;
-      content: '';
-    }
-
-    .featured-sticky {
-      position: sticky;
-      z-index: 9;
-      top: var(--featured-sticky-top, calc(var(--header-height) + 24px));
-    }
-
-    .featured .media {
-      overflow: visible;
-      border-radius: 0;
-      background: transparent;
-    }
-
-    .featured featured-reveal[data-ready] .featured-window {
-      inset: auto;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .featured featured-reveal[data-ready] .featured-stage {
-      inset: auto;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      transform-origin: center;
-    }
-  }
 </style>
 
 <script src="../../elements/loop-video.ts"></script>
-<script src="../../elements/featured-reveal.ts"></script>

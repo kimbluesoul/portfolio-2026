@@ -1,29 +1,61 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { bodyFontPreloadHref } from '../../lib/font-preload';
 import generatedFontCss from '../../styles/noto-sans-tc.generated.css?raw';
-import type { MediaSlot } from '../../lib/media-srcset';
 import { getOrderedProjects } from '../../lib/project-content';
-import AccentText from '../ui/AccentText.astro';
-import ResponsivePicture from '../ui/ResponsivePicture.astro';
-
 interface Props {
-  credentials: { label: string; value: string }[];
-  eyebrow: string;
-  heading: string;
-  introduction: string;
   mobile: CollectionEntry<'site'>['data']['hero']['mobile'];
 }
 
-const { credentials, eyebrow, heading, introduction, mobile } = Astro.props;
+const { mobile } = Astro.props;
 const [intro, name] = mobile.display;
 const bodyFont = bodyFontPreloadHref(generatedFontCss);
-const fanSlot: MediaSlot = { width: 300, sizes: '300px' };
-const cards = (await getOrderedProjects()).map(({ id, data }) => ({
-  ...data.fan,
-  title: `${String(data.order).padStart(2, '0')} — ${data.fan.title}`,
-  href: `/work/${id}/`,
-}));
+const desktopImages = import.meta.glob<ImageMetadata>(
+  '../../assets/projects/*/fan-card-desktop.jpg',
+  { eager: true, import: 'default' },
+);
+const cards = await Promise.all(
+  (await getOrderedProjects()).map(async ({ id, data }) => {
+    const src = data.fan.image;
+    const desktopImage =
+      desktopImages[`../../assets/projects/${id}/fan-card-desktop.jpg`];
+    if (!desktopImage) throw new Error(`Missing desktop fan card for ${id}`);
+    const sources = await Promise.all(
+      (['avif', 'webp'] as const).map(async (format) => {
+        const phone = await getImage({
+          src,
+          format,
+          widths: [300, 600],
+          quality: data.order === 1 ? 50 : 38,
+        });
+        const desktop = await getImage({
+          src: desktopImage,
+          format,
+          widths: [760, 1520],
+          quality: data.order === 1 ? 70 : 58,
+        });
+        return {
+          format,
+          phone: phone.srcSet.attribute,
+          desktop: desktop.srcSet.attribute,
+        };
+      }),
+    );
+    return {
+      ...data.fan,
+      desktopFallback: await getImage({
+        src: desktopImage,
+        format: 'jpg',
+        widths: [760, 1520],
+      }),
+      title: `${String(data.order).padStart(2, '0')} — ${data.fan.title}`,
+      href: `/work/${id}/`,
+      sources,
+    };
+  }),
+);
 const first = cards[0]!;
 ---
 
@@ -125,24 +157,9 @@ const first = cards[0]!;
       </div>
     </div>
   </div>
-  <div class="hero-copy">
-    <p class="hero-eyebrow">{eyebrow}</p>
-    <h1 id="home-heading" data-hero-headline>
-      <AccentText text={heading} moment />
-    </h1>
-    <p class="hero-introduction">{introduction}</p>
-  </div>
-  <ul class="credentials" aria-label="專業領域">
-    {credentials.map((credential) => (
-      <li>
-        <span>{credential.label}</span>
-        <strong>{credential.value}</strong>
-      </li>
-    ))}
-  </ul>
-  <div class="phone-hero">
+  <div class="phone-hero" tabindex="-1">
     <div class="phone-copy">
-      <h1 data-hero-headline lang="en">
+      <h1 id="home-heading" data-hero-headline lang="en">
         <span class="phone-intro">{intro}</span>
         <span class="phone-display">{name}</span>
       </h1>
@@ -167,20 +184,61 @@ const first = cards[0]!;
             tabindex={index === 0 ? 0 : -1}
             draggable="false"
           >
-            <ResponsivePicture
-              media={{ src: card.image, alt: '', aspectRatio: '1920 / 970' }}
-              mediaSlot={fanSlot}
-              mobileOnly
-              preloadMobile={index >= cards.length - 2}
-              quality={index === 0 ? 50 : 38}
-              eager={index === 0}
-            />
+            {index >= cards.length - 2 && (
+              <link
+                rel="preload"
+                as="image"
+                type="image/avif"
+                media="(width < 48rem)"
+                imagesrcset={card.sources[0]!.phone}
+                imagesizes="300px"
+                fetchpriority="low"
+              />
+            )}
+            <div class="media-frame ratio-1920x970">
+              <picture>
+                {card.sources.map(({ format, phone, desktop }) => (
+                  <>
+                    <source
+                      media="(width < 48rem)"
+                      srcset={phone}
+                      sizes="300px"
+                      type={`image/${format}`}
+                    />
+                    <source
+                      media="(width >= 48rem)"
+                      srcset={desktop}
+                      sizes="39.58333vw"
+                      type={`image/${format}`}
+                    />
+                  </>
+                ))}
+                <source
+                  media="(width >= 48rem)"
+                  srcset={card.desktopFallback.srcSet.attribute}
+                  sizes="39.58333vw"
+                  type="image/jpeg"
+                />
+                <img
+                  src={card.image.src}
+                  width={card.image.width}
+                  height={card.image.height}
+                  alt=""
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                />
+              </picture>
+            </div>
             <span class="visually-hidden">
               {card.title} {card.label}
             </span>
           </a>
         ))}
       </div>
+      <p class="desktop-caption" aria-live="polite" aria-atomic="true">
+        <span class="fan-title">{first.title}</span>
+      </p>
       <a
         class="fan-caption"
         data-fan-caption
@@ -486,12 +544,6 @@ const first = cards[0]!;
     animation-name: ambient-dot-inner-counterclockwise;
   }
 
-  .hero-copy,
-  .credentials {
-    position: relative;
-    z-index: 1;
-  }
-
   .hero[data-ambient-paused] .ambient-wash-patch,
   .hero[data-ambient-paused] .ambient-orbit-track,
   .hero[data-ambient-paused] .ambient-dot-outer,
@@ -569,66 +621,7 @@ const first = cards[0]!;
     }
   }
 
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-home-hero-stack-mobile);
-  }
-
-  .hero-eyebrow {
-    color: var(--color-text-secondary);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-home-eyebrow);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: var(--letter-spacing-home-label);
-  }
-
-  .hero-copy h1 {
-    font-family: var(--font-family-body);
-    font-size: var(--font-size-home-display);
-    font-weight: 500;
-    line-height: var(--line-height-home-display);
-    letter-spacing: var(--letter-spacing-home-display);
-  }
-
-  .hero-introduction {
-    max-width: 52.125rem;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-body);
-    line-height: 1.6;
-  }
-
-  .credentials {
-    display: grid;
-    gap: var(--space-4);
-    margin-block-start: var(--space-7);
-    padding-block-start: var(--space-7);
-    border-block-start: var(--header-border-width) solid
-      var(--color-border-header);
-  }
-
-  /* 360:12–360:20: label (13, 500, 0.12em) over value (18 Noto Regular), gap 8. */
-  .credentials li {
-    display: grid;
-    gap: var(--space-2);
-    font-size: var(--font-size-body);
-  }
-
-  .credentials span {
-    color: var(--color-text-brand);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-label);
-    font-weight: 500;
-    letter-spacing: var(--letter-spacing-label);
-  }
-
-  .credentials strong {
-    font-family: var(--font-family-body);
-    font-weight: 400;
-  }
-
-  .phone-hero {
+  .desktop-caption {
     display: none;
   }
 
@@ -643,11 +636,6 @@ const first = cards[0]!;
       width: 100%;
       height: calc(844px - var(--phone-header));
       padding-block: 0;
-    }
-
-    .hero-copy,
-    .credentials {
-      display: none;
     }
 
     .ambient-ring-line {
@@ -938,6 +926,7 @@ const first = cards[0]!;
 
   @media (prefers-reduced-motion: reduce) {
     .fan-caption,
+    .desktop-caption span,
     .fan-arrow-circle,
     [data-fan-dot] {
       transition: none;
@@ -946,18 +935,266 @@ const first = cards[0]!;
 
   @media (width >= 48rem) {
     .hero {
-      padding-block: var(--space-24)
-        calc(var(--space-24) + var(--space-2) + 0.05rem);
+      --unit: calc(100vw / 1920);
+      --borders: calc(2 * var(--header-border-width));
+      --fan-header: calc(var(--header-height) + var(--borders));
+
+      width: 100%;
+      height: calc(1080 * var(--unit) - var(--fan-header));
+      padding: 0;
     }
 
-    .hero-copy {
-      gap: var(--space-7);
+    .phone-hero {
+      position: absolute;
+      z-index: 1;
+      inset: calc(-1 * var(--fan-header)) 0 0;
+      overflow: clip;
+      pointer-events: none;
     }
 
-    .credentials {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-4) var(--space-16);
+    /* At the end of the pinned scroll, keep the full card below the nav. */
+    .hero:has(work-fan[data-morph]) {
+      height: calc(1100 * var(--unit));
+    }
+
+    .phone-hero:has(work-fan[data-morph]) {
+      position: fixed;
+      inset: 0;
+    }
+
+    .phone-hero::after {
+      position: absolute;
+      inset: 0 0 auto;
+      height: calc(280 * var(--unit));
+      background: linear-gradient(var(--color-bg-canvas), transparent);
+      content: '';
+      opacity: var(--hero-opacity, 1);
+    }
+
+    .phone-copy,
+    .desktop-caption,
+    .fan-arrow {
+      position: absolute;
+      color: var(--color-text-primary);
+      line-height: normal;
+      opacity: var(--hero-opacity, 1);
+    }
+
+    .phone-copy {
+      top: calc(260 * var(--unit));
+      left: calc(96 * var(--unit));
+      font-family: var(--font-family-body);
+      white-space: nowrap;
+    }
+
+    .phone-copy h1 {
+      width: calc(740 * var(--unit));
+      height: calc(290 * var(--unit));
+      font: inherit;
+    }
+
+    .phone-intro,
+    .phone-display,
+    .phone-name,
+    .phone-focus {
+      position: absolute;
+    }
+
+    .phone-intro {
+      top: 0;
+      left: 0;
+      font-family: 'Instrument Serif', var(--font-family-body);
+      font-size: calc(100 * var(--unit));
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .phone-display {
+      top: calc(110 * var(--unit));
+      left: calc(-7 * var(--unit));
+      color: var(--color-text-brand);
+      font-family: var(--font-family-display);
+      font-size: calc(160 * var(--unit));
+      font-weight: 700;
+      letter-spacing: -0.035em;
+    }
+
+    .phone-name {
+      left: 0;
+      top: calc(304 * var(--unit));
+      font-size: calc(40 * var(--unit));
+      font-weight: 700;
+    }
+
+    .phone-focus {
+      left: 0;
+      top: calc(364 * var(--unit));
+      color: var(--color-text-secondary);
+      font-size: calc(22 * var(--unit));
+    }
+
+    .fan-caption,
+    .fan-cue,
+    .fan-dots {
+      display: none;
+    }
+
+    .desktop-caption {
+      top: calc(696 * var(--unit));
+      left: calc(96 * var(--unit));
+      display: block;
+      font-family: var(--font-family-display);
+      font-size: calc(28 * var(--unit));
+    }
+
+    .fan-title {
+      font-weight: 700;
+    }
+
+    .desktop-caption span {
+      transition: opacity 140ms linear;
+    }
+
+    .desktop-caption[data-fading] span {
+      opacity: 0;
+    }
+
+    .fan-arrow:not([hidden]) {
+      top: calc(689 * var(--unit));
+      left: calc(398 * var(--unit));
+      width: calc(48 * var(--unit));
+      height: calc(48 * var(--unit));
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .fan-arrow--next:not([hidden]) {
+      left: calc(466 * var(--unit));
+    }
+
+    .fan-arrow-circle {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--color-bg-surface);
+      box-shadow:
+        0 2px 8px rgb(20 23 36 / 12%),
+        0 1px 2px rgb(20 23 36 / 8%);
+      transition: opacity 120ms;
+    }
+
+    .fan-arrow svg {
+      width: calc(24 * var(--unit));
+      height: calc(24 * var(--unit));
+    }
+
+    .fan-arrow:active .fan-arrow-circle,
+    .fan-arrow[data-pressed] .fan-arrow-circle {
+      opacity: 0.7;
+    }
+
+    .fan-cards {
+      position: absolute;
+      inset: 0;
+      isolation: isolate;
+    }
+
+    .fan-card {
+      position: absolute;
+      z-index: var(--layer, 4);
+      top: 0;
+      left: 0;
+      width: calc(760 * var(--unit));
+      height: calc(384 * var(--unit));
+      overflow: hidden;
+      border-radius: calc(20 * var(--unit));
+      box-shadow:
+        0 4px 10px rgb(20 23 36 / 8%),
+        0 40px 80px -10px rgb(20 23 36 / 20%);
+      pointer-events: auto;
+      transform: translate(
+          calc((var(--x, 1330) - 380) * var(--unit)),
+          calc((var(--y, 630) - 192) * var(--unit))
+        )
+        rotate(var(--angle, 0deg));
+    }
+
+    .fan-card:focus-visible,
+    .fan-arrow:focus-visible {
+      outline: var(--focus-ring-width) solid var(--color-border-brand);
+      outline-offset: var(--space-1);
+    }
+
+    .fan-card .media-frame,
+    .fan-card picture,
+    .fan-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .fan-card img {
+      object-fit: cover;
+      object-position: top;
+    }
+
+    /* CSS fallback in site order. Compared against the module in E2E. */
+    .fan-card:nth-child(2) {
+      --x: 1360;
+      --y: 880;
+      --angle: -13deg;
+      --layer: 5;
+    }
+
+    .fan-card:nth-child(3) {
+      --x: 1420;
+      --y: 1130;
+      --angle: -26deg;
+      --layer: 6;
+    }
+
+    .fan-card:nth-child(4) {
+      --x: 1510;
+      --y: 1390;
+      --angle: -39deg;
+      --layer: 7;
+    }
+
+    .fan-card:nth-child(5) {
+      --x: 1520;
+      --y: -130;
+      --angle: 39deg;
+      --layer: 1;
+    }
+
+    .fan-card:nth-child(6) {
+      --x: 1430;
+      --y: 130;
+      --angle: 26deg;
+      --layer: 2;
+    }
+
+    .fan-card:nth-child(7) {
+      --x: 1370;
+      --y: 380;
+      --angle: 13deg;
+      --layer: 3;
+    }
+
+    .fan-card[data-fan-offstage] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    work-fan[inert] :is(.fan-card, .fan-arrow) {
+      pointer-events: none;
     }
   }
 

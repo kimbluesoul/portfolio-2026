@@ -28,7 +28,7 @@ const structuredData = createHomeStructuredData({
   site={site}
   structuredData={structuredData}
 >
-  <HomeHero {...site.hero} credentials={site.credentials} />
+  <HomeHero mobile={site.hero.mobile} />
   <section id="work" class="work" aria-label="SELECTED WORK">
     <ProjectCard project={featuredProject} featured />
     <div class="project-grid">
@@ -39,7 +39,7 @@ const structuredData = createHomeStructuredData({
       ))}
     </div>
   </section>
-  <reveal-on-view>
+  <reveal-on-view class="about-reveal">
     <AboutSection {...site.about} />
   </reveal-on-view>
 </BaseLayout>
@@ -66,10 +66,30 @@ const structuredData = createHomeStructuredData({
       padding-block-end: var(--space-35);
     }
 
+    /* Keep the anchor stationary while About fades in on a first visit. */
+    .about-reveal {
+      --motion-distance-reveal: 0px;
+    }
+
+    .work[data-pending] {
+      pointer-events: none;
+    }
+
     .project-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--layout-card-gap);
       margin-block-start: var(--layout-card-gap);
+    }
+  }
+</style>
+
+<style is:global>
+  @media (width >= 48rem) {
+    /* The desktop crossfade owns the reveal, including offscreen cells. */
+    #work .project-grid reveal-on-view[data-home-card] > .project-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 </style>

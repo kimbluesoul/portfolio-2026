@@ -309,7 +309,7 @@ test.describe('390 phone fan', () => {
       await page.locator('[class*="fan-morph"], [data-fan-morph]').count(),
     ).toBe(0);
 
-    const layout = await page.locator('featured-reveal').evaluate((element) => {
+    const layout = await page.locator('.featured-media').evaluate((element) => {
       const frame = element.querySelector<HTMLElement>(
         '[data-featured-frame]',
       )!;
@@ -376,7 +376,7 @@ test.describe('390 phone fan', () => {
   });
 });
 
-test('desktop shows one heading and never requests a fan image', async ({
+test('desktop shows one heading and only downloads desktop fan sources', async ({
   page,
 }) => {
   await page.setViewportSize(desktop);
@@ -384,13 +384,15 @@ test('desktop shows one heading and never requests a fan image', async ({
   page.on('request', (request) => requests.add(request.url()));
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(fan(page)).toBeHidden();
+  const centre = fan(page).locator('[data-fan-card]').first();
+  await expect(centre).toBeVisible();
+  await expect(centre).toHaveAttribute('data-title', '01 — 88Win');
   await expect(page.locator('[data-featured-window]')).toHaveCSS(
     'opacity',
     '1',
   );
-  const fanSources = await fan(page)
-    .locator('source')
+  const phoneSources = await fan(page)
+    .locator('source[media*="<"]')
     .evaluateAll((sources) =>
       sources.flatMap((source) =>
         (source.getAttribute('srcset') ?? '')
@@ -401,9 +403,13 @@ test('desktop shows one heading and never requests a fan image', async ({
           ),
       ),
     );
-  expect(fanSources.length).toBeGreaterThan(0);
-  expect(fanSources.filter((url) => requests.has(url))).toEqual([]);
-  expect([...requests].filter((url) => url.includes('fan-card'))).toEqual([]);
+  expect(phoneSources.length).toBeGreaterThan(0);
+  expect(phoneSources.filter((url) => requests.has(url))).toEqual([]);
+  const current = await centre
+    .locator('img')
+    .evaluate((img) => (img as HTMLImageElement).currentSrc);
+  expect(current).toContain('fan-card');
+  expect(requests.has(current)).toBe(true);
   const orbitOpacity = await page
     .locator('.ambient-ring-line')
     .first()
