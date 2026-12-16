@@ -38,6 +38,7 @@ export const WEIGHT_SELECTORS = {
     '.pending-label',
     '.case-hero .case-eyebrow',
     '.resume-role',
+    '.phone-name',
     '.next-arrow',
     // 600, drawn with the 700 face; "H5／APP PROTOTYPE" has a full-width slash.
     '.link-eyebrow',
@@ -69,6 +70,9 @@ export const LATIN_ONLY_WEIGHT_SELECTORS = [
   '.label',
   '.tag-latin',
   '.work-cue',
+  '.phone-display',
+  '.fan-title',
+  '.fan-cue',
 ];
 
 // ADR-0012 §5 (amended): every weight's `core` subset always contains printable

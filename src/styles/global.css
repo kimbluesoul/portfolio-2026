@@ -8,10 +8,6 @@
   --motion-ease-page-media: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 ::view-transition-group(case-media) {
   overflow: hidden;
   animation-duration: var(--motion-duration-page-media);
@@ -258,10 +254,6 @@
     transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-  }
-
-  @view-transition {
-    navigation: none;
   }
 
   reveal-on-view[data-reveal-ready]

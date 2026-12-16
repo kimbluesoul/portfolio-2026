@@ -1,6 +1,10 @@
 order: 1
 name: 88Win
 nameZh: 線上娛樂城
+fan:
+  title: 88Win
+  label: 線上娛樂城・PC / H5 / App
+  image: ../../assets/projects/88win/fan-card.jpg
 card:
   summary: &summary 和另一位設計師翻新並建立共用元件，一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。
   tags: [已上線, UI設計, 互動設計, PC / H5 / App, 2025–2026]

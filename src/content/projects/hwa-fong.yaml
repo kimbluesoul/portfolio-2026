@@ -1,6 +1,10 @@
 order: 2
 name: Hwa Fong Tire
 nameZh: 華豐輪胎
+fan:
+  title: DURO
+  label: 華豐輪胎・品牌網站
+  image: ../../assets/projects/hwa-fong/fan-card.jpg
 card:
   summary: &summary 以「DURO for Durability」為核心，呈現華豐輪胎可靠的品牌形象與完整產品線，並加入可探索的互動與 Motion。
   tags: [已上線, UI設計, 互動設計, 品牌網站, 2024–2025]

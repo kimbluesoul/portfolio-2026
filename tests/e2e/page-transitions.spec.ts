@@ -114,6 +114,26 @@ test('Home to resume stays a root-only crossfade', async ({ page }) => {
   await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
 });
 
+test('Home to resume crossfades at 4x CPU slowdown', async ({ page }) => {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await waitForTransitionEligibility(page);
+
+  const resume = page.getByRole('link', { name: 'VIEW RESUME', exact: true });
+  await resume.scrollIntoViewIfNeeded();
+  // Reproduce navigation from rest, after the fan has handed off to the list.
+  await page.waitForTimeout(1500);
+  await resume.click();
+  await expect(page).toHaveURL('/resume/');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-transition-pagereveal',
+    'yes',
+  );
+  await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
+});
+
 test('Reduced motion disables cross-document transitions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

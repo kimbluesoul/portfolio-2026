@@ -65,6 +65,20 @@
 | HUIFA | `src/assets/projects/huifa/fan-card.jpg` | `360:2446`（整個第一屏） |
 | JHANYU | `src/assets/projects/jhanyu/fan-card.jpg` | `885:2147` 卡片圖層（原圖 `360:2026`） |
 
+## 首頁桌機扇形卡片（`fan-card-desktop`）
+
+2026-12-16 由 Claude 從 Figma 製作（規格 [`specs/home-dfan.md`](specs/home-dfan.md)），**不用 Product Owner 匯出**。構圖與手機版 `fan-card` 相同：首頁第一屏，全寬、上緣不裁、只裁下緣，比例 1920 : 970（PO 2026-12-16：七張都配合 HUIFA 只有一屏高的原圖）。尺寸 **1520 × 768**（桌機卡片 760 寬的 2×），JPG q90（4:4:4）。原圖比 1520 窄的（華豐、FITZONE、SSS、AMD）是放大的。放在 `src/assets`，換檔不用加 `.vN`。
+
+| 專案 | 網站檔案 | Figma 來源 |
+|---|---|---|
+| 88Win | `src/assets/projects/88win/fan-card-desktop.jpg` | `895:230` 的原圖（1899 寬） |
+| 華豐輪胎 | `src/assets/projects/hwa-fong/fan-card-desktop.jpg` | `895:232` 的原圖（1466 寬） |
+| FITZONE | `src/assets/projects/fitzone/fan-card-desktop.jpg` | `895:233` 的原圖（1152 寬） |
+| SSS | `src/assets/projects/sss/fan-card-desktop.jpg` | `895:234` 的原圖（1344 寬） |
+| AMD | `src/assets/projects/amd/fan-card-desktop.jpg` | `360:2237` 的原圖，裁掉左 14、右 14、上 7 px 的灰邊 |
+| HUIFA | `src/assets/projects/huifa/fan-card-desktop.jpg` | `360:2446`（整個第一屏，1920 × 970） |
+| JHANYU | `src/assets/projects/jhanyu/fan-card-desktop.jpg` | `895:231` 的原圖（1920 寬） |
+
 ---
 
 ## 88Win（`88win`）
