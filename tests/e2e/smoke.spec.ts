@@ -2624,7 +2624,7 @@ test('resume has semantic headings and working contact links', async ({
     '學歷與語言',
     '關於我',
   ]);
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(5);
 
   await expect(
     page.getByRole('link', { name: 'kimbluesoul@gmail.com' }),
