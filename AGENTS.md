@@ -35,6 +35,7 @@ ChatGPT owns implementation after architecture is approved.
 7. Update `docs/HANDOFF.md` when project state materially changes.
 8. Prefer clear, maintainable implementation over clever abstractions.
 9. Avoid unrelated refactors inside feature PRs.
+10. Before you stop to ask a question, commit every change so far to the working branch (message starts with `WIP:`) and push. List the questions in your last message, each with your recommended option. After the answer, continue on the same branch; do not start a new one. (Uncommitted changes block the next run.)
 
 ## Context budget
 Implementer usage is limited. Read in this order and stop when the task is covered.
