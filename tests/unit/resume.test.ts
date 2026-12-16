@@ -9,6 +9,13 @@ describe('resume content', () => {
     expect(resumeSource).not.toMatch(/[\u2e80-\u2fdf]/u);
   });
 
+  it('lists exactly two personal projects', () => {
+    const section = resumeSource
+      .split('\n  personalProjects:')[1]
+      ?.split(/\n {2}\w+:/u)[0];
+    expect(section?.match(/^ {6}- /gmu)).toHaveLength(2);
+  });
+
   it('links exactly six existing project slugs', () => {
     const slugs = [
       ...resumeSource.matchAll(/^\s+slug:\s+([a-z0-9-]+)$/gmu),

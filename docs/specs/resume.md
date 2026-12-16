@@ -15,7 +15,7 @@ Dots: `·` (U+00B7, with spaces) in Latin lines (`RESUME · 2026`); `・` (U+30F
 | 01 | Header (name, role, contact, 下載 PDF) | p1 top | **none** (same as every hero) |
 | 02 | Summary + 4 fact cards | p1 | one group: summary, then the cards (stagger) |
 | 03 | 工作經歷 EXPERIENCE (3 entries) | p1 | intro, then each entry |
-| 04 | 其他經歷 EARLIER (2 entries) | p2 top | intro, then each entry |
+| 04 | 個人專案 PROJECTS (2 entries) | p2 top | intro, then each entry |
 | 05 | 專長與工具 SKILLS / 學歷與語言 EDUCATION (two columns) | p2 | one group each |
 | 06 | 關於我 ABOUT (5 paragraphs) | p2 bottom | intro, then the text block |
 
@@ -79,25 +79,18 @@ Section: heading `工作經歷`, eyebrow `EXPERIENCE`.
 - org `新思路文創有限公司`, industry `電腦系統整合服務業`
 - body: `負責 APP 與網頁介面設計，並設計粉絲專頁標誌、繪製貼圖，以及製作商品 Banner。`
 
-### 04 其他經歷
-Section: heading `其他經歷`, eyebrow `EARLIER`.
+### 04 個人專案
+`personalProjects` uses heading `個人專案` and eyebrow `PROJECTS`. Render it with `EntrySection` after 工作經歷 and before skills and education. Both entries omit `duration`, `org`, `industry` and `badge`. Show only the period in the meta column and place the body directly below the title.
 
-**Entry 1**
-- period `2020.06 – 2020.11`, duration `6 個月`
-- title `設計助理`
-- org `布丁牛企業社`, industry `餐館業`
-- body: `為各分店設計海報、菜單與文宣，經營官方 LINE 的形象、選單與圖文宣傳，並協助主管處理事務與文件整理。`
-
-**Entry 2**
-- period `2015.11 – 2017.04`, duration `學生工讀` (this line replaces the duration)
-- title `影片剪輯`
-- org `東海大學` (no industry)
-- body: `拍攝並剪輯學校演講影片，上傳至學校平台。`
+| Period | Title | Body |
+|---|---|---|
+| 2026.11 – 現在 | 產品設計師／產品負責人 | 開發中的消費型 App（iOS／Android），上線前內容暫不公開。我負責規格、設計與驗收：說明需求後由 AI 產出 Figma 稿再調整，寫 spec 並拆成小 PR，交給 Codex、Antigravity 實作，Claude Code 審查。牽涉資料規則的功能另設 AI 加審，兩邊都通過才合併；每一批都親自在 iPhone 與 Android 上對照 Figma 驗收，補齊載入中、查無資料、斷網等狀態。另外把實作、檢查、審查與退回修改串成自動接力的工作流程，最後驗收與合併由我決定。 |
+| 2026.10 – 現在 | 個人作品集網站 | 自行規劃與設計，交由 AI 實作（ChatGPT、Codex），Claude Code 審查。首頁動態由我定方向並在預覽中驗收，修正漸層硬邊、動畫卡頓與線條過於搶眼等問題，並保留「減少動態效果」的靜態版本。 |
 
 ### 05 Skills and education
 Left column: heading `專長與工具`, eyebrow `SKILLS`.
 - group `SKILLS`: `UI 設計`, `Interaction`, `Motion`, `Prototype`, `RWD`, `設計規範與元件`
-- group `TOOLS`: `Figma`, `Photoshop`, `Illustrator`, `HTML / CSS 基礎`, `AI 輔助工具`
+- group `TOOLS`: `Figma`, `Photoshop`, `Illustrator`, `HTML / CSS 基礎`, `AI 協作開發：Codex、Claude Code、Antigravity`, `AI 輔助素材與視覺探索`
 - note: `熟悉 Figma 介面設計、Prototype 與元件製作，擅長規劃網站的動態與互動效果；具 HTML／CSS 基礎概念，能理解前端實作方式並與工程師溝通。`
 
 Right column: heading `學歷與語言`, eyebrow `EDUCATION`.
@@ -111,7 +104,7 @@ Section: heading `關於我`, eyebrow `ABOUT`. `about` is one string with paragr
 1. `你好，我是泫淇，目前主要從事 UI 與視覺設計相關工作。大學就讀資訊工程系，一開始是因為喜歡遊戲與數位內容而選擇這個科系，後來在課程中接觸到使用者體驗與介面設計，才慢慢發現自己真正有興趣的方向是設計。雖然最後沒有往程式開發發展，但資訊背景讓我在與前端工程師合作時，比較能理解設計實際製作與落地時會遇到的問題。`
 2. `過去幾年的工作經驗主要涵蓋網站、RWD、數位平台與 APP UI。早期以網站專案為主，從收到案件後與客戶確認需求、安排設計時程、提出首頁提案，到延伸內頁與 RWD 設計，前端切版完成後也會再進行畫面驗收與修改。這段經驗讓我熟悉一個網站從需求確認到實際完成的流程，也累積了不少與客戶溝通及整理需求的經驗；我也特別喜歡替網站規劃動態，讓內容的進場與轉場更有節奏、更好閱讀。`
 3. `後來的工作則以遠端方式，接觸到更多不同平台的 UI 與視覺設計，包含 PC、H5、Mobile、APP、Prototype、活動視覺與 Icon 等，也需要和產品及前端工程師一起討論與調整。比起單純完成一張畫面，我會比較在意整體的視覺是否一致、資訊是否清楚，以及最後實際做出來的效果是不是符合原本的設計。`
-4. `這幾年隨著 AI 工具快速發展，我也開始把 AI 加進自己的工作流程，用來協助素材製作、視覺方向探索與一些重複性的工作。對我來說它是一個提高效率的工具，但最後該怎麼取捨、怎麼讓畫面變得更完整，還是需要設計本身的判斷。平常喜歡畫畫、看電影、玩遊戲，也習慣看看不同網站、APP 或其他設計作品，這些一直都是很自然的靈感來源。`
+4. `這幾年隨著 AI 工具快速發展，我也開始把 AI 加進自己的工作流程，用來協助素材製作、視覺方向探索與一些重複性的工作，近期也用 AI 協作開發自己的 App 與作品集網站。對我來說它是一個高效率的開發工具，但最後該怎麼取捨、怎麼讓畫面變得更完整，還是需要設計本身的判斷。平常喜歡畫畫、看電影、玩遊戲，也習慣看看不同網站、APP 或其他設計作品，這些一直都是很自然的靈感來源。`
 5. `未來我希望繼續往 UI 與數位產品設計發展。比起只把畫面做完，我更希望參與產品從需求、設計到實際上線的過程，也持續累積自己在介面、互動與產品判斷上的能力。`
 
 ### SEO
