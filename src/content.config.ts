@@ -296,10 +296,10 @@ const site = defineCollection({
 
 const resumeEntry = z.object({
   period: z.string().min(1),
-  duration: z.string().min(1),
+  duration: z.string().min(1).optional(),
   title: z.string().min(1),
   badge: z.string().min(1).optional(),
-  org: z.string().min(1),
+  org: z.string().min(1).optional(),
   industry: z.string().min(1).optional(),
   body: z.string().min(1),
   projects: z
@@ -342,6 +342,9 @@ const resume = defineCollection({
     experience: resumeSection.extend({
       entries: z.array(resumeEntry).min(1),
     }),
+    personalProjects: resumeSection
+      .extend({ entries: z.array(resumeEntry) })
+      .optional(),
     earlier: resumeSection.extend({ entries: z.array(resumeEntry) }).optional(),
     skills: resumeSection.extend({
       groups: z.array(

@@ -28,6 +28,12 @@ const { data } = resumeEntry;
         data={data.experience}
         headingId="resume-experience-heading"
       />
+      {data.personalProjects && (
+        <EntrySection
+          data={data.personalProjects}
+          headingId="resume-projects-heading"
+        />
+      )}
       {data.earlier && (
         <EntrySection data={data.earlier} headingId="resume-earlier-heading" />
       )}

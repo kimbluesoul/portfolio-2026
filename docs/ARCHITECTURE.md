@@ -230,8 +230,8 @@ Cardinality rules from the V9 template (2–3 overview blocks, 2–3 close-ups, 
 **Resume content (v1.15, M4).** A `resume` collection loaded with `file('./src/content/resume.yaml')`, like `site`. Copy is specified in [`docs/specs/resume.md`](specs/resume.md).
 
 ```ts
-type ResumeEntry = { period: string; duration: string; title: string; badge?: string;
-                     org: string; industry?: string; body: string;
+type ResumeEntry = { period: string; duration?: string; title: string; badge?: string;
+                     org?: string; industry?: string; body: string;
                      projects?: { label: string; slug: ProjectSlug /* the §3 slug enum; links /work/<slug>/ */ }[] };
 type ResumeSection<T> = { heading: string; eyebrow: string } & T;
 
@@ -242,6 +242,7 @@ type Resume = {
   summary: string;                                   // **accent** markup
   facts: [Stat, Stat, Stat, Stat];                   // the existing Stat shape
   experience: ResumeSection<{ entries: ResumeEntry[] /* ≥ 1 */ }>;
+  personalProjects?: ResumeSection<{ entries: ResumeEntry[] }>;
   earlier?: ResumeSection<{ entries: ResumeEntry[] }>;
   skills: ResumeSection<{ groups: { label: string; tags: string[] }[]; note?: string }>;
   education: ResumeSection<{ blocks: { label: string; title: string; value?: string; lines?: string[] }[] }>;

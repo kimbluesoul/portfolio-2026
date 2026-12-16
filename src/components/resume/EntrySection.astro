@@ -4,7 +4,9 @@ import SectionIntro from './SectionIntro.astro';
 
 type ResumeData = CollectionEntry<'resume'>['data'];
 type EntrySectionData =
-  ResumeData['experience'] | NonNullable<ResumeData['earlier']>;
+  | ResumeData['experience']
+  | NonNullable<ResumeData['personalProjects']>
+  | NonNullable<ResumeData['earlier']>;
 
 interface Props {
   data: EntrySectionData;
@@ -28,22 +30,24 @@ const { data, headingId } = Astro.props;
         <article class="entry" data-reveal-item>
           <div class="entry-meta">
             <p>{entry.period}</p>
-            <p>{entry.duration}</p>
+            {entry.duration && <p>{entry.duration}</p>}
           </div>
           <div class="entry-content">
             <div class="title-line">
               <h3>{entry.title}</h3>
               {entry.badge && <span class="badge">{entry.badge}</span>}
             </div>
-            <p class="organization">
-              <span>{entry.org}</span>
-              {entry.industry && (
-                <>
-                  <span>｜</span>
-                  <span>{entry.industry}</span>
-                </>
-              )}
-            </p>
+            {entry.org && (
+              <p class="organization">
+                <span>{entry.org}</span>
+                {entry.industry && (
+                  <>
+                    <span>｜</span>
+                    <span>{entry.industry}</span>
+                  </>
+                )}
+              </p>
+            )}
             <p class="body">{entry.body}</p>
             {entry.projects && (
               <ul class="projects">
