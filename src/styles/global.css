@@ -1,6 +1,7 @@
 @layer reset, tokens, base, typography, utilities;
 
 @import url('./tokens.css') layer(tokens);
+@import url('./work-tones.css') layer(tokens);
 @import url('./fonts.css');
 
 :root {
@@ -125,8 +126,10 @@
   }
 }
 
-.accent {
-  color: var(--color-text-brand);
+@layer tokens {
+  .accent {
+    color: var(--color-text-brand);
+  }
 }
 
 @layer utilities {

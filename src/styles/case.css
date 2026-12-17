@@ -784,6 +784,7 @@ figcaption strong {
 a.link-card:focus-visible {
   border-color: var(--color-bg-brand);
   background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
 }
 
 .link-eyebrow {
@@ -1831,6 +1832,7 @@ a.link-card:focus-visible .link-arrow {
   a.link-card:hover {
     border-color: var(--color-bg-brand);
     background: var(--color-bg-brand);
+    color: var(--color-text-on-brand);
   }
 
   a.link-card:hover .link-description {
