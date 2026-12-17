@@ -952,6 +952,7 @@ a.link-card:focus-visible .link-arrow {
 
 .next-project .case-container > a:not(.back-link):focus-visible .next-arrow {
   background: var(--color-text-primary);
+  color: var(--color-text-on-inverse);
 }
 
 .next-project
@@ -1856,6 +1857,7 @@ a.link-card:focus-visible .link-arrow {
 
   .next-project .case-container > a:not(.back-link):hover .next-arrow {
     background: var(--color-text-primary);
+    color: var(--color-text-on-inverse);
   }
 
   .next-project .case-container > a:not(.back-link):hover .next-arrow-glyph {

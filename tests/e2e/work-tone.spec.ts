@@ -122,6 +122,21 @@ for (const [slug, tone] of Object.entries(tones)) {
       );
     }
 
+    const nextLink = page.locator(
+      '.next-project .case-container > a:not(.back-link)',
+    );
+    const glyph = arrow.locator('.next-arrow-glyph');
+    await nextLink.focus();
+    await expect(arrow).toHaveCSS('background-color', rgb('#1c2333'));
+    await expect(glyph).toHaveCSS('color', rgb('#ffffff'));
+    await nextLink.blur();
+
+    if (!isMobile) {
+      await nextLink.hover();
+      await expect(arrow).toHaveCSS('background-color', rgb('#1c2333'));
+      await expect(glyph).toHaveCSS('color', rgb('#ffffff'));
+    }
+
     process.stdout.write(
       `WORK_TONE | ${slug} | ${width} | ${measured.join(' | ')} |\n`,
     );
