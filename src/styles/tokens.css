@@ -17,6 +17,48 @@
   --blue-600: #1f3bd6;
   --blue-700: #182fad;
 
+  --tone-88win-fill: #0a6abf;
+  --tone-88win-text: #085eab;
+  --tone-88win-on: #fff;
+  --tone-88win-soft: #dcebf9;
+  --tone-88win-hover: #0052a5;
+
+  --tone-hwa-fong-fill: #f07c1e;
+  --tone-hwa-fong-text: #a04808;
+  --tone-hwa-fong-on: #1c2333;
+  --tone-hwa-fong-soft: #1c2333;
+  --tone-hwa-fong-hover: #d46300;
+
+  --tone-fitzone-fill: #f5c400;
+  --tone-fitzone-text: #7a5e00;
+  --tone-fitzone-on: #1c2333;
+  --tone-fitzone-soft: #1c2333;
+  --tone-fitzone-hover: #daaa00;
+
+  --tone-sss-fill: #1e5d61;
+  --tone-sss-text: #1e5d61;
+  --tone-sss-on: #fff;
+  --tone-sss-soft: #d6eaeb;
+  --tone-sss-hover: #00474b;
+
+  --tone-amd-fill: #172a88;
+  --tone-amd-text: #172a88;
+  --tone-amd-on: #fff;
+  --tone-amd-soft: #dde1f5;
+  --tone-amd-hover: #0a0d6f;
+
+  --tone-huifa-fill: #014099;
+  --tone-huifa-text: #014099;
+  --tone-huifa-on: #fff;
+  --tone-huifa-soft: #d9e4f5;
+  --tone-huifa-hover: #00277f;
+
+  --tone-jhanyu-fill: #ee711d;
+  --tone-jhanyu-text: #ac4900;
+  --tone-jhanyu-on: #1c2333;
+  --tone-jhanyu-soft: #1c2333;
+  --tone-jhanyu-hover: #d25700;
+
   --color-home-ambient-wash-a: #c9d3ff;
   --color-home-ambient-wash-b: #e4d9ff;
   --color-home-ambient-wash-c: #d6ecff;

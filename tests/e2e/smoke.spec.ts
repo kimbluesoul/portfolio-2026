@@ -262,7 +262,7 @@ test('case header logo follows the content tone at its center line', async ({
     logo.evaluate((element) => getComputedStyle(element).color);
 
   await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect.poll(color).toBe('rgb(31, 59, 214)');
+  await expect.poll(color).toBe('rgb(8, 94, 171)');
 
   await page
     .locator('.interaction-motion.tone-inverse')
@@ -284,7 +284,7 @@ test('case header logo follows the content tone at its center line', async ({
   await expect.poll(color).toBe('rgb(255, 255, 255)');
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await expect.poll(color).toBe('rgb(31, 59, 214)');
+  await expect.poll(color).toBe('rgb(8, 94, 171)');
 });
 
 test('header background appears only after scrolling and follows the page tone', async ({

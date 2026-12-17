@@ -21,6 +21,7 @@ interface Props {
   preloadBodyFont?: boolean;
   shareImage?: { key: string; alt: string };
   structuredData?: object;
+  workTone?: string;
 }
 
 interface DeferredFontFace {
@@ -40,6 +41,7 @@ const {
   site,
   preloadBodyFont = false,
   structuredData,
+  workTone,
   shareImage = {
     key: 'home',
     alt: 'Syuan Ci 周泫淇 — 介面設計・互動設計・動態設計・原型設計',
@@ -72,7 +74,7 @@ const serializedStructuredData = structuredData
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-work-tone={workTone}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

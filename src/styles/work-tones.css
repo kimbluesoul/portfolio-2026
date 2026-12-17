@@ -1,0 +1,76 @@
+:root[data-work-tone='88win'] {
+  --color-text-brand: var(--tone-88win-text);
+  --color-bg-brand: var(--tone-88win-fill);
+  --color-bg-brand-hover: var(--tone-88win-hover);
+  --color-border-brand: var(--tone-88win-text);
+  --color-text-on-brand: var(--tone-88win-on);
+  --color-text-brand-soft: var(--tone-88win-soft);
+}
+
+:root[data-work-tone='hwa-fong'] {
+  --color-text-brand: var(--tone-hwa-fong-text);
+  --color-bg-brand: var(--tone-hwa-fong-fill);
+  --color-bg-brand-hover: var(--tone-hwa-fong-hover);
+  --color-border-brand: var(--tone-hwa-fong-text);
+  --color-text-on-brand: var(--tone-hwa-fong-on);
+  --color-text-brand-soft: var(--tone-hwa-fong-soft);
+}
+
+:root[data-work-tone='fitzone'] {
+  --color-text-brand: var(--tone-fitzone-text);
+  --color-bg-brand: var(--tone-fitzone-fill);
+  --color-bg-brand-hover: var(--tone-fitzone-hover);
+  --color-border-brand: var(--tone-fitzone-text);
+  --color-text-on-brand: var(--tone-fitzone-on);
+  --color-text-brand-soft: var(--tone-fitzone-soft);
+}
+
+:root[data-work-tone='sss'] {
+  --color-text-brand: var(--tone-sss-text);
+  --color-bg-brand: var(--tone-sss-fill);
+  --color-bg-brand-hover: var(--tone-sss-hover);
+  --color-border-brand: var(--tone-sss-text);
+  --color-text-on-brand: var(--tone-sss-on);
+  --color-text-brand-soft: var(--tone-sss-soft);
+}
+
+:root[data-work-tone='amd'] {
+  --color-text-brand: var(--tone-amd-text);
+  --color-bg-brand: var(--tone-amd-fill);
+  --color-bg-brand-hover: var(--tone-amd-hover);
+  --color-border-brand: var(--tone-amd-text);
+  --color-text-on-brand: var(--tone-amd-on);
+  --color-text-brand-soft: var(--tone-amd-soft);
+}
+
+:root[data-work-tone='huifa'] {
+  --color-text-brand: var(--tone-huifa-text);
+  --color-bg-brand: var(--tone-huifa-fill);
+  --color-bg-brand-hover: var(--tone-huifa-hover);
+  --color-border-brand: var(--tone-huifa-text);
+  --color-text-on-brand: var(--tone-huifa-on);
+  --color-text-brand-soft: var(--tone-huifa-soft);
+}
+
+:root[data-work-tone='jhanyu'] {
+  --color-text-brand: var(--tone-jhanyu-text);
+  --color-bg-brand: var(--tone-jhanyu-fill);
+  --color-bg-brand-hover: var(--tone-jhanyu-hover);
+  --color-border-brand: var(--tone-jhanyu-text);
+  --color-text-on-brand: var(--tone-jhanyu-on);
+  --color-text-brand-soft: var(--tone-jhanyu-soft);
+}
+
+:root[data-work-tone='fitzone'] :is(.accent, .accent-emphasis) {
+  color: var(--color-text-primary);
+  background-image: linear-gradient(
+    var(--tone-fitzone-fill),
+    var(--tone-fitzone-fill)
+  );
+  background-position: 0 88%;
+  background-size: 100% 38%;
+  background-repeat: no-repeat;
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Wrapped highlights in WebKit. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
