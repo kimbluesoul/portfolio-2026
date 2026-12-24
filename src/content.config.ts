@@ -119,6 +119,7 @@ const projects = defineCollection({
         image: image(),
       }),
       card: z.object({
+        stageSummary: z.string().min(1),
         summary: z.string().min(1),
         tags: z.array(z.string().min(1)).min(1),
         media: z.union([media, composite]),

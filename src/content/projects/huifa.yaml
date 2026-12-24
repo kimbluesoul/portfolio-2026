@@ -1,4 +1,4 @@
-order: 6
+order: 7
 name: HUIFA
 nameZh: 匯發營造
 fan:
@@ -6,6 +6,7 @@ fan:
   label: 匯發營造・企業網站
   image: ../../assets/projects/huifa/fan-card.jpg
 card:
+  stageSummary: 從品牌 Logo 的開場開始，設計全站的捲動與轉場。
   summary: &summary 客戶覺得一般網站太普通。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線幾乎與設計相同。
   tags: [已上線, UI設計, Motion, 企業網站, 2024–2025]
   media:
@@ -25,7 +26,7 @@ next:
     poster: ../../assets/projects/huifa/key-main-poster.jpg
     alt: 匯發營造網站作品預覽
 hero:
-  eyebrow: CASE STUDY 06 · 企業網站
+  eyebrow: CASE STUDY 07 · 企業網站
   title: HUIFA
   titleSizeMobile: 76
   headline: 匯發營造**企業網站**設計

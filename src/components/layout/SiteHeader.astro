@@ -74,6 +74,22 @@ const currentPath = Astro.url.pathname;
     );
   }
 
+  .site-header[data-stage-tone] {
+    background-color: color-mix(
+      in srgb,
+      var(--stage-bg, transparent) 85%,
+      transparent
+    );
+    transition: background-color 250ms ease-out;
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .site-header[data-stage-tone] {
+      background-color: transparent;
+      backdrop-filter: none;
+    }
+  }
+
   .header-scroll-sentinel {
     position: absolute;
     inset-block-start: 0;
@@ -144,6 +160,11 @@ const currentPath = Astro.url.pathname;
     flex: 0 0 auto;
     color: var(--color-text-brand);
     transition: color var(--motion-duration-hover) var(--motion-ease-hover);
+  }
+
+  .site-header[data-stage-tone] .brand {
+    color: var(--stage-on, var(--color-text-brand));
+    transition: color 250ms ease-out;
   }
 
   .site-header[data-tone='inverse'] .brand {

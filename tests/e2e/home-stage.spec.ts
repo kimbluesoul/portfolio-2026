@@ -1,0 +1,867 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const slugs = ['88win', 'hwa-fong', 'fitzone', 'sss', 'amd', 'jhanyu', 'huifa'];
+
+for (const [width, height, reducedMotion] of [
+  [390, 844, 'no-preference'],
+  [360, 844, 'no-preference'],
+  [768, 1024, 'no-preference'],
+  [820, 1180, 'no-preference'],
+  [768, 1024, 'reduce'],
+  [820, 1180, 'reduce'],
+  [744, 1133, 'no-preference'],
+  [744, 1133, 'reduce'],
+  [1024, 1366, 'no-preference'],
+  [1024, 1366, 'reduce'],
+] as const) {
+  test(`About clears HUIFA and the header at ${width} × ${height} (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/#work-huifa');
+    await page.evaluate(() => document.fonts.ready);
+    const header = page.locator('.site-header');
+    await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
+    const aboutLink = header.locator('a[href="/#about"]');
+    if (width >= 640) {
+      await expect
+        .poll(() =>
+          page
+            .locator('#work-huifa')
+            .evaluate((block) => Math.abs(block.getBoundingClientRect().top)),
+        )
+        .toBeLessThanOrEqual(1);
+      await aboutLink.evaluate((link) => {
+        link.addEventListener(
+          'click',
+          () =>
+            requestAnimationFrame(() => {
+              const header = document.querySelector('.site-header')!;
+              document.documentElement.dataset.aboutFirstFrame = String(
+                !header.hasAttribute('data-stage-tone') &&
+                  getComputedStyle(header).transitionDuration === '0s',
+              );
+            }),
+          { once: true },
+        );
+      });
+    }
+    await aboutLink.click();
+    await expect(page.locator('#about-heading')).toBeInViewport();
+    await expect(header).not.toHaveAttribute('data-stage-tone');
+    const eyebrow = page.locator('#about .eyebrow').first();
+    await expect(eyebrow).toBeInViewport();
+    await expect
+      .poll(() =>
+        eyebrow.evaluate(
+          (label) =>
+            label.getBoundingClientRect().top -
+            document.querySelector('.site-header')!.getBoundingClientRect()
+              .bottom,
+        ),
+      )
+      .toBeGreaterThanOrEqual(24);
+    if (width >= 640) {
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-about-first-frame',
+        'true',
+      );
+      const aboutTop = await eyebrow.evaluate((label) => {
+        const wrapper = label.closest('.about-reveal')!;
+        const wrapperTop = wrapper.getBoundingClientRect().top;
+        return {
+          wrapper: wrapperTop,
+          eyebrow: label.getBoundingClientRect().top - wrapperTop,
+        };
+      });
+      expect(Math.abs(aboutTop.wrapper)).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs(aboutTop.eyebrow - (48 + (width < 1024 ? 72 : 140))),
+      ).toBeLessThanOrEqual(2);
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const header = document
+              .querySelector('.site-header')!
+              .getBoundingClientRect();
+            return [...document.querySelectorAll('#work article')].some(
+              (article) => {
+                const block = article.getBoundingClientRect();
+                return block.top < header.bottom && block.bottom > header.top;
+              },
+            );
+          }),
+        )
+        .toBe(false);
+    }
+  });
+}
+
+for (const width of [390, 360, 1920]) {
+  test(`normal-flow colour blocks at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 1920 ? 1080 : 844 });
+    if (width === 1920) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#work nav')).toBeHidden();
+    await expect(page.locator('#work h2')).toHaveCount(7);
+    const layout = await page.locator('#work article').evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const box = (selector: string) =>
+          node.querySelector(selector)!.getBoundingClientRect();
+        const { top, bottom, height } = node.getBoundingClientRect();
+        const card = box('.media');
+        return {
+          id: node.id,
+          top,
+          bottom,
+          height,
+          width: card.width,
+          cardHeight: card.height,
+          gaps: [
+            card.top - box('h2').bottom,
+            box('.name').top - card.bottom,
+            box('.action').top - box('.description').bottom,
+          ],
+          button: box('.action').height,
+          position: getComputedStyle(node).position,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
+      }),
+    );
+    for (const [i, row] of layout.entries()) {
+      expect(row.id).toBe('work-' + slugs[i]);
+      expect(row.position).toBe('static');
+      expect(row.overflow).toBe(0);
+      if (i) expect(row.top).toBe(layout[i - 1]!.bottom);
+      expect(row.height).toBeGreaterThanOrEqual(width === 1920 ? 1080 : 844);
+      expect(row.width).toBe(Math.min(width - 48, 1000));
+      expect(row.cardHeight).toBeCloseTo((row.width * 768) / 1520, 0);
+      expect(row.gaps.map(Math.round)).toEqual([32, 40, 24]);
+      expect(row.button).toBe(48);
+    }
+  });
+}
+
+const portrait = { width: 820, height: 1180 };
+const landscape = { width: 1180, height: 820 };
+
+test.describe('portrait tablet blocks', () => {
+  test.use({ viewport: portrait, hasTouch: true });
+
+  test.beforeEach(({ browserName }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Portrait geometry and rotation run in Chromium.',
+    );
+  });
+
+  for (const [width, height] of [
+    [744, 1133],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+  ] as const) {
+    test(
+      'seven screen-high blocks at ' + width + ' × ' + height,
+      async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/');
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page
+          .locator('#work article')
+          .evaluateAll((articles) =>
+            articles.map((article) => ({
+              height: article.getBoundingClientRect().height,
+              x: article.querySelector('.media')!.getBoundingClientRect().left,
+              width: article.querySelector('.media')!.getBoundingClientRect()
+                .width,
+              position: getComputedStyle(article).position,
+            })),
+          );
+        expect(rows).toHaveLength(7);
+        for (const row of rows) {
+          expect(Math.abs(row.height - height)).toBeLessThanOrEqual(2);
+          expect(Math.abs(row.x - width * 0.05)).toBeLessThanOrEqual(2);
+          expect(Math.abs(row.width - width * 0.9)).toBeLessThanOrEqual(2);
+          expect(row.position).toBe('static');
+        }
+        await expect(page.locator('#work nav')).toBeHidden();
+      },
+    );
+  }
+
+  for (const [slug, nameSize] of [
+    ['88win', 242],
+    ['sss', 270],
+  ] as const) {
+    test(slug + ' block geometry at 820 × 1180', async ({ page }) => {
+      await page.goto('/#work-' + slug);
+      await page.evaluate(() => document.fonts.ready);
+      const block = page.locator('#work-' + slug);
+      const values = await block.evaluate((article) => {
+        const box = (selector: string) =>
+          article.querySelector(selector)!.getBoundingClientRect();
+        const css = (selector: string) =>
+          getComputedStyle(article.querySelector(selector)!);
+        const style = getComputedStyle(article);
+        const title = box('h2');
+        const card = box('.media');
+        const name = box('.name');
+        const summary = box('.description p');
+        const action = box('.action');
+        return {
+          topPadding: parseFloat(style.paddingTop),
+          bottomPadding: parseFloat(style.paddingBottom),
+          sidePadding: parseFloat(style.paddingLeft),
+          titleSize: parseFloat(css('h2').fontSize),
+          titleGap: card.top - title.bottom,
+          cardWidth: card.width,
+          cardHeight: card.height,
+          radius: parseFloat(css('.media').borderRadius),
+          nameGap: name.top - card.bottom,
+          nameSize: parseFloat(css('.name').fontSize),
+          nameLineHeight: name.height,
+          summaryGap: summary.top - name.bottom,
+          summarySize: parseFloat(css('.description p').fontSize),
+          summaryLineHeight: parseFloat(css('.description p').lineHeight),
+          actionGap: action.top - summary.bottom,
+          actionHeight: action.height,
+          actionSize: parseFloat(css('.action').fontSize),
+          actionPadding: parseFloat(css('.action').paddingLeft),
+          centreOffset:
+            (title.top + action.bottom) / 2 -
+            (article.getBoundingClientRect().top + (1180 + 110 - 48) / 2),
+        };
+      });
+      const expected = {
+        topPadding: 110,
+        bottomPadding: 48,
+        sidePadding: 41,
+        titleSize: nameSize,
+        titleGap: 48,
+        cardWidth: 738,
+        cardHeight: (738 * 768) / 1520,
+        radius: 20,
+        nameGap: 56,
+        nameSize: 36,
+        nameLineHeight: 36 * 1.35,
+        summaryGap: 14,
+        summarySize: 22,
+        summaryLineHeight: 22 * 1.75,
+        actionGap: 36,
+        actionHeight: 64,
+        actionSize: 22,
+        actionPadding: 34,
+        centreOffset: 0,
+      };
+      for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
+        expect(Math.abs(values[key] - expected[key]), key).toBeLessThanOrEqual(
+          2,
+        );
+      }
+    });
+  }
+
+  for (const section of ['hero', 'sss', 'about', 'contact'] as const) {
+    test(
+      'rotation preserves ' + section + ' in both directions',
+      async ({ page }) => {
+        await page.goto(section === 'sss' ? '/#work-sss' : '/');
+        const header = page.locator('.site-header');
+        const work = page.locator('#work-sss');
+        const active = page.locator('#work article:not([inert])');
+        if (section === 'about')
+          await header.locator('a[href="/#about"]').click();
+        if (section === 'contact')
+          await header
+            .getByRole('link', { name: 'Contact', exact: true })
+            .click();
+
+        const assertSection = async (pinned: boolean) => {
+          if (section === 'hero') {
+            await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+            await expect(page.locator('work-fan')).not.toHaveAttribute('inert');
+            await expect(page.locator('.fan-arrow--next')).toBeInViewport();
+          } else if (section === 'sss') {
+            if (pinned) {
+              await expect(active).toHaveCount(1);
+              await expect(active).toHaveId('work-sss');
+              await expect
+                .poll(() => page.evaluate(() => scrollY / (1.15 * innerHeight)))
+                .toBeCloseTo(4.17, 2);
+            } else {
+              await expect
+                .poll(async () => Math.abs((await work.boundingBox())!.y))
+                .toBeLessThanOrEqual(2);
+              await expect(active).toHaveCount(7);
+              await expect(work.locator('.media')).toHaveCSS(
+                'transform',
+                'none',
+              );
+              await expect(work.locator('.media')).toHaveCSS(
+                'visibility',
+                'visible',
+              );
+            }
+            await expect(header).toHaveAttribute('data-stage-tone', 'sss');
+          } else if (section === 'about') {
+            await expect(
+              page.locator('#about .eyebrow').first(),
+            ).toBeInViewport();
+            await expect(header).not.toHaveAttribute('data-stage-tone');
+          } else {
+            await expect(page.locator('.back-to-top')).toBeInViewport();
+            await expect
+              .poll(() =>
+                page.evaluate(
+                  () =>
+                    document.documentElement.scrollHeight -
+                    (scrollY + innerHeight),
+                ),
+              )
+              .toBeLessThanOrEqual(2);
+            await expect(header).not.toHaveAttribute('data-stage-tone');
+          }
+        };
+
+        await assertSection(false);
+        await page.setViewportSize(landscape);
+        await assertSection(true);
+        await page.setViewportSize(portrait);
+        await assertSection(false);
+      },
+    );
+  }
+
+  test('block links, header and playback use phone behaviour', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const header = page.locator('.site-header');
+    const first = page.locator('#work-88win');
+    await page.locator('.fan-cue').click();
+    await expect(page).toHaveURL('/#work');
+    await expect
+      .poll(async () => Math.abs((await first.boundingBox())!.y))
+      .toBeLessThanOrEqual(2);
+    await expect(header).toHaveAttribute('data-stage-tone', '88win');
+    await expect(header).toHaveCSS('backdrop-filter', 'blur(12px)');
+    await expect(header).toHaveCSS(
+      'background-color',
+      'color(srgb 0.0392157 0.415686 0.74902 / 0.85)',
+    );
+    const video = first.locator('video');
+    await expect(video.locator('source')).toHaveAttribute('src', /88win/);
+    await expect(video).toHaveJSProperty('loop', false);
+    await header.getByRole('link', { name: 'Contact', exact: true }).click();
+    await expect(page.locator('.back-to-top')).toBeInViewport();
+    await page.locator('.back-to-top').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+    await page.goto('/work/sss/');
+    await page.locator('.case-hero .back-link').click();
+    await expect(page).toHaveURL('/#work-sss');
+    await expect
+      .poll(async () =>
+        Math.abs((await page.locator('#work-sss').boundingBox())!.y),
+      )
+      .toBeLessThanOrEqual(2);
+  });
+
+  test('axe in the hero and on the first block', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const target of ['.hero', '#work-88win']) {
+      await page
+        .locator(target)
+        .evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+      const result = await new AxeBuilder({ page })
+        .include('.site-header')
+        .include(target)
+        .analyze();
+      expect(
+        result.violations.filter(
+          ({ impact }) => impact === 'critical' || impact === 'serious',
+        ),
+      ).toEqual([]);
+    }
+  });
+});
+
+test.describe('desktop stage', () => {
+  test.use({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+  test('seven holds, one active link, sizes and colours', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const order = await page
+      .locator('[data-fan-card]')
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute('href')));
+    expect(order).toEqual(slugs.map((slug) => '/work/' + slug + '/'));
+    for (const [i, id] of slugs.entries()) {
+      await page.evaluate(
+        (i) => scrollTo({ top: 1080 * 1.15 * (i + 1.17), behavior: 'instant' }),
+        i,
+      );
+      const active = page.locator('#work article:not([inert])');
+      await expect(active).toHaveId('work-' + id);
+      await expect(page.locator('#work nav [aria-current]')).toHaveAttribute(
+        'href',
+        '#work-' + id,
+      );
+      await expect(page.locator('.site-header')).toHaveAttribute(
+        'data-stage-tone',
+        id,
+      );
+      await expect(page.locator('#work .media:visible')).toHaveCount(1);
+      const metrics = await active.evaluate((node) => {
+        const rect = (sel: string) =>
+          node.querySelector(sel)!.getBoundingClientRect();
+        const title = rect('h2'),
+          card = rect('.media'),
+          desc = rect('.description'),
+          button = rect('.action');
+        const index = document
+          .querySelector('#work nav')!
+          .getBoundingClientRect();
+        const style = getComputedStyle(node);
+        const fill = style.getPropertyValue('--stage-bg').trim();
+        return {
+          fill,
+          background: getComputedStyle(node.querySelector('.panel')!)
+            .backgroundColor,
+          sizes: [
+            card.x,
+            card.y,
+            card.width,
+            card.height,
+            title.height,
+            title.y,
+            desc.x,
+            desc.width,
+            desc.bottom,
+            button.width,
+            button.height,
+            button.right,
+            button.bottom,
+            index.right,
+            index.y,
+            index.height,
+          ],
+        };
+      });
+      const color = await page.evaluate((value) => {
+        const el = document.createElement('span');
+        el.style.color = value;
+        document.body.append(el);
+        const color = getComputedStyle(el).color;
+        el.remove();
+        return color;
+      }, metrics.fill);
+      expect(metrics.background).toBe(color);
+      console.info(id, JSON.stringify(metrics));
+      const expected = [
+        460,
+        379.2,
+        1000,
+        505.3,
+        i === 2 ? 442.2 : 470,
+        i === 2 ? 52 : 31.4,
+        96,
+        340,
+        996,
+        120,
+        60,
+        1824,
+        996,
+        1824,
+        529.6,
+        280,
+      ];
+      expected.forEach((n, j) =>
+        expect(
+          Math.abs(metrics.sizes[j]! - n),
+          id + ' metric ' + j,
+        ).toBeLessThanOrEqual(2),
+      );
+    }
+  });
+
+  test('mid-change uses one curved clip and two cards, pauses video', async ({
+    page,
+  }) => {
+    await page.goto('/#work');
+    await expect(page.locator('#work-88win .media')).toBeVisible();
+    await page.evaluate(() =>
+      scrollTo({ top: 1080 * 1.15 * 1.67, behavior: 'instant' }),
+    );
+    await expect(page.locator('#work .media:visible')).toHaveCount(2);
+    await expect(page.locator('#work-88win .panel')).toHaveCSS(
+      'clip-path',
+      'none',
+    );
+    await expect(page.locator('#work-hwa-fong .panel')).toHaveCSS(
+      'clip-path',
+      /^path\(.*C/,
+    );
+    await expect(page.locator('#work [data-state="playing"]')).toHaveCount(0);
+    await expect(page.locator('#work article:not([inert])')).toHaveCount(0);
+  });
+
+  test('long jumps only paint the endpoints, adjacent index links animate', async ({
+    page,
+  }) => {
+    await page.goto('/#work-huifa');
+    await expect(page.locator('#work article:not([inert])')).toHaveId(
+      'work-huifa',
+    );
+    await page.evaluate(() => {
+      const sample = () => {
+        const ids = [...document.querySelectorAll('#work article')]
+          .filter((a) => getComputedStyle(a).visibility === 'visible')
+          .map((a) => a.id);
+        const root = document.documentElement;
+        const seen = new Set([
+          ...(root.dataset.painted || '').split(' ').filter(Boolean),
+          ...ids,
+        ]);
+        root.dataset.painted = [...seen].join(' ');
+        if (!seen.has('work-88win')) requestAnimationFrame(sample);
+      };
+      sample();
+    });
+    await page.locator('.site-header a[href="/#work"]').click();
+    await expect(page.locator('#work article:not([inert])')).toHaveId(
+      'work-88win',
+    );
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-painted',
+      'work-huifa work-88win',
+    );
+    await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+    const next = page.locator('#work nav a').nth(1);
+    const start = await page.evaluate(() => scrollY);
+    await next.focus();
+    expect(await page.evaluate(() => scrollY)).toBe(start);
+    await next.press('Enter');
+    await expect(page.locator('#work .media:visible')).toHaveCount(2);
+    await expect(page.locator('#work article:not([inert])')).toHaveId(
+      'work-hwa-fong',
+    );
+    await page.locator('.site-header a[href="#contact"]').click();
+    await expect(page.locator('#contact')).toBeInViewport();
+    await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+    await page.locator('a[href="#top"]').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('a late load keeps the new hold and only requests the starting still before scrolling', async ({
+    page,
+  }) => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    // The first fan image is eager, so it holds load without blocking scripts.
+    await page.route('**/*fan-card-desktop*', async (route) => {
+      await promise;
+      await route.continue();
+    });
+    await page.goto('/#work-sss', { waitUntil: 'domcontentloaded' });
+    const active = page.locator('#work article:not([inert])');
+    await expect(active).toHaveId('work-sss');
+    const stills = await page
+      .locator(
+        '#work picture source[media="(width >= 48rem) and (orientation: landscape)"][sizes]',
+      )
+      .evaluateAll((nodes) =>
+        nodes.map((node) =>
+          (node as HTMLSourceElement).srcset.split(',').map((candidate) => {
+            const [src, width] = candidate.trim().split(' ');
+            return { url: new URL(src!, location.href).href, width };
+          }),
+        ),
+      );
+    const sss = stills[3]!.find(({ width }) => width === '1000w')!;
+    await expect.poll(() => requests.includes(sss.url)).toBe(true);
+    expect(stills.flat().filter(({ url }) => requests.includes(url))).toEqual([
+      sss,
+    ]);
+    await page.evaluate(() => scrollTo(0, innerHeight * 1.15 * 5.17));
+    await expect(active).toHaveId('work-amd');
+    expect(await page.evaluate(() => document.readyState)).toBe('interactive');
+    resolve();
+    await page.waitForLoadState('load');
+    await page.evaluate(
+      () => new Promise<void>((done) => requestAnimationFrame(() => done())),
+    );
+    await expect(active).toHaveId('work-amd');
+    await expect
+      .poll(() =>
+        page
+          .locator('#work-sss img')
+          .evaluate((img: HTMLImageElement) => img.currentSrc),
+      )
+      .toBe(sss.url);
+    await expect(active.locator('.media')).toHaveCSS('width', '1000px');
+  });
+
+  test('reload and browser Back prefer the actual hold over the URL', async ({
+    page,
+  }) => {
+    await page.goto('/#work-88win');
+    const active = page.locator('#work article:not([inert])');
+    await expect(active).toHaveId('work-88win');
+    await page.evaluate(() => scrollTo(0, innerHeight * 1.15 * 4.17));
+    await expect(active).toHaveId('work-sss');
+    const y = await page.evaluate(() => scrollY);
+    await page.reload();
+    await expect(active).toHaveId('work-sss');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await active.locator('.media').click();
+    await expect(page).toHaveURL('/work/sss/');
+    await page.goBack();
+    await expect(page).toHaveURL('/#work-88win');
+    await expect(active).toHaveId('work-sss');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  });
+
+  test('first frames show the returning card while stage JS is delayed', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'CPU throttling requires CDP.');
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.goto('/work/sss/');
+    // The outgoing case must have a composited frame to start a transition.
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    await page.addInitScript(() => {
+      const sample = () => {
+        const root = document.documentElement;
+        const hero = document.querySelector('.phone-copy');
+        if (
+          hero &&
+          getComputedStyle(hero).visibility === 'visible' &&
+          getComputedStyle(hero).opacity !== '0'
+        )
+          root.dataset.heroFlash = '';
+        const media = document.querySelector('#work-sss .media');
+        if (media) {
+          const style = getComputedStyle(media);
+          if (
+            style.visibility === 'visible' &&
+            style.viewTransitionName === 'case-media'
+          )
+            root.dataset.returnName = style.viewTransitionName;
+        }
+        if (!customElements.get('work-stage')) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route('**/*.js', async (route) => {
+      await promise;
+      await route.continue();
+    });
+    await page.locator('.case-hero .back-link').click({ noWaitAfter: true });
+    const root = page.locator('html');
+    await expect(page.locator('#work-sss[data-preview] .media')).toBeVisible();
+    await expect(root).toHaveAttribute('data-return-name', 'case-media');
+    resolve();
+    await page.waitForLoadState('load');
+    await expect(page.locator('#work article:not([inert])')).toHaveId(
+      'work-sss',
+    );
+    await expect(root).not.toHaveAttribute('data-hero-flash');
+  });
+
+  test('direct link, reload, case back links and the revised Next chain', async ({
+    page,
+  }) => {
+    await page.goto('/#work-jhanyu');
+    const current = page.locator('#work article:not([inert])');
+    await expect(current).toHaveId('work-jhanyu');
+    await page.reload();
+    await expect(current).toHaveId('work-jhanyu');
+    const button = await current.locator('.action').boundingBox();
+    await page.mouse.click(
+      button!.x + button!.width / 2,
+      button!.y + button!.height / 2,
+    );
+    await expect(page).toHaveURL('/work/jhanyu/');
+    await expect(page.locator('.case-hero .case-eyebrow')).toHaveText(
+      'CASE STUDY 06 · 企業網站',
+    );
+    await expect(page.locator('.back-link[href="/#work-jhanyu"]')).toHaveCount(
+      2,
+    );
+    await expect(
+      page.locator('.next-project a[href="/work/huifa/"]'),
+    ).toHaveCount(1);
+    await page.locator('.case-hero .back-link').click();
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveId('work-jhanyu');
+    for (const [slug, n, next] of [
+      ['amd', '05', 'jhanyu'],
+      ['huifa', '07', '88win'],
+    ]) {
+      await page.goto('/work/' + slug + '/');
+      await expect(page.locator('.case-hero .case-eyebrow')).toHaveText(
+        'CASE STUDY ' + n + ' · 企業網站',
+      );
+      await expect(
+        page.locator('.next-project a[href="/work/' + next + '/"]'),
+      ).toHaveCount(1);
+    }
+  });
+
+  test('About covers the final wave on direct jumps from every work', async ({
+    page,
+  }) => {
+    for (const id of slugs) {
+      await page.goto('/#work-' + id);
+      await expect(page.locator('#work article:not([inert])')).toHaveId(
+        'work-' + id,
+      );
+      await page.locator('.site-header a[href="/#about"]').click();
+      await expect(page.locator('#about-heading')).toBeInViewport();
+      await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+      await expect(page.locator('#work article:visible')).toHaveCount(0);
+      await expect(page.locator('.about-wave')).toBeHidden();
+      await expect(page.locator('.site-header')).not.toHaveAttribute(
+        'data-stage-tone',
+      );
+      await expect
+        .poll(() =>
+          page
+            .locator('footer')
+            .evaluate((footer) =>
+              Math.abs(innerHeight - footer.getBoundingClientRect().bottom),
+            ),
+        )
+        .toBeLessThan(1);
+    }
+  });
+
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 950],
+    [1024, 768],
+    [2560, 1440],
+  ] as const) {
+    test(`work layout and glyph clearance at ${width} × ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/#work-88win');
+      await page.evaluate(() => document.fonts.ready);
+      for (const [i, slug] of slugs.entries()) {
+        await page.evaluate(
+          (index) =>
+            scrollTo({
+              top: innerHeight * 1.15 * (index + 1.17),
+              behavior: 'instant',
+            }),
+          i,
+        );
+        const active = page.locator('#work article:not([inert])');
+        await expect(active).toHaveId('work-' + slug);
+        const result = await active.evaluate((article) => {
+          const rect = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect();
+          const card = article.querySelector('.media')!.getBoundingClientRect(),
+            index = rect('#work nav');
+          // The line box extends above the ink. Measure each capital from
+          // its actual baseline, including the overshoot on curved glyphs.
+          const context = document.createElement('canvas').getContext('2d')!;
+          const inkTop = Math.min(
+            ...[...article.querySelectorAll('.letter')].map((letter) => {
+              const style = getComputedStyle(letter);
+              context.font =
+                style.fontWeight +
+                ' ' +
+                style.fontSize +
+                ' ' +
+                style.fontFamily;
+              const baseline = document.createElement('span');
+              baseline.style.display = 'inline-block';
+              letter.append(baseline);
+              const y = baseline.getBoundingClientRect().top;
+              baseline.remove();
+              return (
+                y -
+                context.measureText(letter.textContent!).actualBoundingBoxAscent
+              );
+            }),
+          );
+          return {
+            size: [card.width, card.height],
+            clearance:
+              inkTop -
+              Math.max(
+                rect('.site-header .brand svg').bottom,
+                rect('.site-header nav').bottom,
+              ),
+            layout: [
+              document.documentElement.scrollWidth <= innerWidth,
+              card.left >
+                article.querySelector('.description')!.getBoundingClientRect()
+                  .right,
+              card.right < index.left,
+              index.bottom <
+                article.querySelector('.action')!.getBoundingClientRect().top,
+            ],
+          };
+        });
+        console.info(width, height, slug, result);
+        expect(result.layout).toEqual([true, true, true, true]);
+        expect(result.clearance, slug).toBeGreaterThan(0);
+      }
+    });
+  }
+
+  test('only the active work and its neighbour load after window load', async ({
+    page,
+  }) => {
+    await page.goto('/#work-sss');
+    await expect(page.locator('#work video source[src]')).toHaveCount(2);
+    expect(
+      await page
+        .locator('#work video source[src]')
+        .evaluateAll((nodes) => nodes.map((n) => n.closest('article')!.id)),
+    ).toEqual(['work-sss', 'work-amd']);
+  });
+
+  test('axe at rest in the hero, dark and light works and About', async ({
+    page,
+  }) => {
+    for (const hash of ['', '#work-88win', '#work-fitzone', '#about']) {
+      await page.goto('/' + hash);
+      if (hash.startsWith('#work'))
+        await expect(page.locator('#work article:not([inert])')).toHaveId(
+          hash.slice(1),
+        );
+      if (hash === '#about')
+        await expect(page.locator('#about-heading')).toBeInViewport();
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(850);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]),
+        hash,
+      ).toEqual([]);
+    }
+  });
+});

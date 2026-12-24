@@ -1,0 +1,471 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { getOrderedProjects } from '../../lib/project-content';
+
+const desktop = import.meta.glob<ImageMetadata>(
+  '../../assets/projects/*/fan-card-desktop.jpg',
+  { eager: true, import: 'default' },
+);
+const works = await Promise.all(
+  (await getOrderedProjects()).map(async ({ id, data }) => {
+    const { fan, nameZh, card, order } = data;
+    const media =
+      card.media.kind === 'composite' ? card.media.desktop : card.media;
+    const image = desktop[`../../assets/projects/${id}/fan-card-desktop.jpg`];
+    if (!image || media.kind !== 'video')
+      throw new Error(`Missing stage media for ${id}`);
+    const still = await getImage({
+      src: image,
+      format: 'avif',
+      widths: [1000, 1520],
+      quality: order === 1 ? 70 : 58,
+    });
+    const phone = await getImage({
+      src: fan.image,
+      format: 'avif',
+      width: 600,
+      quality: order === 1 ? 50 : 38,
+    });
+    const portraitFallback = await getImage({
+      src: image,
+      format: 'jpg',
+      widths: [760, 1520],
+    });
+    return { id, fan, nameZh, card, media, still, phone, portraitFallback };
+  }),
+);
+---
+
+<section id="work" aria-label="SELECTED WORK">
+  {works.map(
+    ({ id, fan, nameZh, card, media, still, phone, portraitFallback }) => (
+      <article id={`work-${id}`} data-stage-tone={id} data-vt-slug={id}>
+        <div class="panel">
+          <h2 class="fan-title" lang="en">
+            <span class="visually-hidden">{fan.title}</span>
+            <span aria-hidden="true">
+              {Array.from(fan.title, (letter) => (
+                <span class="letter">{letter}</span>
+              ))}
+            </span>
+          </h2>
+          <div class="description">
+            <b class="name">{nameZh}</b>
+            <p>{card.stageSummary}</p>
+          </div>
+          <b class="action" aria-hidden="true">
+            看作品
+          </b>
+        </div>
+        <a href={`/work/${id}/`} aria-label={`看作品：${fan.title} ${nameZh}`}>
+          <loop-video
+            class="media"
+            data-playback="stage"
+            data-vt-media
+            data-state="idle"
+            aria-hidden="true"
+          >
+            <picture>
+              <!-- All pinned cards intersect the viewport. Keep the real sources
+                 available to normal-flow blocks, including no-script visits. -->
+              <source
+                data-placeholder
+                media="(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)"
+                srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              />
+              <source
+                media="(width >= 48rem) and (orientation: landscape)"
+                srcset={still.srcSet.attribute}
+                sizes="auto, min(1000px, 100vw - 48px)"
+                type="image/avif"
+              />
+              <source
+                media="(width >= 40rem) and (orientation: portrait)"
+                srcset={still.srcSet.attribute}
+                sizes="90vw"
+                type="image/avif"
+              />
+              <source
+                media="(width >= 40rem) and (orientation: portrait)"
+                srcset={portraitFallback.srcSet.attribute}
+                sizes="90vw"
+                type="image/jpeg"
+              />
+              <source srcset={phone.src} type="image/avif" />
+              <img
+                src={fan.image.src}
+                width="1520"
+                height="768"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <video muted playsinline preload="none" aria-hidden="true">
+              <source data-src={media.src} type="video/mp4" />
+            </video>
+          </loop-video>
+        </a>
+      </article>
+    ),
+  )}
+  <nav aria-label="作品索引">
+    {works.map(({ id, fan }) => (
+      <a class="label" href={`#work-${id}`}>
+        {fan.title}
+      </a>
+    ))}
+  </nav>
+</section>
+
+<script src="../../elements/loop-video.ts"></script>
+
+<style>
+  #work,
+  article {
+    scroll-margin-top: 0;
+  }
+
+  article {
+    background: var(--stage-bg);
+    color: var(--stage-on);
+    padding-block: 96px var(--space-10);
+    padding-inline: max(var(--space-6), (100% - 1000px) / 2);
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  article > a {
+    min-width: 0;
+    grid-area: 2 / 1 / 5;
+    display: grid;
+    grid-template-rows: subgrid;
+    position: relative;
+  }
+
+  .panel {
+    display: contents;
+  }
+
+  /* Advances in em of the separate uppercase Instrument Sans 700 letters,
+     including tracking. CSS can fit the same names without scripting. */
+  #work-88win {
+    --advance: 3.047;
+  }
+
+  #work-hwa-fong {
+    --advance: 2.742;
+  }
+
+  #work-fitzone {
+    --advance: 3.98;
+  }
+
+  #work-sss {
+    --advance: 1.821;
+  }
+
+  #work-amd {
+    --advance: 2.251;
+  }
+
+  #work-jhanyu {
+    --advance: 3.731;
+  }
+
+  #work-huifa {
+    --advance: 2.775;
+  }
+
+  h2,
+  nav {
+    font-family: var(--font-family-display);
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font-size: min(170px, 100cqi / var(--advance));
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+
+  /* Keep the two Chinese labels in the 700 subset built for b. */
+  b,
+  .fan-title {
+    font-weight: 700;
+  }
+
+  .letter {
+    display: inline-block;
+  }
+
+  .media {
+    position: relative;
+    display: block;
+    margin-block: var(--space-8) var(--space-10);
+    aspect-ratio: 1520/768;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  picture,
+  img,
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  video {
+    opacity: 0;
+    transition: opacity 250ms;
+  }
+
+  .media:is([data-state='playing'], [data-state='ended']) video {
+    opacity: 1;
+  }
+
+  .description {
+    grid-area: 3 / 1;
+    font-family: var(--font-family-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.75;
+  }
+
+  .name {
+    display: block;
+    font-size: 22px;
+    line-height: 1.35;
+    margin-block-end: var(--space-2-5);
+  }
+
+  .action {
+    grid-area: 4 / 1;
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    margin-block-start: var(--space-6);
+    padding-inline: var(--space-6);
+    height: 48px;
+    border-radius: var(--radius-pill);
+    color: var(--stage-bg);
+    background: var(--stage-on);
+    font-family: var(--font-family-body);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  a:focus-visible {
+    outline-color: var(--stage-on);
+  }
+
+  nav {
+    display: none;
+  }
+
+  @media (width >= 40rem) and (orientation: portrait) {
+    article {
+      --portrait-unit: calc(max(100svh, 125vw) / 1180);
+
+      padding-block: max(96px, 110 * var(--portrait-unit))
+        calc(48 * var(--portrait-unit));
+      padding-inline: var(--layout-page-gutter);
+    }
+
+    h2 {
+      font-size: min(270 * var(--portrait-unit), 100cqi / var(--advance));
+    }
+
+    .media {
+      width: 90vw;
+      margin-block: calc(48 * var(--portrait-unit))
+        calc(56 * var(--portrait-unit));
+      border-radius: calc(20 * var(--portrait-unit));
+    }
+
+    .name {
+      font-size: calc(36 * var(--portrait-unit));
+      margin-block-end: calc(14 * var(--portrait-unit));
+    }
+
+    .description,
+    .action {
+      font-size: max(16px, 22 * var(--portrait-unit));
+    }
+
+    .action {
+      margin-block-start: calc(36 * var(--portrait-unit));
+      padding-inline: calc(34 * var(--portrait-unit));
+      height: max(48px, 64 * var(--portrait-unit));
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) {
+    h2 {
+      font-size: min(300px, 100cqi / var(--advance));
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    #work {
+      --side: calc(96 * var(--s));
+      --bottom: calc(84 * var(--s));
+
+      /* Reserve the pill, 8px of air and the full pointer lift. From the
+         card centre to the highest ink: half a card + 0.61em at 470/1000. */
+      --clearance: calc(
+        var(--nav-height) - var(--space-5) + 8px + 6 * var(--s)
+      );
+      --card-width: min(
+        1000 * var(--s),
+        (58.5svh - var(--clearance)) / (384 / 1520 + 0.61 * 0.47)
+      );
+      --card-top: calc(58.5svh - var(--card-width) * 384 / 1520);
+
+      pointer-events: none;
+    }
+
+    #work,
+    article,
+    article > a,
+    .panel {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      padding: 0;
+      container-type: normal;
+    }
+
+    article {
+      background: transparent;
+      visibility: hidden;
+    }
+
+    article[data-preview] {
+      visibility: visible;
+    }
+
+    .panel {
+      z-index: 2;
+      background: var(--stage-bg);
+    }
+
+    h2 {
+      --size: min(
+        (100vw - 160 * var(--s)) / var(--advance),
+        0.47 * var(--card-width),
+        46svh
+      );
+
+      position: absolute;
+      top: calc(var(--card-top) - 0.74 * var(--size));
+      width: 100%;
+      font-size: var(--size);
+      text-align: center;
+    }
+
+    .media {
+      position: absolute;
+      top: var(--card-top);
+      left: calc((100% - var(--card-width)) / 2);
+      z-index: 4;
+      width: var(--card-width);
+      margin: 0;
+      border-radius: calc(20 * var(--s));
+      box-shadow:
+        0 calc(36 * var(--s)) calc(80 * var(--s)) calc(-16 * var(--s))
+          rgb(10 14 30 / 42%),
+        0 calc(4 * var(--s)) calc(14 * var(--s)) rgb(10 14 30 / 14%);
+    }
+
+    .description {
+      position: absolute;
+      left: var(--side);
+      bottom: var(--bottom);
+      width: calc(340 * var(--s));
+      font-size: max(14px, 19 * var(--s));
+    }
+
+    .name {
+      font-size: max(18px, 28 * var(--s));
+      margin-block-end: calc(14 * var(--s));
+    }
+
+    /* The label is clipped with the panel. The same link as the media
+       covers its three full-width characters and inline padding. */
+    .action,
+    article > a::after {
+      position: absolute;
+      right: var(--side);
+      bottom: var(--bottom);
+      font-size: max(15px, 20 * var(--s));
+      padding-inline: calc(30 * var(--s));
+      height: max(44px, 60 * var(--s));
+    }
+
+    article > a::after {
+      content: '';
+      width: calc(3em + 60 * var(--s));
+      z-index: 4;
+      border-radius: var(--radius-pill);
+    }
+
+    article:not([inert]) .media,
+    article:not([inert]) > a::after,
+    nav {
+      pointer-events: auto;
+    }
+
+    :where(article > a):focus-visible {
+      outline: none;
+    }
+
+    article > a:focus-visible::after {
+      outline: var(--focus-ring-width) solid var(--stage-on);
+      outline-offset: var(--space-1);
+    }
+
+    nav {
+      position: absolute;
+      display: grid;
+      top: 62svh;
+      right: var(--side);
+      z-index: 5;
+      transform: translateY(-50%);
+      color: var(--stage-on);
+      visibility: hidden;
+      text-align: right;
+    }
+
+    .label {
+      font-weight: 600;
+    }
+
+    nav a {
+      font-size: max(13px, 18 * var(--s));
+      opacity: 0.88;
+      line-height: max(28px, 40 * var(--s));
+    }
+
+    nav a[aria-current] {
+      font-size: max(15px, 24 * var(--s));
+      opacity: 1;
+    }
+  }
+</style>

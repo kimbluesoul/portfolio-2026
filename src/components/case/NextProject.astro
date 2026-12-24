@@ -22,7 +22,11 @@ const metaParts = next.data.next.meta.split(/\s*·\s*/u);
   {/* 360:1590 / 476:1929: back link | divider | eyebrow + counter, left-aligned. */}
   <div class="next-topline">
     <reveal-on-view>
-      <a class="back-link" href="/#work" data-reveal-item>
+      <a
+        class="back-link"
+        href={`/#work-${Astro.params.slug}`}
+        data-reveal-item
+      >
         ← 所有作品
       </a>
       <span class="next-divider" aria-hidden="true" data-reveal-item></span>

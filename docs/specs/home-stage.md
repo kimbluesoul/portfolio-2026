@@ -12,10 +12,18 @@ There is no Figma frame. The approved prototype is the visual source: maths in [
 3. **Work order: JHANYU and HUIFA swap** → 05 AMD, 06 JHANYU, 07 HUIFA, so two blues never follow each other.
 4. **Introduction, contact and resume stay.** The whole About section (heading, three paragraphs, Tools, Skills, 「View Resume」) and the whole footer (Email, LinkedIn, VIEW RESUME, BACK TO TOP) stay exactly as on `main`, as do the header links Work / About / Contact. The prototype's last screen was only a placeholder and is not built.
 
+## Product Owner answers during review (2026-12-24, PR #181)
+1. **Low windows:** card and name shrink together so the name always stays clear of the header. 1920 × 1080 keeps the numbers below.
+2. **Tall windows:** when the screen is taller than About plus footer, the extra height goes below About's content, so the footer ends at the bottom of the screen.
+3. **Phone and portrait tablet:** a jump to About shows the light header at once. Below 64rem About gets extra white space above it (28 px on phones, 48 px from 48rem) so its eyebrow clears the header.
+4. **HUIFA → About:** the wave is white (`--color-bg-surface`), one surface with About.
+5. **Hero tilt:** the hero's centre card tilts with the pointer, as in the prototype. This was missing from the first version of this sheet.
+6. **Portrait tablet:** a tablet held upright uses the phone layout, enlarged: phone hero and colour blocks, no stage. See 「Portrait tablet」.
+
 ## Scope
 - **In:** Home between the hero and About; the way the desktop fan leaves the hero; the header's look over the stage; the work order; where the case pages' 「← 所有作品」 links land.
 - **Removed from Home:** the 88Win featured card, the two-column card grid, and their tags. The tags stay in the content files.
-- **Unchanged:** the hero at scroll 0 at every width (type, fan, arrows, caption, ambient layer), the phone hero, About, footer, every case page's layout, Resume, 404.
+- **Unchanged:** the hero at scroll 0 at every width (type, fan, arrows, caption, ambient layer), except the pointer tilt of the centre card at 48rem and up, the phone hero, About, footer, every case page's layout, Resume, 404.
 - **Out of scope:** Figma, a big signature at the end (direction B), any effect on case pages.
 
 ## One markup, two presentations
@@ -23,8 +31,8 @@ There is no Figma frame. The approved prototype is the visual source: maths in [
 
 | Presentation | When |
 |---|---|
-| **Blocks** (base CSS) | Below 48rem; and at any width without JavaScript or with reduced motion |
-| **Stage** (enhancement) | 48rem and up, JavaScript on, no reduced motion |
+| **Blocks** (base CSS) | Phones and portrait tablets; and at any width without JavaScript or with reduced motion |
+| **Stage** (enhancement) | 48rem and up in landscape, JavaScript on, no reduced motion |
 
 ### Copy (`card.stageSummary`, verbatim from the approved prototype)
 | Slug | Text |
@@ -70,8 +78,8 @@ All scroll distances use `step = 1.15 × 100svh`. `pos` is the one source of sta
 | Text | Stays in place; the wave uncovers it. The incoming name's letters rise `170 s` → 0 one after another: letter `j` uses `ease(clamp((f − 0.25 − 0.035 j) / 0.5, 0, 1))`. The outgoing name moves up `90 s × f` |
 | Cards | With `d` = work index − `pos`: rotation `−13° × d`; centre x = `0.5 vw + (−24 s when d > 0, +26 s when d < 0) × abs(d)`; centre y = `0.585 vh + d × g`, `g` = half card height + `0.5 vh` + `120 s` for `d > 0`, and `0.585 vh` + half card height + `0.16` × card width for `d < 0`. A later card is in front. When a work stands still no other card is visible |
 | Hero → 88Win (`pos` −1 → 0) | `h = ease(pos + 1)` blends every fan card from its hero pose to its stage pose (position, rotation, size 760 → 1000), while 88Win's blue rises over the hero. If another work is in the fan's centre, the fan turns back to 88Win on the way (its index × `1 − h`, the shorter way round). Arrows and keys do nothing while `h > 0` |
-| Pointer (hover-capable, fine pointer only) | The centre card tilts up to 9° sideways and 7° up / down (perspective 1500 px) and the name shifts up to 10 px / 6 px the other way; both follow the pointer with 0.08 per 60 Hz frame. Never while `abs(d) > 0.6` |
-| HUIFA → About | After HUIFA's hold the stage stays pinned while **today's About section** scrolls up over it at normal scroll speed. About's top edge is the same wave (`A` = `26 s`, background colour of the page), so the light colour returns like every other colour did. Then the page scrolls normally to the footer. No blank screen in between |
+| Pointer (hover-capable, fine pointer only) | The centre card tilts up to 9° sideways and 7° up / down (perspective 1500 px) and the name shifts up to 10 px / 6 px the other way; both follow the pointer with 0.08 per 60 Hz frame. Never while `abs(d) > 0.6`. **Hero too (PO 2026-12-24):** the fan's centre card, whichever work it is, tilts by the same rule from scroll 0 and through the change into 88Win, without a jump at the hand-over. The pointer's place in the whole window counts, not only over the card. The other fan cards, the hero text and the caption do not move. Touch input never tilts |
+| HUIFA → About | After HUIFA's hold the stage stays pinned while **today's About section** scrolls up over it at normal scroll speed. About's top edge is the same wave (`A` = `26 s`, white like About: `--color-bg-surface`), so the light colour returns like every other colour did. Then the page scrolls normally to the footer. No blank screen in between |
 
 Length: the pinned part lasts `7 × step + 0.34 × step`, then one more screen height while About covers it.
 
@@ -111,6 +119,59 @@ Each article is one colour block, at least `100svh` high, full width, no gap bet
 
 No index on phones. The same block layout serves wider screens without JavaScript or with reduced motion: content column at most 1000 px, centred, name at most 300 px.
 
+## Portrait tablet
+
+| Layout | When | Home shows |
+|---|---|---|
+| Portrait tablet (new) | `(width >= 40rem) and (orientation: portrait)` | Phone hero and blocks, sizes from sections 2 and 3 |
+| Wide | `(width >= 48rem) and (orientation: landscape)` | As now: desktop hero, and the stage (blocks without JavaScript or with reduced motion) |
+| Phone | everything else | As now |
+
+### Hero
+
+Units: `H = max(100svh, 125vw)`, `u = H / 1180`. Page left edge = `var(--layout-page-gutter)` (5vw). All y values are from the top of the screen, header included. The hero ends at y = `H`.
+
+| Element | Rule | At 820 × 1180 |
+|---|---|---|
+| 「UI/UX designer,」 | text box top `128 u`, size `70 u`, left = page edge | 128, 70 px, x 41 |
+| 「SYUAN CI」 | text box top `202 u`, size `118 u`, left = page edge − `5 u` (optical, as on phones) | 202, 118 px, x 36 |
+| 周泫淇 | top `352 u`, size `34 u`, left = page edge | 352, 34 px |
+| Focus line | top `408 u`, size `21 u`, left = page edge | 408, 21 px |
+| Centre card | left = page edge, width `90vw`, ratio 1520 : 768, top `480 u`, radius `18 u` | x 41, y 480, 738 × 373 |
+| Caption | left = page edge, text box top = card bottom + `29 u`; title `32 u`, label `21 u`, gap `16 u` | 882 |
+| Arrows | hit area 64 × 64 px, circle 56 px, icon 22 px; top = card bottom + `99 u`; centres 128 px left and right of the screen's centre | 952 |
+| Dots | vertical centre = the arrows' centre; 9 px, active 32 × 9 px, gap 12 px | |
+| 「Selected Work ↓」 | centred, top = card bottom + `233 u`, size 21 px | 1086 |
+
+Fan poses: card centre relative to the resting centre card, in `u`. Angles, opacities and layer order are those of the phone table.
+
+| Slot | x | y |
+|---|---|---|
+| −3 | 224 | −735 |
+| −2 | 122 | −452 |
+| −1 | 21 | −170 |
+| 0 | 0 | 0 |
+| 1 | 11 | 256 |
+| 2 | 43 | 469 |
+| 3 | 75 | 682 |
+
+### Blocks
+
+Same `H` and `u`. Each block is at least `100svh` high, content centred vertically, left and right padding = `var(--layout-page-gutter)`.
+
+| Element | Rule | At 820 × 1180 |
+|---|---|---|
+| Padding top / bottom | `max(96px, 110 u)` / `48 u` | 110 / 48 |
+| Name | fills the column, at most `270 u`; otherwise as on phones | 88WIN 242 px, SSS 270 px |
+| Name → card | `48 u` | 48 |
+| Card | `90vw`, 1520 : 768, radius `20 u` | 738 × 373 |
+| Card → Chinese name | `56 u` | 56 |
+| Chinese name | `36 u`, line-height 1.35 | 36 px |
+| Chinese name → short text | `14 u` | 14 |
+| Short text | `max(16px, 22 u)`, line-height 1.75 | 22 px |
+| Short text → button | `36 u` | 36 |
+| Button | height `max(48px, 64 u)`, text `max(16px, 22 u)`, side padding `34 u` | 64 high, 22 px |
+
 ## Work order
 `order`: `jhanyu` 6, `huifa` 7. Hero eyebrows: JHANYU `CASE STUDY 06 · 企業網站`, HUIFA `CASE STUDY 07 · 企業網站`. The Next chain becomes AMD → JHANYU → HUIFA → 88Win, and the hero fan order follows. JHANYU 2024 / HUIFA 2024–2025 stay.
 
@@ -124,7 +185,7 @@ No index on phones. The same block layout serves wider screens without JavaScrip
 ## Acceptance
 Paste the measured table in the PR (1920 × 1080 and 390 × 844).
 1. Each work standing still at 1920 × 1080: card, name (size and top), text column, button and index match the table ± 2 px; panel background = the work's `fill`; no other card visible.
-2. Hero at scroll 0: identical to `main` at 1920 and 390, apart from the new order of JHANYU and HUIFA in the fan.
+2. Hero at scroll 0, before the pointer moves: identical to `main` at 1920 and 390, apart from the new order of JHANYU and HUIFA in the fan. With a mouse at 1920, only the centre card tilts.
 3. Half-way between two works: both colours visible, the edge is not straight, the incoming name is cut by the wave.
 4. Start scrolling with DURO in the fan's centre: 88Win still arrives first.
 5. **About and footer:** after HUIFA the About heading, three paragraphs, Tools, Skills and 「View Resume」 (→ `/resume/`) are all visible; then the footer with Email, LinkedIn, VIEW RESUME and BACK TO TOP. Markup and text identical to `main`.

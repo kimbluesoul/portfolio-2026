@@ -1,18 +1,15 @@
 ---
+/* eslint-disable astro/no-unsafe-inline-scripts -- Home must expose its returning card before pagereveal */
 import { getEntry } from 'astro:content';
 import AboutSection from '../components/home/AboutSection.astro';
 import HomeHero from '../components/home/HomeHero.astro';
-import ProjectCard from '../components/home/ProjectCard.astro';
+import WorkStage from '../components/home/WorkStage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getOrderedProjects } from '../lib/project-content';
 import { createHomeStructuredData } from '../lib/structured-data';
 
 const siteEntry = await getEntry('site', 'site');
 if (!siteEntry) throw new Error('Missing site content entry.');
 const site = siteEntry.data;
-const projects = await getOrderedProjects();
-const [featuredProject, ...secondaryProjects] = projects;
-if (!featuredProject) throw new Error('At least one project is required.');
 const siteUrl = Astro.site;
 if (!siteUrl) throw new Error('Astro.site must be configured.');
 const structuredData = createHomeStructuredData({
@@ -28,68 +25,212 @@ const structuredData = createHomeStructuredData({
   site={site}
   structuredData={structuredData}
 >
-  <HomeHero mobile={site.hero.mobile} />
-  <section id="work" class="work" aria-label="SELECTED WORK">
-    <ProjectCard project={featuredProject} featured />
-    <div class="project-grid">
-      {secondaryProjects.map((project) => (
-        <reveal-on-view data-home-card>
-          <ProjectCard project={project} />
-        </reveal-on-view>
-      ))}
+  <Fragment slot="head">
+    <!-- Keep pagereveal behind the complete set of shared media targets. -->
+    <link
+      rel="expect"
+      href="#about"
+      blocking="render"
+      media="(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)"
+    />
+    <script is:inline>
+      (() => {
+        const stage = matchMedia(
+          '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
+        );
+        // Let only the stage restore pinned entries. A later native scroll
+        // restoration can otherwise undo the initial placement on reload.
+        const sync = () => {
+          history.scrollRestoration = stage.matches ? 'manual' : 'auto';
+        };
+        stage.addEventListener('change', sync);
+        sync();
+        if (!stage.matches) return;
+        const id = history.state?.stageWork ?? location.hash.slice(1);
+        if (id !== 'work' && !id.startsWith('work-')) return;
+        const root = document.documentElement;
+        root.dataset.stageStart = '';
+        // The module can still be downloading when the browser captures
+        // the incoming card. Expose the same article for that first frame.
+        const preview = () => {
+          if (!root.hasAttribute('data-stage-start')) return;
+          const work = document.getElementById(
+            id === 'work' ? 'work-88win' : id,
+          );
+          const still = work?.querySelector('picture source[sizes]');
+          if (!still && document.readyState === 'loading') {
+            requestAnimationFrame(preview);
+          } else if (still) {
+            work.dataset.preview = '';
+            still.sizes = getComputedStyle(work.querySelector('.media')).width;
+            work.querySelector('[data-placeholder]')?.remove();
+            document.querySelector('.site-header').dataset.stageTone =
+              work.dataset.stageTone;
+          } else delete root.dataset.stageStart;
+        };
+        addEventListener('pagereveal', preview, { once: true });
+        requestAnimationFrame(preview);
+      })();
+    </script>
+  </Fragment>
+  <work-stage>
+    <div class="pin">
+      <HomeHero mobile={site.hero.mobile} />
+      <WorkStage />
+      <div class="about-wave" aria-hidden="true"></div>
     </div>
-  </section>
+  </work-stage>
   <reveal-on-view class="about-reveal">
     <AboutSection {...site.about} />
   </reveal-on-view>
 </BaseLayout>
 
+<script src="../elements/work-stage.ts"></script>
 <style>
-  .work {
-    width: min(
-      calc(100% - (2 * var(--layout-page-gutter))),
-      var(--layout-home-max)
-    );
-    margin-inline: auto;
-    padding-block: var(--space-2) var(--space-18);
+  work-stage {
+    display: block;
   }
 
-  .project-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-12);
-    margin-block-start: var(--space-12);
+  @media (width < 64rem) {
+    .about-reveal {
+      --about-inset: var(--space-7);
+
+      display: block;
+      padding-block-start: var(--about-inset);
+      background: var(--color-bg-surface);
+    }
   }
 
-  @media (width >= 48rem) {
-    .work {
-      padding-block-end: var(--space-35);
+  @media (48rem <= width < 64rem) {
+    .about-reveal {
+      --about-inset: var(--space-12);
     }
 
-    /* Keep the anchor stationary while About fades in on a first visit. */
+    /* In normal flow, a tall tablet can hit the end of the page before
+       HUIFA clears the header. Leave room for the footer's two gaps,
+       padding, final margin and three rows (at least 260px in total). */
+    @media (orientation: landscape) and (prefers-reduced-motion: reduce) {
+      .about-reveal {
+        min-height: calc(100svh - 16.25rem);
+        align-content: end;
+      }
+    }
+  }
+
+  @media (width >= 40rem) and (orientation: portrait) {
+    .about-reveal {
+      --about-inset: var(--space-12);
+
+      display: block;
+      min-height: calc(100svh - 16.25rem);
+      padding-block-start: var(--about-inset);
+      background: var(--color-bg-surface);
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    work-stage {
+      --nav-height: calc(var(--header-height) + 2 * var(--header-border-width));
+      --s: min(100vw / 1920, 100svh / 1000);
+
+      margin-block-start: calc(-1 * var(--nav-height));
+      height: var(--stage-height);
+
+      /* WebKit can truncate a fractional scroll target and leave the
+         last work active even when About covers it. */
+      @media (width < 64rem) {
+        height: round(up, var(--stage-height), 1px);
+      }
+    }
+
+    .pin {
+      position: sticky;
+      top: 0;
+      padding-block-start: var(--nav-height);
+      height: 100svh;
+      overflow: clip;
+    }
+
+    .about-reveal {
+      display: block;
+      position: relative;
+      margin-block-start: -100svh;
+      flex: 1 0 auto;
+      background: var(--color-bg-surface);
+    }
+
+    .about-wave {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: var(--color-bg-surface);
+      visibility: hidden;
+    }
+  }
+
+  @media (width >= 48rem), (width >= 40rem) and (orientation: portrait) {
     .about-reveal {
       --motion-distance-reveal: 0px;
-    }
-
-    .work[data-pending] {
-      pointer-events: none;
-    }
-
-    .project-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--layout-card-gap);
-      margin-block-start: var(--layout-card-gap);
     }
   }
 </style>
 
 <style is:global>
-  @media (width >= 48rem) {
-    /* The desktop crossfade owns the reveal, including offscreen cells. */
-    #work .project-grid reveal-on-view[data-home-card] > .project-card {
-      opacity: 1;
-      transform: none;
+  /* Land on the wrapper's top edge so the header clears the last work. */
+  work-stage + .about-reveal #about {
+    scroll-margin-top: var(--about-inset, 0);
+  }
+
+  @media (width >= 40rem) and (orientation: portrait) {
+    html:has(#about:target):has(work-stage) {
+      scroll-behavior: auto;
+    }
+
+    html .site-header[data-about],
+    html .site-header[data-about] .brand {
       transition: none;
+    }
+  }
+
+  /* Native fragment navigation includes the phone reveal's initial
+     translation when it measures the target. */
+  @media (width < 40rem) and (prefers-reduced-motion: no-preference),
+    (width < 48rem) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+    work-stage + .about-reveal[data-reveal-ready]:not([data-inview]) #about {
+      scroll-margin-top: calc(
+        var(--about-inset) + var(--motion-distance-reveal)
+      );
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    html:has(work-stage) {
+      scroll-behavior: auto;
+    }
+
+    html[data-stage-start] .hero {
+      visibility: hidden;
+    }
+
+    /* The pin ends a screen after About starts. Give any spare height
+       above the footer to the bottom of About. */
+    body:has(work-stage) {
+      --stage-height: calc(7.34 * 115svh + 200svh);
+
+      display: flex;
+      flex-direction: column;
+      min-height: var(--stage-height);
+    }
+
+    main:has(> work-stage) {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+    }
+
+    html[data-stage-jump]::view-transition-old(root),
+    html[data-stage-jump]::view-transition-new(root) {
+      animation-duration: 280ms;
     }
   }
 </style>

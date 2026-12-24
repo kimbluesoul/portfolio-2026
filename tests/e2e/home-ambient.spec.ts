@@ -77,7 +77,7 @@ test('home ambient animations pause after the hero leaves the viewport', async (
   );
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.locator('#work').scrollIntoViewIfNeeded();
+  await page.locator('.site-header a[href="/#work"]').click();
 
   await expect(page.locator('.hero')).toHaveAttribute(
     'data-ambient-paused',

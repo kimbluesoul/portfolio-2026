@@ -144,7 +144,7 @@ test.describe('390 phone fan', () => {
     await page.keyboard.press('ArrowLeft');
     await atIndex(page, 6);
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/work\/jhanyu\/$/);
+    await expect(page).toHaveURL(/\/work\/huifa\/$/);
   });
 
   test('takes one step per horizontal wheel gesture', async ({
@@ -309,21 +309,14 @@ test.describe('390 phone fan', () => {
       await page.locator('[class*="fan-morph"], [data-fan-morph]').count(),
     ).toBe(0);
 
-    const layout = await page.locator('.featured-media').evaluate((element) => {
-      const frame = element.querySelector<HTMLElement>(
-        '[data-featured-frame]',
-      )!;
-      const sticky = element.querySelector<HTMLElement>(
-        '[data-featured-sticky]',
-      )!;
-      return {
-        revealHeight: element.clientHeight,
-        frameHeight: frame.clientHeight,
-        stickyPosition: getComputedStyle(sticky).position,
-      };
-    });
-    expect(layout.revealHeight).toBe(layout.frameHeight);
-    expect(layout.stickyPosition).not.toBe('sticky');
+    const layout = await page.locator('#work-88win').evaluate((element) => ({
+      height: element.clientHeight,
+      position: getComputedStyle(element).position,
+      pin: getComputedStyle(element.closest('.pin')!).position,
+    }));
+    expect(layout.height).toBe(844);
+    expect(layout.position).toBe('static');
+    expect(layout.pin).toBe('static');
 
     const scrollToY = async (top: number) => {
       await page.evaluate(
@@ -341,21 +334,18 @@ test.describe('390 phone fan', () => {
     const readState = () =>
       page.evaluate(() => {
         const hero = document.querySelector<HTMLElement>('.hero')!;
-        const featuredWindow = document.querySelector<HTMLElement>(
-          '[data-featured-window]',
-        )!;
-        const stage = document.querySelector<HTMLElement>(
-          '[data-featured-stage]',
-        )!;
+        const cardWindow =
+          document.querySelector<HTMLElement>('#work-88win .media')!;
+        const stage = document.querySelector<HTMLElement>('#work-88win')!;
         return {
           heroOpacity: Number(getComputedStyle(hero).opacity),
           heroVisibility: getComputedStyle(hero).visibility,
           heroInlineOpacity: hero.style.opacity,
           heroInlineTransform: hero.style.transform,
-          windowOpacity: Number(getComputedStyle(featuredWindow).opacity),
-          windowInlineOpacity: featuredWindow.style.opacity,
-          windowInlineTransform: featuredWindow.style.transform,
-          clipPath: getComputedStyle(featuredWindow).clipPath,
+          windowOpacity: Number(getComputedStyle(cardWindow).opacity),
+          windowInlineOpacity: cardWindow.style.opacity,
+          windowInlineTransform: cardWindow.style.transform,
+          clipPath: getComputedStyle(cardWindow).clipPath,
           stageTransform: stage.style.transform,
         };
       });
@@ -387,10 +377,7 @@ test('desktop shows one heading and only downloads desktop fan sources', async (
   const centre = fan(page).locator('[data-fan-card]').first();
   await expect(centre).toBeVisible();
   await expect(centre).toHaveAttribute('data-title', '01 — 88Win');
-  await expect(page.locator('[data-featured-window]')).toHaveCSS(
-    'opacity',
-    '1',
-  );
+  await expect(page.locator('#work-88win .media')).toHaveCSS('opacity', '1');
   const phoneSources = await fan(page)
     .locator('source[media*="<"]')
     .evaluateAll((sources) =>
@@ -415,4 +402,240 @@ test('desktop shows one heading and only downloads desktop fan sources', async (
     .first()
     .evaluate((line) => getComputedStyle(line).strokeOpacity);
   expect(orbitOpacity).toBe('0.14');
+});
+
+test.describe('portrait tablet fan', () => {
+  const viewport = { width: 820, height: 1180 };
+  test.use({ viewport, hasTouch: true });
+
+  test.beforeEach(({ browserName }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Portrait hero checks run in Chromium.',
+    );
+  });
+
+  for (const [width, height] of [
+    [744, 1133],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+  ] as const) {
+    test('hero fits ' + width + ' × ' + height, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const geometry = await page.locator('.hero').evaluate((hero) => {
+        const box = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const card = box('.fan-card');
+        const cue = box('.fan-cue');
+        const texts = [
+          '.phone-intro',
+          '.phone-display',
+          '.phone-name',
+          '.phone-focus',
+        ].map(box);
+        return {
+          heroEnd: hero.getBoundingClientRect().bottom,
+          left: [
+            card,
+            box('.fan-caption'),
+            texts[0]!,
+            texts[2]!,
+            texts[3]!,
+          ].map(({ left }) => left),
+          displayLeft: texts[1]!.left,
+          cueBottom: cue.bottom,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          gaps: [...texts, card].map(
+            (current, index) =>
+              current.top -
+              (index ? texts[index - 1]!.bottom : box('.site-header').bottom),
+          ),
+        };
+      });
+      const heroHeight = Math.max(height, width * 1.25);
+      expect(Math.abs(geometry.heroEnd - heroHeight)).toBeLessThanOrEqual(2);
+      for (const left of geometry.left)
+        expect(Math.abs(left - width * 0.05)).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs(
+          geometry.displayLeft - (width * 0.05 - (5 * heroHeight) / 1180),
+        ),
+      ).toBeLessThanOrEqual(2);
+      expect(geometry.cueBottom).toBeLessThanOrEqual(height);
+      expect(geometry.overflow).toBe(0);
+      for (const gap of geometry.gaps) expect(gap).toBeGreaterThanOrEqual(0);
+    });
+  }
+
+  test('hero geometry and large images at 820 × 1180', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const values = await page.locator('.hero').evaluate((hero) => {
+      const box = (selector: string) =>
+        hero.querySelector(selector)!.getBoundingClientRect();
+      const css = (selector: string) =>
+        getComputedStyle(hero.querySelector(selector)!);
+      const size = (selector: string) => parseFloat(css(selector).fontSize);
+      const card = box('.fan-card');
+      const prev = box('.fan-arrow--prev');
+      const next = box('.fan-arrow--next');
+      const dot = box('[data-fan-dot]');
+      const inactiveDot = box('[data-fan-dot]:not([data-active])');
+      const cue = box('.fan-cue');
+      return {
+        introTop: box('.phone-intro').top,
+        introSize: size('.phone-intro'),
+        displayTop: box('.phone-display').top,
+        displaySize: size('.phone-display'),
+        nameTop: box('.phone-name').top,
+        nameSize: size('.phone-name'),
+        focusTop: box('.phone-focus').top,
+        focusSize: size('.phone-focus'),
+        cardTop: card.top,
+        cardWidth: card.width,
+        cardHeight: card.height,
+        radius: parseFloat(css('.fan-card').borderRadius),
+        captionGap: box('.fan-caption').top - card.bottom,
+        captionTitle: size('[data-fan-title]'),
+        captionLabel: size('[data-fan-label]'),
+        captionInlineGap: parseFloat(css('.fan-caption').columnGap),
+        prevGap: prev.top - card.bottom,
+        nextGap: next.top - card.bottom,
+        prevSize: prev.width,
+        prevHeight: prev.height,
+        nextSize: next.width,
+        nextHeight: next.height,
+        prevCentre: prev.left + prev.width / 2,
+        nextCentre: next.left + next.width / 2,
+        circle: box('.fan-arrow-circle').width,
+        icon: box('.fan-arrow svg').width,
+        dotCentre: dot.top + dot.height / 2 - (prev.top + prev.height / 2),
+        dotHeight: dot.height,
+        activeDotWidth: dot.width,
+        inactiveDotWidth: inactiveDot.width,
+        inactiveDotHeight: inactiveDot.height,
+        dotGap: inactiveDot.left - dot.right,
+        cueGap: cue.top - card.bottom,
+        cueSize: size('.fan-cue'),
+        cueCentre: cue.left + cue.width / 2,
+      };
+    });
+    const expected = {
+      introTop: 128,
+      introSize: 70,
+      displayTop: 202,
+      displaySize: 118,
+      nameTop: 352,
+      nameSize: 34,
+      focusTop: 408,
+      focusSize: 21,
+      cardTop: 480,
+      cardWidth: 738,
+      cardHeight: (738 * 768) / 1520,
+      radius: 18,
+      captionGap: 29,
+      captionTitle: 32,
+      captionLabel: 21,
+      captionInlineGap: 16,
+      prevGap: 99,
+      nextGap: 99,
+      prevSize: 64,
+      prevHeight: 64,
+      nextSize: 64,
+      nextHeight: 64,
+      prevCentre: 282,
+      nextCentre: 538,
+      circle: 56,
+      icon: 22,
+      dotCentre: 0,
+      dotHeight: 9,
+      activeDotWidth: 32,
+      inactiveDotWidth: 9,
+      inactiveDotHeight: 9,
+      dotGap: 12,
+      cueGap: 233,
+      cueSize: 21,
+      cueCentre: 410,
+    };
+    for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
+      expect(Math.abs(values[key] - expected[key]), key).toBeLessThanOrEqual(2);
+    }
+
+    for (const selector of ['.fan-card:first-child', '#work-88win .media']) {
+      const image = page.locator(selector + ' img');
+      await image.evaluate(async (img: HTMLImageElement) => {
+        img.loading = 'eager';
+        await img.decode();
+      });
+      const picture = await image.evaluate(
+        (img: HTMLImageElement) =>
+          Array.from(img.parentElement!.querySelectorAll('source')).find(
+            (source) =>
+              (!source.media || matchMedia(source.media).matches) &&
+              source.srcset.includes(new URL(img.currentSrc).pathname),
+          )?.sizes,
+      );
+      expect(picture).toBe('90vw');
+    }
+  });
+
+  test('CSS pose matches the module, with the phone swipe and arrows', async ({
+    browser,
+    page,
+  }) => {
+    const noScript = await browser.newPage({
+      viewport,
+      javaScriptEnabled: false,
+    });
+    try {
+      await page.goto('/');
+      await noScript.goto(page.url());
+      await atIndex(page, 0);
+      const initial = await pose(page);
+      expect(initial).toEqual(await pose(noScript));
+      const fanReachesViewportTop = () =>
+        page.evaluate(() => {
+          for (let x = 20; x < innerWidth; x += 20) {
+            if (
+              document
+                .elementsFromPoint(x, 1)
+                .some((element) => element.matches('.fan-card'))
+            )
+              return true;
+          }
+          return false;
+        });
+      expect(await fanReachesViewportTop()).toBe(true);
+      for (const [index, [x, y]] of [
+        [0, 0],
+        [11, 256],
+        [43, 469],
+        [75, 682],
+        [224, -735],
+        [122, -452],
+        [21, -170],
+      ].entries()) {
+        expect(
+          Math.abs(initial[index]!.x - initial[0]!.x - x!),
+        ).toBeLessThanOrEqual(2);
+        expect(
+          Math.abs(initial[index]!.y - initial[0]!.y - y!),
+        ).toBeLessThanOrEqual(2);
+      }
+      await page.mouse.move(410, 665);
+      await page.mouse.down();
+      await page.mouse.move(470, 665);
+      await expect(page.locator('work-fan')).toHaveAttribute('data-moving');
+      expect(await fanReachesViewportTop()).toBe(true);
+      await page.mouse.up();
+      await atIndex(page, 1);
+      await page.locator('.fan-arrow--next').tap();
+      await atIndex(page, 2);
+    } finally {
+      await noScript.close();
+    }
+  });
 });

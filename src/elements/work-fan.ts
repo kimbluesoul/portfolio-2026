@@ -19,6 +19,17 @@ const KEYFRAMES = [
   [35, 764, -15, 0],
 ] as const;
 
+// Offsets from the resting card centre, in portrait hero units.
+const PORTRAIT = [
+  [224, -735],
+  [122, -452],
+  [21, -170],
+  [0, 0],
+  [11, 256],
+  [43, 469],
+  [75, 682],
+] as const;
+
 // Absolute centres in the 1920px design. Higher slots paint last.
 const DESKTOP = [
   [1520, -130, 39, 0],
@@ -32,15 +43,12 @@ const DESKTOP = [
 
 const CARD_WIDTH = 760;
 const CARD_HEIGHT = 384;
-const SCROLL_DISTANCE = 1100;
-
-interface MediaTarget {
+type StagePose = (distance: number) => {
   x: number;
   y: number;
-  scale: number;
-  side: number;
-  bottom: number;
-}
+  angle: number;
+  width: number;
+};
 
 interface Gesture {
   id: number;
@@ -59,7 +67,7 @@ const wrap = (value: number, count: number) =>
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-class WorkFan extends HTMLElement {
+export class WorkFan extends HTMLElement {
   private cards: HTMLAnchorElement[] = [];
   private dots: HTMLElement[] = [];
   private arrows: HTMLButtonElement[] = [];
@@ -67,15 +75,13 @@ class WorkFan extends HTMLElement {
   private caption: HTMLAnchorElement | null = null;
   private listeners?: AbortController;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
-  private desktop = matchMedia('(width >= 48rem)');
-  private list: HTMLElement | null = null;
-  private links: HTMLAnchorElement[] = [];
-  private targets: MediaTarget[] = [];
-  private resize?: ResizeObserver;
-  private needsMeasure = false;
+  private desktop = matchMedia('(width >= 48rem) and (orientation: landscape)');
+  private portrait = matchMedia('(width >= 40rem) and (orientation: portrait)');
   private hero: HTMLElement | null = null;
   private copy: HTMLElement | null = null;
   private live: HTMLElement | null = null;
+  private tiltX = 0;
+  private tiltY = 0;
   private observer?: IntersectionObserver;
   private position = 0;
   private index = 0;
@@ -84,12 +90,6 @@ class WorkFan extends HTMLElement {
   private pressTimers = new Map<HTMLButtonElement, number>();
   private frame = 0;
   private wheelTime = -Infinity;
-  private aboutScroll: {
-    from: number;
-    distance: number;
-    last: number;
-    elapsed: number;
-  } | null = null;
   private gesture: Gesture | null = null;
   private step: { from: number; to: number; since: number } | null = null;
   private suppressClick = false;
@@ -106,8 +106,6 @@ class WorkFan extends HTMLElement {
     this.hero = this.closest('.phone-hero');
     this.copy = this.hero?.querySelector('.phone-copy') ?? null;
     this.live = this.querySelector('.desktop-caption');
-    this.list = document.getElementById('work');
-    this.links = Array.from(document.querySelectorAll('#work .project-card a'));
     const headline = this.copy?.querySelector('h1');
     if (headline) {
       this.observer = new IntersectionObserver(([entry]) => {
@@ -145,33 +143,13 @@ class WorkFan extends HTMLElement {
     this.motion.addEventListener('change', this.onMotionChange, { signal });
 
     this.desktop.addEventListener('change', this.onLayout, { signal });
-    this.resize = new ResizeObserver(this.onResize);
-    window.addEventListener('resize', this.onResize, { signal });
-    window.addEventListener('scroll', this.onScroll, { signal, passive: true });
-    document
-      .querySelector<HTMLAnchorElement>('.site-header a[href="/#about"]')
-      ?.addEventListener('click', this.onAboutClick, { signal });
-    for (const type of [
-      'wheel',
-      'pointerdown',
-      'keydown',
-      'popstate',
-      'resize',
-    ]) {
-      window.addEventListener(type, this.cancelAbout, {
-        signal,
-        passive: true,
-      });
-    }
+    this.portrait.addEventListener('change', this.onLayout, { signal });
     this.onLayout();
   }
 
   disconnectedCallback() {
     this.listeners?.abort();
-    this.resize?.disconnect();
     this.observer?.disconnect();
-    this.cancelAbout();
-    this.restoreList();
     cancelAnimationFrame(this.frame);
     clearTimeout(this.captionTimer);
     this.pressTimers.forEach((timer, button) => {
@@ -198,111 +176,16 @@ class WorkFan extends HTMLElement {
     return half - wrap(this.position - index + half, this.cards.length);
   }
 
-  private cancelAbout = () => {
-    this.aboutScroll = null;
-  };
-
-  // WebKit can jump straight to the fragment across the pinned layer.
-  // Drive that navigation in the same frame as the cards and yield to input.
-  private onAboutClick = (event: MouseEvent) => {
-    const about = document.getElementById('about');
-    if (
-      !about ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.shiftKey ||
-      this.progress === 1 ||
-      !this.hasAttribute('data-morph')
-    )
-      return;
-    event.preventDefault();
-    if (location.hash !== '#about') history.pushState(null, '', '#about');
-    const margin = Number.parseFloat(getComputedStyle(about).scrollMarginTop);
-    this.aboutScroll = {
-      from: scrollY,
-      distance: about.getBoundingClientRect().top - margin,
-      last: performance.now(),
-      elapsed: 0,
-    };
-    this.queueFrame();
-  };
-
-  private onResize = () => {
-    if (!this.hasAttribute('data-morph')) return;
-    this.needsMeasure = true;
-    this.queueFrame();
-  };
-
-  // Cache resting document coordinates, independent of scroll and fan order.
-  // A hovered or focused list link may be lifted when the viewport changes.
-  private measureTargets() {
-    this.needsMeasure = false;
-    const unit = innerWidth / 1920;
-    this.targets = this.links.map((link) => {
-      const box = link
-        .querySelector('[data-vt-media]')!
-        .getBoundingClientRect();
-      const transform = getComputedStyle(link).transform;
-      const lift =
-        transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
-      const width = box.width / unit;
-      const height = box.height / unit;
-      const scale = Math.max(width / CARD_WIDTH, height / CARD_HEIGHT);
-      return {
-        x: (box.left + box.width / 2) / unit,
-        y: (box.top + scrollY - lift) / unit + height / 2,
-        scale,
-        side: Math.max(0, (CARD_WIDTH - width / scale) / 2),
-        bottom: Math.max(0, CARD_HEIGHT - height / scale),
-      };
-    });
-  }
-
-  private onScroll = () => {
-    if (!this.desktop.matches || this.motion.matches) return;
-    if (this.progress === 1 && !this.list?.hasAttribute('data-pending')) {
-      return;
-    }
-    this.queueFrame();
-  };
-
-  private restoreList() {
-    if (!this.list) return;
-    this.list.removeAttribute('data-pending');
-    this.links.forEach((link) => {
-      link.removeAttribute('aria-hidden');
-      link.removeAttribute('tabindex');
-    });
-    this.list.style.removeProperty('opacity');
-  }
-
   private onLayout = () => {
-    this.cancelAbout();
     this.gesture = null;
     this.suppressClick = false;
+    this.tiltX = this.tiltY = 0;
     this.inert = false;
-    this.toggleAttribute(
-      'data-morph',
-      this.desktop.matches && !this.motion.matches,
-    );
     this.observer?.disconnect();
-    this.resize?.disconnect();
-    this.targets = [];
-    this.needsMeasure = this.hasAttribute('data-morph');
-    if (this.needsMeasure && this.list) {
-      this.resize?.observe(this.list);
-      for (const link of this.links) this.resize?.observe(link);
-    }
     const headline = this.copy?.querySelector('h1');
-    if (headline && !this.hasAttribute('data-morph')) {
+    if (headline && (!this.desktop.matches || this.motion.matches))
       this.observer?.observe(headline);
-    }
     this.hero?.style.removeProperty('--hero-opacity');
-    this.copy?.style.removeProperty('transform');
-    this.restoreList();
     for (const card of this.cards) {
       card.removeAttribute('style');
       card.removeAttribute('aria-hidden');
@@ -317,106 +200,69 @@ class WorkFan extends HTMLElement {
     this.render();
   };
 
-  private get progress() {
-    return this.desktop.matches && !this.motion.matches
-      ? clamp(scrollY / ((SCROLL_DISTANCE * innerWidth) / 1920), 0, 1)
-      : 0;
-  }
-
-  private renderDesktop(p: number) {
-    if (this.needsMeasure) this.measureTargets();
+  // The stage supplies the exit for this frame. Keep the selected hero slot
+  // intact so reversing the scroll returns to the visitor's selection.
+  renderDesktop(h = 0, pose?: StagePose, tx = this.tiltX, ty = this.tiltY) {
+    this.tiltX = tx;
+    this.tiltY = ty;
     const unit = innerWidth / 1920;
-    const e = p < 0.5 ? 4 * p ** 3 : 1 - 4 * (1 - p) ** 3;
-    const reveal = clamp(5 * p - 4, 0, 1);
-    const morph = !this.motion.matches;
-    const showList = !morph || p === 1;
-    if (morph) {
-      this.closest('.hero')?.toggleAttribute('data-ambient-paused', p >= 0.45);
+    if (h && this.step) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.position = this.step.to;
+      this.step = null;
+      this.removeAttribute('data-moving');
+      this.render();
     }
-    const active = document.activeElement;
-    // Park focus on the section, never on a disappearing or travelling link.
-    if (
-      (p > 0 && this.contains(active)) ||
-      (!showList && this.list?.contains(active))
-    ) {
+    if (!this.motion.matches)
+      this.closest('.hero')?.toggleAttribute('data-ambient-paused', h === 1);
+    if (h && this.contains(document.activeElement))
       this.hero?.focus({ preventScroll: true });
-    }
-    this.inert = p > 0;
-    if (this.list) {
-      this.list.toggleAttribute('data-pending', !showList);
-      this.list.style.opacity = showList ? '1' : String(reveal);
-    }
-    this.hero?.style.setProperty(
-      '--hero-opacity',
-      String(Math.max(0, 1 - p / 0.45)),
-    );
-    if (this.copy)
-      this.copy.style.transform = `translateY(${-40 * p * unit}px)`;
-
+    this.inert = h > 0;
+    this.hero?.style.setProperty('--hero-opacity', String(1 - h));
+    const centre = -this.slotFor(0) * (1 - h);
+    const half = this.cards.length / 2;
     this.cards.forEach((card, index) => {
-      const slot = this.slotFor(index);
+      const slot = half - wrap(centre - index + half, this.cards.length);
       const key = clamp(slot, -3, 3) + 3;
       const a = DESKTOP[Math.floor(key)]!;
       const b = DESKTOP[Math.ceil(key)]!;
-      const mix = (axis: 0 | 1 | 2 | 3, end: number) =>
-        (a[axis] + (b[axis] - a[axis]) * (key % 1)) * (1 - e) + end * e;
-      const target = this.targets[index];
-      const x = mix(0, target?.x ?? 0);
-      const y = mix(1, (target?.y ?? 0) - p * SCROLL_DISTANCE);
-      const scale = 1 + ((target?.scale ?? 1) - 1) * e;
-      const side = (target?.side ?? 0) * e * unit;
-      const bottom = (target?.bottom ?? 0) * e * unit;
-      // Keep the visible centre on the path as the bottom is clipped away.
-      const tx = (x - CARD_WIDTH / 2) * unit;
-      const ty = (y - CARD_HEIGHT / 2) * unit + (bottom * scale) / 2;
-      const opacity = mix(3, 1) * (1 - reveal);
-      card.style.transform = `translate(${tx}px, ${ty}px) rotate(${mix(2, 0)}deg) scale(${scale})`;
+      const mix = (axis: 0 | 1 | 2 | 3, end: number, factor = 1) =>
+        (a[axis] + (b[axis] - a[axis]) * (key % 1)) * factor * (1 - h) +
+        end * h;
+      const target = pose?.(slot);
+      const x = mix(0, target?.x ?? 0, unit) - (CARD_WIDTH * unit) / 2;
+      const y = mix(1, target?.y ?? 0, unit) - (CARD_HEIGHT * unit) / 2;
+      const scale = 1 + ((target?.width ?? 0) / (CARD_WIDTH * unit) - 1) * h;
+      const opacity = mix(3, 1);
+      const near = clamp(1 - Math.abs(slot) / 0.6, 0, 1);
+      // Match the stage's perspective after the fan's scale is applied.
+      const tilt =
+        near && (tx || ty)
+          ? ` perspective(${1500 / scale}px) rotateX(${-7 * ty * near}deg) rotateY(${9 * tx * near}deg)`
+          : '';
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${mix(2, target?.angle ?? 0)}deg) scale(${scale})${tilt}`;
       card.style.opacity = String(opacity);
-      card.style.clipPath = p
-        ? `inset(0 ${side}px ${bottom}px round ${(20 * unit) / scale}px)`
-        : '';
       const layer = String(Math.floor(slot + 3.5) + 1);
       if (card.style.zIndex !== layer) card.style.zIndex = layer;
-      const hidden = Math.abs(slot) > 2.5 || !opacity;
-      const silent = hidden || p > 0;
-      if (silent !== card.hasAttribute('aria-hidden')) {
-        if (silent) card.setAttribute('aria-hidden', 'true');
-        else card.removeAttribute('aria-hidden');
-      }
+      const hidden = Math.abs(slot) > 2.5 || !opacity || h === 1;
+      if (hidden) card.setAttribute('aria-hidden', 'true');
+      else card.removeAttribute('aria-hidden');
       card.toggleAttribute('data-fan-offstage', hidden);
-      // The list carries the offstage destinations and takes over the rest
-      // during travel. Only settled cells join the keyboard tab order.
-      const link = this.links[index];
-      if (link) {
-        const duplicate = morph && p === 0 && !hidden;
-        if (duplicate !== link.hasAttribute('aria-hidden')) {
-          if (duplicate) link.setAttribute('aria-hidden', 'true');
-          else link.removeAttribute('aria-hidden');
-        }
-        const tab = showList ? 0 : -1;
-        if (link.tabIndex !== tab) link.tabIndex = tab;
-      }
-      if (p === 0 && !card.hasAttribute('data-vt-slug')) {
+      if (!h && !card.hasAttribute('data-vt-slug')) {
         card.dataset.vtSlug = card.pathname.split('/')[2]!;
         card.querySelector('.media-frame')?.setAttribute('data-vt-media', '');
-      } else if (p > 0 && card.hasAttribute('data-vt-slug')) {
+      } else if (h && card.hasAttribute('data-vt-slug')) {
         card.removeAttribute('data-vt-slug');
         card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
       }
     });
-    if (
-      this.hero &&
-      document.activeElement === this.hero &&
-      (p === 0 || p === 1)
-    ) {
-      const target =
-        p === 0 ? this.cards[this.index] : this.list?.querySelector('a');
-      target?.focus({ preventScroll: true });
-    }
+    if (!h && document.activeElement === this.hero)
+      this.cards[this.index]?.focus({ preventScroll: true });
   }
 
   private render() {
-    if (this.desktop.matches) this.renderDesktop(this.progress);
+    if (this.desktop.matches) this.renderDesktop();
     else this.renderPhone();
 
     const index = wrap(Math.round(this.position), this.cards.length);
@@ -451,6 +297,18 @@ class WorkFan extends HTMLElement {
       const to = KEYFRAMES[Math.ceil(key)]!;
       const mix = (axis: 0 | 1 | 2 | 3) =>
         from[axis] + (to[axis] - from[axis]) * (key % 1);
+      if (this.portrait.matches) {
+        const start = PORTRAIT[Math.floor(key)]!;
+        const end = PORTRAIT[Math.ceil(key)]!;
+        card.style.setProperty(
+          '--portrait-x',
+          String(start[0] + (end[0] - start[0]) * (key % 1)),
+        );
+        card.style.setProperty(
+          '--portrait-y',
+          String(start[1] + (end[1] - start[1]) * (key % 1)),
+        );
+      }
       card.style.setProperty('--fan-x', `${mix(0)}px`);
       card.style.setProperty('--fan-y', `${mix(1)}px`);
       card.style.setProperty('--fan-angle', `${mix(2)}deg`);
@@ -502,28 +360,7 @@ class WorkFan extends HTMLElement {
 
   private tick = (now: number) => {
     this.frame = 0;
-    if (this.aboutScroll) {
-      const { from, distance, last } = this.aboutScroll;
-      // A slow first paint must not consume the entire scroll in one frame.
-      this.aboutScroll.elapsed += clamp(now - last, 0, STEP_DURATION / 5);
-      this.aboutScroll.last = now;
-      const t = Math.min(this.aboutScroll.elapsed / STEP_DURATION, 1);
-      const ease = t * t * (3 - 2 * t);
-      window.scrollTo({ top: from + distance * ease, behavior: 'instant' });
-      if (t < 1) this.queueFrame();
-      else {
-        this.cancelAbout();
-        const about = document.getElementById('about');
-        if (about) {
-          about.tabIndex = -1;
-          about.focus({ preventScroll: true });
-        }
-      }
-    }
-    if (this.step && this.progress > 0) {
-      this.step.from = this.position;
-      this.step.since = now;
-    } else if (this.step) {
+    if (this.step) {
       const { from, to, since } = this.step;
       const elapsed = clamp((now - since) / STEP_DURATION, 0, 1);
       this.position = from + (to - from) * (1 - (1 - elapsed) ** 3);
@@ -638,7 +475,7 @@ class WorkFan extends HTMLElement {
   };
 
   private onClick = (event: MouseEvent) => {
-    if (this.progress > 0) {
+    if (this.inert) {
       event.preventDefault();
       return;
     }
@@ -661,7 +498,7 @@ class WorkFan extends HTMLElement {
   };
 
   private onArrowClick = (event: MouseEvent) => {
-    if (this.progress > 0) return;
+    if (this.inert) return;
     const button = event.currentTarget as HTMLButtonElement;
     const delta = Number(button.dataset.fanStep);
     if (!delta || this.gesture?.axis === 'horizontal') return;
@@ -680,7 +517,7 @@ class WorkFan extends HTMLElement {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (this.progress > 0) return;
+    if (this.inert) return;
     if (this.desktop.matches) {
       if (
         this.motion.matches &&
@@ -689,20 +526,6 @@ class WorkFan extends HTMLElement {
       ) {
         event.preventDefault();
         this.cards[this.index]?.click();
-        return;
-      }
-      if (
-        event.key === 'Tab' &&
-        !event.shiftKey &&
-        event.target === this.arrows[1] &&
-        this.list?.hasAttribute('data-pending')
-      ) {
-        event.preventDefault();
-        this.hero?.focus({ preventScroll: true });
-        window.scrollTo({
-          top: Math.ceil((SCROLL_DISTANCE * innerWidth) / 1920),
-          behavior: 'instant',
-        });
         return;
       }
       if (
@@ -730,7 +553,7 @@ class WorkFan extends HTMLElement {
 
   private onWheel = (event: WheelEvent) => {
     if (
-      this.progress > 0 ||
+      this.inert ||
       event.ctrlKey ||
       Math.abs(event.deltaX) <= Math.abs(event.deltaY)
     )
