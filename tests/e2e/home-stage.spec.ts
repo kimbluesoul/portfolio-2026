@@ -1,7 +1,180 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const slugs = ['88win', 'hwa-fong', 'fitzone', 'sss', 'amd', 'jhanyu', 'huifa'];
+
+async function edgePixels(page: Page, fills: string[], row?: number) {
+  const png = await page.screenshot({ scale: 'css' });
+  return page.evaluate(
+    async ({ image, fills, row }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${image}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = 1;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, -(row ?? img.height - 1));
+      // The moving cards can cross the bottom row in the middle of the stage.
+      const edges = [0, img.width - 8].map(
+        (x) => ctx.getImageData(x, 0, 8, 1).data,
+      );
+      const colors = fills.map((fill) => {
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      });
+      return edges.flatMap((edge) =>
+        Array.from({ length: edge.length / 4 }, (_, i) =>
+          colors.some((color) =>
+            color.every((channel, j) => channel === edge[4 * i + j]),
+          ),
+        ),
+      );
+    },
+    { image: png.toString('base64'), fills, row },
+  );
+}
+
+test.describe('iPad with a larger paint viewport', () => {
+  test.use({
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    reducedMotion: 'no-preference',
+  });
+
+  test('toolbar collapse preserves DURO geometry and paints the full stage through About', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1180, height: 746 });
+    await page.goto('/#work-hwa-fong');
+    await page.evaluate(() => document.fonts.ready);
+    const active = page.locator('#work article:not([inert])');
+    const panel = active.locator('.panel');
+    const header = page.locator('.site-header');
+    const about = page.locator('.about-reveal');
+    const wave = page.locator('.about-wave');
+    const duroGeometry = () =>
+      active.evaluate((article) => {
+        const elements = [
+          ...article.querySelectorAll(
+            '.media, h2, .name, .description, .action',
+          ),
+          document.querySelector('#work nav')!,
+        ];
+        return elements.flatMap((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height];
+        });
+      });
+    await expect(active).toHaveId('work-hwa-fong');
+    const before = await duroGeometry();
+    const start = await page.evaluate(() => scrollY);
+    // Apply the override on the same resize that expands the visible viewport.
+    await page.addStyleTag({
+      content:
+        '@media (height: 820px) { html:has(work-stage) { --stage-layout-height: calc(100vh - 74px); } }',
+    });
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(active).toHaveId('work-hwa-fong');
+    await expect(panel).toHaveCSS('height', '820px');
+    expect(await page.evaluate(() => scrollY)).toBe(start);
+    const after = await duroGeometry();
+    const maxGeometryDelta = Math.max(
+      ...after.map((n, i) => Math.abs(n - before[i]!)),
+    );
+    expect(maxGeometryDelta).toBeLessThanOrEqual(1);
+
+    const step = 746 * 1.15;
+    const scroll = (top: number) =>
+      page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
+    const panelBottoms = [];
+    for (const [i, id] of slugs.entries()) {
+      await scroll((i + 1.17) * step);
+      await expect(active).toHaveId(`work-${id}`);
+      const bottom = await panel.evaluate(
+        (element) => element.getBoundingClientRect().bottom,
+      );
+      expect(Math.abs(bottom - 820), id).toBeLessThanOrEqual(1);
+      panelBottoms.push(bottom);
+    }
+
+    await scroll(1.67 * step);
+    const incoming = page.locator('#work-hwa-fong .panel');
+    await expect(incoming).toHaveCSS('clip-path', /^path\(/);
+    const workFills = await page
+      .locator('#work-88win .panel, #work-hwa-fong .panel')
+      .evaluateAll((panels) =>
+        panels.map((panel) => getComputedStyle(panel).backgroundColor),
+      );
+    expect(await edgePixels(page, workFills)).toEqual(Array(16).fill(true));
+
+    const aboutStart = 7.34 * step;
+    const surface = await about.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    const huifa = await page
+      .locator('#work-huifa .panel')
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    await scroll(aboutStart + 410);
+    await expect(wave).toBeVisible();
+    expect(await edgePixels(page, [huifa, surface])).toEqual(
+      Array(16).fill(true),
+    );
+
+    const aboutEnd = Math.ceil(aboutStart + 820);
+    await scroll(aboutEnd);
+    await expect(wave).toBeHidden();
+    await expect(header).not.toHaveAttribute('data-stage-tone');
+    await expect(page.locator('#work article:visible')).toHaveCount(0);
+    const aboutTop = await about.evaluate(
+      (element) => element.getBoundingClientRect().top,
+    );
+    expect(Math.abs(aboutTop)).toBeLessThanOrEqual(1);
+    const belowHeader = await header.evaluate(
+      (element) => Math.ceil(element.getBoundingClientRect().bottom) + 1,
+    );
+    expect(await edgePixels(page, [surface], belowHeader)).toEqual(
+      Array(16).fill(true),
+    );
+
+    await scroll(aboutEnd - 2);
+    await expect(wave).toBeVisible();
+    await expect(header).toHaveAttribute('data-stage-tone', '');
+    expect(await edgePixels(page, [surface], belowHeader)).toEqual(
+      Array(16).fill(true),
+    );
+    await scroll(7.17 * step);
+    await expect(active).toHaveId('work-huifa');
+    await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
+    console.info('iPad landscape', {
+      panelBottoms,
+      maxGeometryDelta,
+      scrollY: start,
+      aboutTop,
+    });
+  });
+
+  test('portrait About lands at the top with the toolbar collapsed', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/#work-huifa');
+    await page.addStyleTag({
+      content:
+        'html:has(work-stage) { --stage-layout-height: calc(100vh - 74px); }',
+    });
+    const header = page.locator('.site-header');
+    await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
+    await header.locator('a[href="/#about"]').tap();
+    await expect(header).not.toHaveAttribute('data-stage-tone');
+    const aboutTop = await page
+      .locator('.about-reveal')
+      .evaluate((element) => element.getBoundingClientRect().top);
+    expect(Math.abs(aboutTop)).toBeLessThanOrEqual(1);
+    console.info('iPad portrait', { aboutTop });
+  });
+});
 
 for (const [width, height, reducedMotion] of [
   [390, 844, 'no-preference'],
