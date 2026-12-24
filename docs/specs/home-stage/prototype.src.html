@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首頁改版定調</title>
+<meta name="claude:search" content="Two scrollable mood prototypes for a designer portfolio home page, switched with a pill at the top. A floods the whole screen with each work's colour behind a wavy edge while cards turn like a fan. B draws one continuous line down the page that becomes a small picture for each work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@1&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c2333;--sub:#5c6270;--bg:#f3f3f3;--blue:#1f3bd6;--s:1px;--sans:'Instrument Sans','Noto Sans TC','Microsoft JhengHei',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:8px}
+
+/* prototype switch */
+.switch{position:fixed;z-index:60;top:20px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:99px;background:#111;box-shadow:0 8px 24px rgb(20 23 36/22%)}
+.switch button{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:none;color:#fff;font:600 15px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.switch button[aria-pressed=true]{background:#fff;color:#111}
+
+/* shared hero type */
+.type .serif{display:block;font:italic 400 calc(112*var(--s))/1 'Instrument Serif',serif;letter-spacing:-.01em}
+.type .name{display:block;margin:calc(10*var(--s)) 0 0 calc(-6*var(--s));color:var(--blue);font:700 calc(166*var(--s))/1 var(--sans);letter-spacing:-.035em;white-space:nowrap}
+.type .zh{display:block;margin-top:calc(30*var(--s));font-size:max(20px,calc(40*var(--s)));font-weight:700;line-height:1.4}
+.type .focus{display:block;color:var(--sub);font-size:max(14px,calc(22*var(--s)))}
+.logo{display:block;width:calc(91*var(--s));min-width:62px;overflow:visible}
+.card{position:absolute;left:0;top:0;display:block;transform-origin:50% 50%;will-change:transform}
+.card span{display:block;width:100%;height:100%;overflow:hidden;border-radius:calc(20*var(--s));box-shadow:0 calc(36*var(--s)) calc(80*var(--s)) calc(-16*var(--s)) rgb(10 14 30/42%),0 calc(4*var(--s)) calc(14*var(--s)) rgb(10 14 30/14%)}
+.card img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+
+/* A */
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.layer{position:absolute;inset:0;background:var(--c);color:var(--on);visibility:hidden}
+.layer .logo{position:absolute;left:calc(96*var(--s));top:calc(25*var(--s))}
+.layer h2{position:absolute;left:0;right:0;text-align:center;font-weight:700;line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.layer h2 i{display:inline-block;font-style:normal;will-change:transform}
+.copy{position:absolute;left:calc(96*var(--s));bottom:calc(84*var(--s));width:calc(340*var(--s))}
+.copy h3{font-size:max(18px,calc(28*var(--s)));line-height:1.35;font-weight:700}
+.copy p{margin-top:calc(14*var(--s));font-size:max(14px,calc(19*var(--s)));line-height:1.75}
+.go{position:absolute;right:calc(96*var(--s));bottom:calc(84*var(--s));display:inline-flex;align-items:center;min-height:max(44px,calc(60*var(--s)));padding:0 calc(30*var(--s));border-radius:99px;background:var(--on);color:var(--c);font-weight:700;font-size:max(15px,calc(20*var(--s)));text-decoration:none}
+.idx{position:absolute;right:calc(96*var(--s));top:62%;transform:translateY(-50%);display:grid;justify-items:end;gap:0}
+.idx button{min-height:max(28px,calc(40*var(--s)));padding:0;border:0;background:none;color:inherit;font:600 max(13px,calc(18*var(--s)))/1 var(--sans);opacity:.5;cursor:pointer}
+.idx button:hover,.idx button.on{opacity:1}
+.idx button.on{font-size:max(15px,calc(24*var(--s)))}
+.layer .type{position:absolute;left:calc(96*var(--s));top:50%;transform:translateY(-54%)}
+.layer.end{display:grid;place-content:center;padding:0 6vw}
+.layer.end p{font-weight:700;font-size:clamp(38px,calc(128*var(--s)),150px);line-height:1.25;letter-spacing:-.02em}
+.layer.end b{color:var(--blue)}
+
+/* B */
+#B{position:relative;overflow:clip}
+#B>*{position:absolute}
+#B svg.line{left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#B .txt h3{font-weight:700;font-size:max(34px,calc(92*var(--s)));line-height:1.1;letter-spacing:-.035em}
+#B .txt h3 small{display:block;margin-top:.45em;font-size:max(16px,calc(28*var(--s)));font-weight:500;letter-spacing:0}
+#B .txt p{margin-top:calc(18*var(--s));color:var(--sub);font-size:max(15px,calc(21*var(--s)));line-height:1.8}
+#B .bye{font-weight:700;font-size:max(34px,calc(96*var(--s)));line-height:1.3;letter-spacing:-.02em}
+#B .bye b{color:var(--blue)}
+@media(max-width:767px){
+  .copy{left:24px;right:24px;width:auto;bottom:88px}
+  .go{left:24px;right:auto;bottom:24px;padding:0 22px}
+  .idx{display:none}
+  .layer .logo{left:24px;top:84px}
+  .layer .type{left:24px;top:132px;transform:none}
+}
+</style>
+</head>
+<body>
+<nav class="switch" aria-label="切換方向">
+  <button type="button" id="tab-a" data-v="a">A 換場</button>
+  <button type="button" id="tab-b" data-v="b">B 一筆畫</button>
+</nav>
+<main id="A"><div class="stage" id="stage"></div></main>
+<main id="B" hidden></main>
+
+<script>
+{
+const LOGO='M14.52 2.2C-5.28 33.88 5.72 44.88 22.88 31.68C40.04 18.48 46.64 9.68 53.68 14.52C60.72 19.36 38.72 42.24 45.76 40.04C52.8 37.84 67.32 10.97 74.8 16.72C80.52 21.12 48.84 39.6 62.04 40.04C72.6 40.39 81.84 33.44 87.12 36.96';
+const logo=`<svg class="logo" viewBox="0 0 90.64 44" fill="none" aria-hidden="true"><path d="${LOGO}" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><circle cx="80.08" cy="8.8" r="2.6" fill="currentColor"/></svg>`;
+const type=`<div class="type"><span class="serif">UI/UX designer,</span><span class="name">SYUAN CI</span><span class="zh">周泫淇</span><span class="focus">介面設計・設計系統・互動設計・動態設計</span></div>`;
+const SITE='https://portfolio-2026.kimbluesoul.workers.dev/work/';
+const W=[
+ {id:'88win',n:'88WIN',zh:'線上娛樂城',c:'#0a6abf',on:'#ffffff',t:'一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。'},
+ {id:'hwa-fong',n:'DURO',zh:'華豐輪胎',c:'#f07c1e',on:'#1c2333',t:'以「DURO for Durability」為核心，呈現可靠的品牌形象與完整產品線。'},
+ {id:'fitzone',n:'FITZONE',zh:'健身房',c:'#f5c400',on:'#1c2333',t:'從介面設計到 Motion 都一起處理，最後也真的落地到正式網站。'},
+ {id:'sss',n:'SSS',zh:'超透明提案',c:'#1e5d61',on:'#ffffff',t:'把一張主視覺拆開讓它動起來，讓建築展變得想看、也想互動。'},
+ {id:'amd',n:'AMD',zh:'康健生醫',c:'#172a88',on:'#ffffff',t:'客群在海外，以英文開版；重新設計產品區與描線產品圖。'},
+ {id:'huifa',n:'HUIFA',zh:'匯發營造',c:'#014099',on:'#ffffff',t:'從品牌 Logo 的開場開始，設計全站的捲動與轉場。'},
+ {id:'jhanyu',n:'JHANYU',zh:'展裕建設',c:'#ee711d',on:'#1c2333',t:'把 Logo 的斜角與品牌橘做成大面積色塊，連接線帶著視線走。'}];
+const N=W.length,$=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+let vw=0,vh=0,s=1,phone=false,view='a',mx=0,my=0,tx=0,ty=0;
+const pic=w=>`<a class="card" href="${SITE}${w.id}/" target="_blank" rel="noopener" draggable="false"><span><img src="img/${w.id}.webp" alt="${w.n} ${w.zh} 網站畫面" draggable="false"></span></a>`;
+
+/* ---------- A ---------- */
+const stage=$('#stage');
+const idx=k=>`<div class="idx">${W.map((w,i)=>`<button type="button" data-go="${i}" class="${i===k?'on':''}" ${i===k?'':'tabindex="-1"'}>${w.n}</button>`).join('')}</div>`;
+stage.innerHTML=
+ `<section class="layer" style="--c:#f3f3f3;--on:#1c2333"><div style="color:#1f3bd6">${logo}</div>${type}</section>`+
+ W.map((w,i)=>`<section class="layer" style="--c:${w.c};--on:${w.on}">${logo}<h2 aria-label="${w.n}">${[...w.n].map(l=>`<i aria-hidden="true">${l}</i>`).join('')}</h2>${idx(i)}<div class="copy"><h3>${w.zh}</h3><p>${w.t}</p></div><a class="go" href="${SITE}${w.id}/" target="_blank" rel="noopener">看作品</a></section>`).join('')+
+ `<section class="layer end" style="--c:#f3f3f3;--on:#1c2333"><div style="color:#1f3bd6">${logo}</div><p>從需求到上線，<br><b>把畫面做到會動</b></p></section>`+
+ `<div id="cardsA">${W.map(pic).join('')}</div>`;
+const layers=[...stage.querySelectorAll('.layer')],cardsA=[...document.querySelectorAll('#cardsA .card')];
+const heads=layers.map(l=>l.querySelector('h2')),chars=heads.map(h=>h?[...h.children]:[]);
+const step=()=>vh*1.15;
+let pos=-1,vel=0;
+const HOLD=.34;
+const settle=x=>{const i=Math.floor(x),f=x-i;return i+ease(clamp((f-(i<0?.04:HOLD))/(1-(i<0?.04:HOLD))))};
+
+/* fan poses: [x, y, angle, width] in stage pixels */
+const HX=[[1510,1390,-39],[1420,1130,-26],[1360,880,-13],[1330,630,0],[1370,380,13],[1430,130,26],[1520,-130,39]];
+const at=(tab,d)=>{const f=clamp(3-d,0,6),i=Math.min(5,Math.floor(f)),t=f-i;return tab[i].map((v,k)=>mix(v,tab[i+1][k],t))};
+function heroPose(d){
+  if(phone){const p=at(HX,d);return [vw*.5+(p[0]-1330)*.35,vh*.76+(p[1]-630)*.34,p[2]*.8,Math.min(vw*.78,vh*.45)]}
+  const p=at(HX,d);return [p[0]*vw/1920,p[1]*vh/1080,p[2],760*s];
+}
+function stagePose(d){
+  const w=phone?vw*.88:1000*s,h=w*768/1520,cy=phone?vh*.47:vh*.585,a=Math.abs(d);
+  const gap=d<0?cy+h/2+w*.16:phone?vh*.72:h/2+vh*.5+120*s;
+  return [vw*.5-(phone?0:14*s*a)+(d>0?-10*s:40*s)*a,cy+d*gap,-13*d,w];
+}
+function wave(y,amp,t){
+  let p='M0 '+(vh+4)+'L0 ';
+  const n=12,Y=i=>y+amp*(Math.sin(i*.75+t*1.7)+.5*Math.sin(i*1.35-t*1.1)),dx=vw/n;
+  p+=Y(0).toFixed(1);
+  for(let i=0;i<n;i++){const a=Y(i),b=Y(i+1),x=i*dx,s0=(Y(i+1)-Y(i-1))/6,s1=(Y(i+2)-Y(i))/6;
+    p+=`C${(x+dx/3).toFixed(1)} ${(a+s0).toFixed(1)} ${(x+dx*2/3).toFixed(1)} ${(b-s1).toFixed(1)} ${(x+dx).toFixed(1)} ${b.toFixed(1)}`}
+  return p+`L${vw} ${vh+4}Z`;
+}
+function drawA(now){
+  const raw=clamp(scrollY/step()-1,-1,N),want=calm.matches?Math.round(raw):settle(raw),old=pos;
+  pos+=(want-pos)*(calm.matches?1:.16);
+  if(Math.abs(want-pos)<.0004)pos=want;
+  vel=mix(vel,Math.abs(pos-old),.2);
+  const L=pos+1,i=clamp(Math.floor(L),0,N+1),f=L-i,t=now/1000;
+  layers.forEach((l,k)=>{
+    const show=k===i||(k===i+1&&f>0);
+    l.style.visibility=show?'visible':'hidden';
+    l.style.pointerEvents=(f<.5?k===i:k===i+1)?'auto':'none';
+    if(!show)return;
+    if(k===i+1){
+      const amp=Math.sin(Math.PI*f)*(phone?.5:1)*(26*s+Math.min(80*s,vel*2600*s));
+      const y=mix(vh+amp*1.6,-amp*1.6,f);
+      l.style.clipPath=f>=1?'none':`path("${wave(y,amp,t)}")`;
+    }else l.style.clipPath='none';
+    chars[k].forEach((c,j)=>{
+      const q=k===i?0:1-ease(clamp((f-.25-j*.035)/.5));
+      c.style.transform=`translate(${(-tx*10*s).toFixed(1)}px,${(q*170*s-ty*6*s-(k===i?f*90*s:0)).toFixed(1)}px)`;
+    });
+  });
+  tx+=(mx-tx)*.08;ty+=(my-ty)*.08;
+  const h=ease(clamp(pos+1));
+  cardsA.forEach((c,k)=>{
+    let d=k-Math.max(0,pos);
+    if(pos<=0&&k>3)d-=N;
+    const a=heroPose(clamp(d,-3,3)),b=stagePose(d),p=a.map((v,j)=>mix(v,b[j],h));
+    const hid=Math.abs(d)>(h<1?2.99:1.6);
+    c.style.visibility=hid?'hidden':'visible';
+    if(hid)return;
+    const w=p[3],ht=w*768/1520,near=clamp(1-Math.abs(d)*1.6);
+    c.style.width=w+'px';c.style.height=ht+'px';
+    c.style.zIndex=10+Math.round(d*2);
+    c.style.transform=`translate(${(p[0]-w/2).toFixed(2)}px,${(p[1]-ht/2).toFixed(2)}px) rotate(${p[2].toFixed(3)}deg) perspective(1500px) rotateX(${(-ty*7*near).toFixed(2)}deg) rotateY(${(tx*9*near).toFixed(2)}deg)`;
+  });
+}
+function fitA(){
+  $('#A').style.height=step()*(N+1)+vh*1.0+'px';
+  heads.forEach(h=>{if(!h)return;
+    h.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(h);const w=r.getBoundingClientRect().width||300;
+    const z=phone?Math.min(100*(vw-40)/w,170):Math.min(100*(vw-160*s)/w,470*s,vh*.46);
+    h.style.fontSize=z+'px';
+    h.style.top=(phone?vh*.17:vh*.585-1000*s*768/1520/2-z*.74)+'px';
+  });
+}
+
+/* ---------- B ---------- */
+const B=$('#B'),BW=[0,1,2,3];
+let segs=[],bcards=[];
+const lerpS=[];
+const f1=n=>n.toFixed(1);
+/* Catmull-Rom through points → cubic path */
+const smooth=(P,k=6)=>P.slice(1).map((p,i)=>{const a=P[i],z=P[i-1]||a,q=P[i+2]||p;return `C${f1(a[0]+(p[0]-z[0])/k)} ${f1(a[1]+(p[1]-z[1])/k)} ${f1(p[0]-(q[0]-a[0])/k)} ${f1(p[1]-(q[1]-a[1])/k)} ${f1(p[0])} ${f1(p[1])}`}).join('');
+/* one-stroke pictures: box x,y,w,h → points (all enter left, leave right, on the middle line y+h/2 unless noted) */
+const art={
+ '88win':(x,y,w,h)=>{const o=[],r=w*.21;for(const cx of[x+w*.27,x+w*.73])for(let i=0;i<=28;i++){const t=i/28*Math.PI*2;o.push([cx+r*Math.sin(2*t),y+h/2+h*.5*Math.sin(t)])}return o},
+ 'hwa-fong':(x,y,w,h)=>{const o=[],r=Math.min(w*.225,h*.44),st=u=>u*u*(3-2*u);
+  for(const cx of[x+w*.24,x+w*.76]){const put=(t,R)=>o.push([cx+R*Math.sin(t),y+h*.94-r+R*Math.cos(t)]);
+    for(let i=0;i<=88;i++)put(i/88*Math.PI*2,r*(Math.floor(i/2)%2?1.05:.97));
+    for(let i=1;i<=100;i++){const v=i/100,k=st(clamp(v/.16))*st(clamp((1-v)/.16));put(v*Math.PI*4,mix(r*.97,r*.8,k))}}
+  return o},
+ 'fitzone':(x,y,w,h)=>{const m=y+h/2;return [[0,0],[.1,0],[.14,-.14],[.18,0],[.24,0],[.28,.16],[.35,-1],[.43,.95],[.48,0],[.58,0],[.62,-.14],[.66,0],[.7,0],[.74,.12],[.8,-.72],[.87,.62],[.91,0],[1,0]].map(p=>[x+p[0]*w,m+p[1]*h/2])},
+ 'sss':(x,y,w,h)=>{const o=[];for(let i=0;i<3;i++)for(const p of[[.02,.8],[.4,1],[.82,.76],[.45,.5],[.1,.24],[.5,0],[.92,.18]])o.push([x+(i*.345+p[0]*.31)*w,y+p[1]*h]);return o}};
+function layB(){
+  const u=phone?vw/390:vw/1920,X=n=>n*u;
+  const top=phone?900:1540,gap=phone?640:1010,H=top+gap*4+(phone?520:820);
+  B.style.height=X(H)+'px';
+  let html=`<div style="left:${X(phone?24:96)}px;top:${phone?84:X(25)}px;color:var(--blue)">${logo}</div><div style="left:${X(phone?24:96)}px;top:${X(phone?150:300)}px">${type}</div><svg class="line" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>`;
+  /* hero fan, same poses as today */
+  const order=[5,6,0,1,2];
+  order.forEach((k,j)=>{const p=HX[5-j];const cx=phone?195+(p[0]-1330)*.3:p[0],cy=phone?610+(p[1]-630)*.25:p[1],w=phone?250:760;
+    html+=pic(W[k]).replace('class="card"',`class="card hf" data-r="${p[2]}" style="left:${X(cx-w/2)}px;top:${X(cy-w*.2526)}px;width:${X(w)}px;height:${X(w*.5053)}px;transform:rotate(${p[2]}deg)"`)});
+  const boxes=[];
+  BW.forEach((k,i)=>{const w=W[k],y=top+gap*i,L=i%2===0;
+    const c=phone?[20,y+190,350]:[L?96:784,y,1040],b=phone?[60,y+10,270,130]:[L?1236:110,y+10,560,290],t=phone?[20,y+385,326]:[L?1236:110,y+350,540];
+    boxes.push(b);
+    html+=pic(w).replace('class="card"',`class="card bw" style="left:${X(c[0])}px;top:${X(c[1])}px;width:${X(c[2])}px;height:${X(c[2]*.5053)}px"`);
+    html+=`<div class="txt" style="left:${X(t[0])}px;top:${X(t[1])}px;width:${X(t[2])}px"><h3>${w.n}<small>${w.zh}</small></h3><p>${w.t}</p></div>`});
+  const ey=top+gap*4;
+  html+=`<p class="bye" style="left:${X(phone?24:96)}px;top:${X(ey+(phone?60:120))}px">從需求到上線，<br><b>把畫面做到會動</b></p>`;
+  B.innerHTML=html;
+  /* line: starts at the logo's tail, ends as a big signature */
+  const S=[],sw=phone?4:9;
+  const add=(pts,col,sharp,art)=>S.push({d:'M'+f1(pts[0][0])+' '+f1(pts[0][1])+(sharp?pts.slice(1).map(p=>`L${f1(p[0])} ${f1(p[1])}`).join(''):smooth(pts)),c:col,a:pts[0],z:pts[pts.length-1],y0:pts[0][1],y1:pts[pts.length-1][1],art});
+  const mid=(b,id)=>id==='hwa-fong'?b[1]+b[3]*.94:b[1]+b[3]/2;
+  const start=b=>[b[0],b[1]+b[3]*.8];
+  let prev=phone?[84,105]:[183,62];
+  BW.forEach((k,i)=>{const w=W[k],b=boxes[i],pts=art[w.id](...b),a=pts[0],e=pts[pts.length-1],L=i%2===0;
+    const link=i===0
+      ?(phone?[prev,[170,96],[330,150],[372,300],[300,420],[60,600],[12,760],[14,900],[a[0]-26,a[1]],a]
+             :[prev,[330,40],[640,150],[850,330],[800,560],[480,730],[210,800],[230,960],[520,1010],[760,1120],[640,1290],[700,1400],[1040,1440],[1150,a[1]-60],a])
+      :(phone?[prev,[376,prev[1]+30],[372,prev[1]+250],[330,a[1]-150],[90,a[1]-110],[16,a[1]-40],a]
+             :L?[prev,[prev[0]+140,prev[1]+30],[1180,prev[1]+420],[1330,prev[1]+690],[1120,a[1]-190],[1110,a[1]-40],a]
+               :[prev,[prev[0]+62,prev[1]+30],[1868,prev[1]+260],[1850,prev[1]+600],[1500,a[1]-250],[620,a[1]-270],[70,a[1]-180],[40,a[1]-30],a]);
+    add(link,i?W[BW[i-1]].c:'#1f3bd6');
+    add(pts,w.c,w.id==='fitzone',1);
+    prev=e;
+  });
+  const k=phone?3.4:9.5,ox=phone?30:960,oy=ey+(phone?250:330),sx=ox+14.5*k,sy=oy+2.2*k;
+  add(phone?[prev,[372,prev[1]+40],[376,prev[1]+260],[376,ey+40],[330,ey+178],[sx+70,sy-50],[sx,sy]]:[prev,[prev[0]+100,prev[1]+40],[860,prev[1]+330],[1500,prev[1]+640],[1500,sy-190],[sx+90,sy-120],[sx,sy]],W[3].c);
+  S.push({d:LOGO.replace(/([\d.-]+) ([\d.-]+)/g,(_,x,y)=>f1(ox+x*k)+' '+f1(oy+y*k)),c:'#1f3bd6',y0:sy,y1:sy+40*k,logo:1});
+  const svg=B.querySelector('svg.line');svg.setAttribute('viewBox',`0 0 ${phone?390:1920} ${H}`);
+  svg.innerHTML=S.map(q=>`<path d="${q.d}" stroke="${q.c}" stroke-width="${q.logo?4.4*k*.62:sw}"/>`).join('')+`<circle cx="${ox+80.08*k}" cy="${oy+8.8*k}" r="${2.6*k*.75}" fill="#1f3bd6" opacity="0"/>`;
+  segs=[...svg.querySelectorAll('path')].map((p,i)=>{const len=p.getTotalLength();p.style.strokeDasharray=len+' '+(len+40);p.style.strokeDashoffset=len+20;return{p,len,...S[i],u}});
+  segs.dot=svg.querySelector('circle');
+  bcards=[...B.querySelectorAll('.bw')];
+  segs.forEach((_,i)=>lerpS[i]=0);
+}
+let born=0;
+function drawB(now){
+  const line=scrollY+vh*.86,max=B.offsetHeight-vh;
+  segs.forEach((g,i)=>{
+    const a=g.y0*g.u,b=g.art?a+vh*.3:g.logo?a+vh*.12:Math.max(a+vh*.2,mix(a,g.y1*g.u,.94));
+    let f=i===0?Math.max(clamp((now-born-300)/1900)*.62,clamp((line-vh*.86)/(b-vh*.86))):clamp((line-a)/(b-a));
+    if(i&&lerpS[i-1]<.94)f=0;
+    if(scrollY>=max-4||calm.matches)f=1;
+    lerpS[i]=calm.matches?1:lerpS[i]+(f-lerpS[i])*.2;
+    if(Math.abs(f-lerpS[i])<.002)lerpS[i]=f;
+    g.p.style.strokeDashoffset=lerpS[i]<=0?g.len+20:g.len*(1-lerpS[i]);
+  });
+  if(segs.dot)segs.dot.setAttribute('opacity',lerpS[segs.length-1]>.97?1:0);
+  tx+=(mx-tx)*.08;ty+=(my-ty)*.08;
+  bcards.forEach((c,i)=>{const r=c.offsetTop+c.offsetHeight/2-scrollY-vh/2,q=clamp(r/vh,-1,1);
+    c.style.transform=calm.matches?'none':`translateY(${(q*60*s).toFixed(1)}px) rotate(${((i%2?1:-1)*q*5).toFixed(2)}deg) perspective(1500px) rotateX(${(-ty*4).toFixed(2)}deg) rotateY(${(tx*5).toFixed(2)}deg)`});
+}
+
+/* ---------- shell ---------- */
+function size(){
+  vw=document.documentElement.clientWidth;vh=stage.clientHeight||innerHeight;phone=vw<768;
+  s=phone?Math.min(vw,460)/390*.42:Math.min(vw/1920,vh/1000);
+  document.documentElement.style.setProperty('--s',s+'px');
+  if(view==='a')fitA();else layB();
+}
+function show(v,keep){
+  view=v==='b'?'b':'a';
+  $('#A').hidden=view!=='a';B.hidden=view!=='b';
+  document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  if(!keep)scrollTo(0,0);
+  born=performance.now();pos=-1;size();
+}
+document.querySelectorAll('.switch button').forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+b.dataset.v);show(b.dataset.v)}));
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)scrollTo({top:step()*(+b.dataset.go+1)+step()*.12,behavior:calm.matches?'auto':'smooth'})});
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||calm.matches)return;mx=e.clientX/vw*2-1;my=e.clientY/vh*2-1});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+let lastW=0;
+addEventListener('resize',()=>{if(phone&&innerWidth===lastW)return;lastW=innerWidth;size()});
+show(location.hash.slice(1),true);
+document.fonts?.ready.then(size);
+(function loop(now){view==='a'?drawA(now):drawB(now);requestAnimationFrame(loop)})(performance.now());
+}
+</script>
+</body>
+</html>

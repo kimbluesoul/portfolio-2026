@@ -7,6 +7,8 @@ Product Owner decisions 2026-12-16: scope = hero fan **and** the scroll change i
 2. **The list is today's list.** The three-column Figma C list is dropped: below the hero Home shows the work list exactly as on `main` today (88Win featured card with its full composition, then the two-column cards, same media, info, hover and spacing), so no media is cropped. The fan cards straighten into those cards.
 3. **Fan cards are 760 × 384 (1920 : 970)** with the new `fan-card-desktop.jpg` (asset PR #170): each homepage at full width, top kept, only the bottom cut, so nothing is cropped left or right. All seven use HUIFA's one-screen ratio (PO).
 
+> **2026-12-24:** the scroll change into the work list and the list itself are superseded by [`home-stage.md`](home-stage.md). The hero (poses, arrows, keys, caption, type block) stays valid.
+
 ## Scope
 - **48rem and up only.** Below 48rem the phone hero of [`home-vfan.md`](home-vfan.md) (round 10) is unchanged.
 - **Release:** merges together with the phone fan (#156), so production never shows a new phone hero next to the old desktop hero. The implementation branch starts from `feat/home-vfan-390-reapply` (#156's branch); the PR states its base.

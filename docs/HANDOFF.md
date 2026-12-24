@@ -3,11 +3,12 @@
 > A status index, not a log (adopted 2026-11-05). Every agent reads it first and updates it when project state changes. Details live in specs, ADRs, ARCHITECTURE, and the PRs; link to them instead of copying them here. The M0–M2 implementation notes that used to be here are in the git history of this file (before PR #72).
 
 ## 狀態卡
-- 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 未開始
-- 現在：R2 作品色調已上線（#178）；R3 還沒有 spec
-- 在等：PO（決定要不要開始 R3，或把改版當作完成）
+- 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
+- 現在：R3「換場」方向定案（PO 12-24 選 A），規格和 Codex 指令寫好了
+- 在等：PO（合併規格 PR，再跑一行工作台指令）
 
-## Status (2026-12-17)
+## Status (2026-12-24)
+- **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Not implemented yet.
 - **Work colour tone** (PO 2026-12-17, spec [`specs/work-tone.md`](specs/work-tone.md) #177, implementation #178 via the workbench, merged 2026-12-17): each case page uses its work's colour as the accent (header logo, active Work, eyebrows, accent words, Next arrow, link-card hover); FITZONE accent words get a yellow highlighter stroke; Home, About, Resume, 404 and every footer stay `#1F3BD6`. Tone hex values are primitives in `tokens.css`, mapped in `work-tones.css` under `data-work-tone`. Next arrows on hover / focus stay dark circle + white arrow on every work (PO, #178 fix round).
 - **Build-cache incident 2026-12-17**: branch previews and staging served a truncated SSS hero AVIF (`hero-showcase…Z1yWv4J.avif`, 9.7 KB instead of 77 KB) from a stale Cloudflare build cache; production was fine. The PO cleared the build cache (Workers & Pages → portfolio-2026 → Settings → Build → Build cache) and a clean build fixed it. A clean build takes about 15 minutes. If an image shows as a grey box on a preview only, compare its size with production before suspecting the code.
 - **Home fan** (PO 2026-12-15 → 12-16, specs [`specs/home-vfan.md`](specs/home-vfan.md) / [`specs/home-dfan.md`](specs/home-dfan.md), PR #156 with #168): phone vertical fan (swipe, no scroll effect) and desktop fan that straightens into the Home work list on scroll. Merged to `main` 2026-12-16. Pre-fan backup: tag `v-before-fan-2026-12-16`, branch preview `backup-before-fan`.
@@ -37,6 +38,8 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
+**Update 2026-12-24 (latest, read first): R3 = 「換場」.** The PO found the site still too plain and sent seven effect libraries (React Bits, Skillry, Aceternity, Motion Primitives, Cult UI, Animate UI, Libraries.dev). Claude's reading: below the hero every screen is the same grey card grid. Two mood prototypes in https://claude.ai/artifact/PcvbndLdYSU6pCuQYxLUdQ (source `specs/home-stage/prototype.src.html`, copy with images in `%LOCALAPPDATA%/Temp/pf-backup/r3-mood/`): **the PO picked A 「換場」**; B 「一筆畫」 (one line from the logo down the page) was not chosen. The effects are rebuilt natively, no React and no library. PO answers the same day: phone = full-screen colour blocks with normal scrolling (no wave); cards play today's video while a work stands still; JHANYU and HUIFA swap (06 / 07); **About, contact and resume stay exactly as they are**. Claude's defaults the PO has not judged yet, to check on the preview: index text less faded than the prototype (contrast), 「← 所有作品」 returns to the same work, header jumps crossfade instead of scrolling past every colour, tags leave Home. **Brief:** `workbench/briefs/portfolio-2026/home-stage.md` (GPT-6.3 Astra, 高). **Next:** the PO merges the spec PR (`docs/home-stage-spec`), then runs the workbench command with `-Extra`; then the PO checks the preview at 1920, 390 and on an iPad. After the merge: the Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
+
 **Update 2026-12-17 evening (latest, read first): R2 work colour tone is merged (#178)** and production was rebuilt from a clean cache. Check once that `/work/sss/` at 1920 shows its hero on production and that `hero-showcase.CxQT_Jri_Z1yWv4J.avif` is 77,491 bytes. Next: the PO decides on R3 (更有個性 / 更有動態) or treats the redesign as done; the image-integrity build check (Backlog) is the one engineering follow-up worth doing.
 
 **Update 2026-12-17: work colour tone.** The PO picked option **A 「點綴」** in the prototype https://claude.ai/artifact/BYFiisENg1AYugDZBsht29 (source `docs/specs/work-tone/prototype.src.html`, built copy with images in `%LOCALAPPDATA%/Temp/pf-backup/work-tone/`): case pages swap only the brand accent for the work's colour; the header (logo, active Work) changes too; the footer and all other pages stay blue; the Next arrow uses this work's colour. Spec [`specs/work-tone.md`](specs/work-tone.md) + ARCHITECTURE v1.31 on spec PR `docs/work-tone-spec`. All seven colours are in (PO: SSS #1E5D61, AMD #172A88, HUIFA #014099, JHANYU #EE711D); spec ready. **Brief written 2026-12-17**: `workbench/briefs/portfolio-2026/work-tone.md` (GPT-6.2 Sol, 中). **Next:** PO merges #177, then runs the workbench command; Codex branches from `main`, so the spec must be merged first.
@@ -135,7 +138,7 @@ Redesign 2026-12 (PO 2026-12-17) = R1–R3, from the parking lot above.
 | M5 Launch hardening | Done: 404 and sitemap (M0–M1), share preview #85 / #86, JSON-LD #89; no custom domain (PO) |
 | R1 首頁扇形 | 完成：phone vertical fan + desktop fan → list (#156, #168, merged 2026-12-16) |
 | R2 作品色調 | 完成：spec #177, implementation #178 (merged 2026-12-17) |
-| R3 個性與動態 | 未開始：parking lot items 1–2 (更有個性 / 更有動態, goal 「更專業的感覺」); no spec yet |
+| R3 個性與動態 | 進行中：Home 「換場」 spec [`specs/home-stage.md`](specs/home-stage.md) (PO 2026-12-24); implementation not started |
 
 ## Workflow
 Product Owner confirms the spec → Claude writes the task brief (AGENTS.md) → Codex implements, local gates green → PR (template: acceptance, not done, known limits, review focus) → 4 CI checks green → Claude reviews (P0–P3 + category) → one fix round → Claude re-reviews → Product Owner decides product / UI questions and merges.

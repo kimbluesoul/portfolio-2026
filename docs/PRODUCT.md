@@ -22,7 +22,7 @@ The portfolio should communicate:
 The interface should prioritize large visual presentation, interaction, motion, and selected project details. Text should explain responsibility, context, and a few important decisions only when it adds value.
 
 ## Project set
-_Updated 2026-10-29 by Product Owner decision: 7 projects, in this order._
+_Updated 2026-12-24 by Product Owner decision: 7 projects, in this order (JHANYU and HUIFA swapped for the Home stage)._
 
 | # | Project | Live site |
 |---|---|---|
@@ -30,14 +30,14 @@ _Updated 2026-10-29 by Product Owner decision: 7 projects, in this order._
 | 02 | 華豐輪胎 Hwa Fong Tire | https://www.duro.com.tw/ |
 | 03 | FITZONE 健身房 | fitzone.com.tw |
 | 04 | SSS 超透明提案 | baopu.com.tw/exhibition/SSS1.0 |
-| 05 | 展裕建設 JHANYU | jhanyu.com (+ design demo) |
-| 06 | AMD 康健生醫 | amdintl.com.tw |
+| 05 | AMD 康健生醫 | amdintl.com.tw |
+| 06 | 展裕建設 JHANYU | jhanyu.com (+ design demo) |
 | 07 | 匯發營造 HUIFA | huifa.com.tw |
 
 Figma Portfolio-2026, page 「Portfolio｜整理版」, is the visual source of truth for all of them (desktop 1920 + mobile 390).
 
 ## Site scope
-- **Home**: Navigation (Work / About / Contact), Hero, Selected Work (01 featured + 02–07 grid), About (with "View Resume"), Footer (Contact, "VIEW RESUME").
+- **Home**: Navigation (Work / About / Contact), Hero, Selected Work (full-screen stage, one colour per work), About (with "View Resume"), Footer (Contact, "VIEW RESUME").
 - **Case study pages** for all 7 projects, built from the V9 case template. The page ends with "← 所有作品｜NEXT PROJECT 0X / 07", and 07 links back to 01. Link cards are whole-card clickable and open in a new tab.
 - **Web resume page** (responsive) with a "Download PDF" button. Content and layout follow `Syuan-Ci-Resume.pdf`.
 - Desktop and mobile are both in scope.
