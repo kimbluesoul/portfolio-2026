@@ -21,10 +21,18 @@ for (const [width, height, reducedMotion] of [
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion });
     await page.goto('/#work-huifa');
+    await page.evaluate(() => document.fonts.ready);
     const header = page.locator('.site-header');
     await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
     const aboutLink = header.locator('a[href="/#about"]');
     if (width >= 640) {
+      await expect
+        .poll(() =>
+          page
+            .locator('#work-huifa')
+            .evaluate((block) => Math.abs(block.getBoundingClientRect().top)),
+        )
+        .toBeLessThanOrEqual(1);
       await aboutLink.evaluate((link) => {
         link.addEventListener(
           'click',

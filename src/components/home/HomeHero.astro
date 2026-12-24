@@ -938,7 +938,7 @@ const first = cards[0]!;
     .hero {
       --portrait-height: max(100svh, 125vw);
       --portrait-unit: calc(var(--portrait-height) / 1180);
-      --card-top: calc(480 * var(--portrait-unit) - var(--phone-header));
+      --card-top: calc(480 * var(--portrait-unit));
       --card-height: calc(90vw * 768 / 1520);
       --card-bottom: calc(var(--card-top) + var(--card-height));
 
@@ -951,21 +951,13 @@ const first = cards[0]!;
       }
     }
 
-    /* Extend the fan's clip to the viewport top while keeping its origin. */
+    /* The portrait poses and copy are positioned from the viewport top. */
     .phone-hero {
       inset-block-start: calc(-1 * var(--phone-header));
     }
 
-    work-fan {
-      inset-block-start: var(--phone-header);
-    }
-
-    .phone-copy {
-      inset-block-start: var(--phone-header);
-    }
-
     .phone-copy h1 {
-      top: calc(128 * var(--portrait-unit) - var(--phone-header));
+      top: calc(128 * var(--portrait-unit));
       height: calc(200 * var(--portrait-unit));
     }
 
@@ -989,12 +981,12 @@ const first = cards[0]!;
     }
 
     .phone-name {
-      top: calc(352 * var(--portrait-unit) - var(--phone-header));
+      top: calc(352 * var(--portrait-unit));
       font-size: calc(34 * var(--portrait-unit));
     }
 
     .phone-focus {
-      top: calc(408 * var(--portrait-unit) - var(--phone-header));
+      top: calc(408 * var(--portrait-unit));
       font-size: calc(21 * var(--portrait-unit));
     }
 
