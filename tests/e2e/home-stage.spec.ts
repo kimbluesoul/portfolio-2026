@@ -60,6 +60,18 @@ for (const [width, height, reducedMotion] of [
         'data-about-first-frame',
         'true',
       );
+      const aboutTop = await eyebrow.evaluate((label) => {
+        const wrapper = label.closest('.about-reveal')!;
+        const wrapperTop = wrapper.getBoundingClientRect().top;
+        return {
+          wrapper: wrapperTop,
+          eyebrow: label.getBoundingClientRect().top - wrapperTop,
+        };
+      });
+      expect(Math.abs(aboutTop.wrapper)).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs(aboutTop.eyebrow - (48 + (width < 1024 ? 72 : 140))),
+      ).toBeLessThanOrEqual(2);
       await expect
         .poll(() =>
           page.evaluate(() => {

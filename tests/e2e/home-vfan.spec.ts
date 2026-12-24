@@ -596,6 +596,19 @@ test.describe('portrait tablet fan', () => {
       await atIndex(page, 0);
       const initial = await pose(page);
       expect(initial).toEqual(await pose(noScript));
+      const fanReachesViewportTop = () =>
+        page.evaluate(() => {
+          for (let x = 20; x < innerWidth; x += 20) {
+            if (
+              document
+                .elementsFromPoint(x, 1)
+                .some((element) => element.matches('.fan-card'))
+            )
+              return true;
+          }
+          return false;
+        });
+      expect(await fanReachesViewportTop()).toBe(true);
       for (const [index, [x, y]] of [
         [0, 0],
         [11, 256],
@@ -615,6 +628,8 @@ test.describe('portrait tablet fan', () => {
       await page.mouse.move(410, 665);
       await page.mouse.down();
       await page.mouse.move(470, 665);
+      await expect(page.locator('work-fan')).toHaveAttribute('data-moving');
+      expect(await fanReachesViewportTop()).toBe(true);
       await page.mouse.up();
       await atIndex(page, 1);
       await page.locator('.fan-arrow--next').tap();

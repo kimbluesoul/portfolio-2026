@@ -109,7 +109,7 @@ const structuredData = createHomeStructuredData({
     /* In normal flow, a tall tablet can hit the end of the page before
        HUIFA clears the header. Leave room for the footer's two gaps,
        padding, final margin and three rows (at least 260px in total). */
-    @media (prefers-reduced-motion: reduce) {
+    @media (orientation: landscape) and (prefers-reduced-motion: reduce) {
       .about-reveal {
         min-height: calc(100svh - 16.25rem);
         align-content: end;
@@ -124,7 +124,6 @@ const structuredData = createHomeStructuredData({
       display: block;
       min-height: calc(100svh - 16.25rem);
       padding-block-start: var(--about-inset);
-      align-content: end;
       background: var(--color-bg-surface);
     }
   }

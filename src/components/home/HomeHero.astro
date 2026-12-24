@@ -951,6 +951,19 @@ const first = cards[0]!;
       }
     }
 
+    /* Extend the fan's clip to the viewport top while keeping its origin. */
+    .phone-hero {
+      inset-block-start: calc(-1 * var(--phone-header));
+    }
+
+    work-fan {
+      inset-block-start: var(--phone-header);
+    }
+
+    .phone-copy {
+      inset-block-start: var(--phone-header);
+    }
+
     .phone-copy h1 {
       top: calc(128 * var(--portrait-unit) - var(--phone-header));
       height: calc(200 * var(--portrait-unit));
