@@ -1,4 +1,5 @@
-class LoopVideoElement extends HTMLElement {
+export class LoopVideoElement extends HTMLElement {
+  private stageMode?: 'block' | 'idle' | 'load' | 'play';
   private videos: HTMLVideoElement[] = [];
   private lazyObserver: IntersectionObserver | null = null;
   private viewObserver: IntersectionObserver | null = null;
@@ -29,6 +30,7 @@ class LoopVideoElement extends HTMLElement {
     interactionTarget.addEventListener('focusin', this.handleFocusIn);
     this.addEventListener('click', this.handleClick);
 
+    if (this.dataset.playback === 'stage') return;
     if (document.readyState === 'complete') {
       this.startObserving();
     } else {
@@ -51,6 +53,23 @@ class LoopVideoElement extends HTMLElement {
     this.lazyObserver?.disconnect();
     this.viewObserver?.disconnect();
     this.observing = false;
+    this.stageMode = undefined;
+  }
+
+  // Called only by the Home stage after window.load. Block mode reuses
+  // the ordinary near-view and 50% playback observers.
+  setStageMode(mode: NonNullable<LoopVideoElement['stageMode']>) {
+    if (mode === this.stageMode) return;
+    if (this.observing) {
+      this.lazyObserver?.disconnect();
+      this.viewObserver?.disconnect();
+      this.observing = this.inView = false;
+    }
+    if (this.stageMode === 'play' || this.stageMode === 'block') this.pause();
+    this.stageMode = mode;
+    if (mode === 'block') this.startObserving();
+    if (mode === 'load') this.attachSources();
+    if (mode === 'play') void this.play();
   }
 
   private startObserving = () => {
@@ -180,7 +199,10 @@ class LoopVideoElement extends HTMLElement {
   };
 
   private isManaged() {
-    return this.dataset.playback === 'managed';
+    return (
+      this.dataset.playback === 'managed' ||
+      (this.dataset.playback === 'stage' && this.stageMode !== 'block')
+    );
   }
 
   private canPlayOnView() {

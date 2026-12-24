@@ -84,3 +84,16 @@ const structuredData = createHomeStructuredData({
     }
   }
 </style>
+
+<style is:global>
+  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    html:has(work-stage) {
+      scroll-behavior: auto;
+    }
+
+    html[data-stage-jump]::view-transition-old(root),
+    html[data-stage-jump]::view-transition-new(root) {
+      animation-duration: 280ms;
+    }
+  }
+</style>

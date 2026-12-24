@@ -1,4 +1,6 @@
 import './work-fan';
+import './loop-video';
+import type { LoopVideoElement } from './loop-video';
 import type { WorkFan } from './work-fan';
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -18,6 +20,7 @@ function wave(
   y: number,
   amplitude: number,
   time: number,
+  logoX: number,
 ) {
   const step = width / 12;
   const at = (k: number) =>
@@ -30,7 +33,16 @@ function wave(
       b = at(i + 1);
     path += `C${(i + 1 / 3) * step} ${a + (b - at(i - 1)) / 6} ${(i + 2 / 3) * step} ${b - (at(i + 2) - a) / 6} ${(i + 1) * step} ${b}`;
   }
-  return `path("${path}L${width} ${height + 4}Z")`;
+  const k = Math.floor(logoX / step);
+  const t = logoX / step - k;
+  const a = at(k),
+    b = at(k + 1);
+  const logo =
+    (1 - t) ** 3 * a +
+    3 * t * (1 - t) ** 2 * (a + (b - at(k - 1)) / 6) +
+    3 * t * t * (1 - t) * (b - (at(k + 2) - a) / 6) +
+    t ** 3 * b;
+  return { logo, path: `path("${path}L${width} ${height + 4}Z")` };
 }
 
 class WorkStage extends HTMLElement {
@@ -45,13 +57,26 @@ class WorkStage extends HTMLElement {
   private works = [...this.querySelectorAll('article')].map((article) => ({
     article,
     panel: article.querySelector<HTMLElement>('.panel')!,
-    card: article.querySelector<HTMLElement>('.media')!,
+    card: article.querySelector<LoopVideoElement>('.media')!,
     letters: article.querySelectorAll<HTMLElement>('.letter'),
     link: article.querySelector('a')!,
     item: this.index.querySelector<HTMLAnchorElement>(
       `[href="#${article.id}"]`,
     )!,
   }));
+  private header = document.querySelector<HTMLElement>('.site-header')!;
+  private logoY = 0;
+  private logoX = 0;
+  private travel: { from: number; to: number; since: number } | null = null;
+  private ready = document.readyState === 'complete';
+  private reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  private get still() {
+    return (
+      this.reduce.matches ||
+      (navigator as Navigator & { connection?: { saveData?: boolean } })
+        .connection?.saveData
+    );
+  }
   private listeners?: AbortController;
   private frame = 0;
   private last = 0;
@@ -70,14 +95,31 @@ class WorkStage extends HTMLElement {
     const { signal } = this.listeners;
     this.enabled.addEventListener('change', this.layout, { signal });
     window.addEventListener('resize', this.layout, { signal });
-    window.addEventListener('pageshow', this.layout, { signal });
-    window.addEventListener('pagereveal', this.layout, { signal });
+    window.addEventListener(
+      'load',
+      () => {
+        this.ready = true;
+        this.layout();
+      },
+      { signal, once: true },
+    );
+    window.addEventListener('pagehide', this.remember, { signal });
+    window.addEventListener('popstate', this.restore, { signal });
+    window.addEventListener('hashchange', this.restore, { signal });
+    window.addEventListener('click', this.click, { signal });
+    window.addEventListener('keydown', this.key, { signal });
+    window.addEventListener('pointerdown', this.cancel, { signal });
+    window.addEventListener('wheel', this.cancel, { signal, passive: true });
+    this.reduce.addEventListener('change', this.layout, { signal });
+    window.addEventListener('pageshow', this.restore, { signal });
+    window.addEventListener('pagereveal', this.restore, { signal });
     window.addEventListener('scroll', this.queue, { signal, passive: true });
     window.addEventListener('pointermove', this.pointer, {
       signal,
       passive: true,
     });
     this.layout();
+    this.restore();
   }
 
   disconnectedCallback() {
@@ -86,7 +128,134 @@ class WorkStage extends HTMLElement {
     this.frame = 0;
   }
 
+  private tone(slug?: string) {
+    if (this.header.dataset.stageTone === slug) return;
+    if (slug === undefined) delete this.header.dataset.stageTone;
+    else this.header.dataset.stageTone = slug;
+  }
+
+  private blocks() {
+    const work = this.works.find(({ article }) => {
+      const { top, bottom } = article.getBoundingClientRect();
+      return top <= this.logoY && bottom > this.logoY;
+    });
+    this.tone(work?.article.dataset.stageTone);
+  }
+
+  private destination(hash: string) {
+    if (hash === '#work') return 0;
+    return this.works.findIndex(({ article }) => '#' + article.id === hash);
+  }
+
+  private hold(index: number) {
+    return (index + 1 + HOLD / 2) * this.step;
+  }
+
+  private restore = () => {
+    if (!this.enabled.matches) return;
+    const index = this.destination(location.hash);
+    const saved = history.state?.stageScroll;
+    if (typeof saved === 'number') this.place(saved);
+    else if (index >= 0) this.place(this.hold(index));
+    else this.draw(performance.now(), true);
+  };
+
+  private remember = () => {
+    if (this.enabled.matches)
+      history.replaceState({ ...history.state, stageScroll: scrollY }, '');
+  };
+
+  private place(top: number) {
+    window.scrollTo({ top, behavior: 'instant' });
+    this.draw(performance.now(), true);
+  }
+
+  private cancel = () => {
+    this.travel = null;
+  };
+
+  private click = (event: MouseEvent) => {
+    if (
+      !this.enabled.matches ||
+      event.defaultPrevented ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const anchor = (event.target as Element).closest('a');
+    if (
+      !anchor ||
+      anchor.origin !== location.origin ||
+      anchor.pathname !== '/' ||
+      anchor.target
+    )
+      return;
+    const hash = anchor.hash;
+    const k = this.destination(hash);
+    const top = !hash || hash === '#top' || hash === '#main-content';
+    const section = document.getElementById(hash.slice(1));
+    if (k < 0 && !top && !section) return;
+    event.preventDefault();
+    this.cancel();
+    this.remember();
+    if (location.hash !== hash) history.pushState(null, '', hash || '/');
+    const to =
+      k >= 0
+        ? this.hold(k)
+        : top
+          ? 0
+          : scrollY +
+            section!.getBoundingClientRect().top -
+            parseFloat(getComputedStyle(section!).scrollMarginTop);
+    if (
+      this.index.contains(anchor) &&
+      Math.abs(Math.round(this.pos) - k) === 1
+    ) {
+      this.travel = { from: scrollY, to, since: performance.now() };
+      this.queue();
+      return;
+    }
+    const jump = () => {
+      this.place(to);
+      const focus = this.works[k]?.link ?? section;
+      if (focus) {
+        if (k < 0) focus.tabIndex = -1;
+        focus.focus({ preventScroll: true });
+      }
+    };
+    if (!document.startViewTransition || Math.abs(scrollY - to) <= this.step)
+      return jump();
+    const root = document.documentElement;
+    root.dataset.stageJump = '';
+    const done = () => delete root.dataset.stageJump;
+    document.startViewTransition(jump).finished.then(done, done);
+  };
+
+  private key = (event: KeyboardEvent) => {
+    this.cancel();
+    if (
+      !this.enabled.matches ||
+      event.key !== 'Tab' ||
+      event.shiftKey ||
+      event.target !== this.fan.querySelector('.fan-arrow--next')
+    )
+      return;
+    event.preventDefault();
+    this.place(this.hold(0));
+    this.works[0]!.link.focus({ preventScroll: true });
+  };
+
   private layout = () => {
+    this.cancel();
+    const logo = this.header
+      .querySelector('.brand svg')!
+      .getBoundingClientRect();
+    this.logoY = logo.top + logo.height / 2;
+    this.logoX = logo.left + logo.width / 2;
+
     this.height = this.pin.getBoundingClientRect().height;
     this.width = this.pin.clientWidth;
     this.unit = Math.min(innerWidth / 1920, this.height / 1000);
@@ -94,7 +263,9 @@ class WorkStage extends HTMLElement {
     if (this.enabled.matches) {
       this.draw(performance.now(), true);
     } else {
+      this.blocks();
       for (const { article, panel, letters, card, item } of this.works) {
+        if (this.ready) card.setStageMode(this.still ? 'idle' : 'block');
         article.inert = false;
         article.style.visibility = '';
         panel.style.clipPath = '';
@@ -120,7 +291,14 @@ class WorkStage extends HTMLElement {
 
   private tick = (now: number) => {
     this.frame = 0;
-    if (this.enabled.matches) this.draw(now);
+    if (!this.enabled.matches) return this.blocks();
+    if (this.travel) {
+      const { from, to, since } = this.travel;
+      const t = clamp((now - since) / 800);
+      this.place(from + (to - from) * t);
+      if (t < 1) this.queue();
+      else this.cancel();
+    } else this.draw(now);
   };
 
   private pose = (d: number) => {
@@ -182,20 +360,42 @@ class WorkStage extends HTMLElement {
     const edge = this.height * (1 - f) + 1.6 * amplitude * (1 - 2 * f);
     const time = now / 1000;
     this.about.style.visibility = covering ? 'visible' : '';
-    this.about.style.clipPath = covering
+    const aboutWave = covering
       ? wave(
           this.width,
           this.height,
           this.height - cover - 1.6 * 26 * s,
           26 * s,
           time,
+          this.logoX,
         )
-      : '';
+      : null;
+    this.about.style.clipPath = aboutWave?.path ?? '';
+    const incomingWave = f
+      ? wave(this.width, this.height, edge, amplitude, time, this.logoX)
+      : null;
+    const behind = incomingWave && incomingWave.logo <= this.logoY ? i + 1 : i;
+    this.tone(
+      !visible
+        ? undefined
+        : aboutWave && aboutWave.logo <= this.logoY
+          ? ''
+          : (this.works[behind]?.article.dataset.stageTone ?? ''),
+    );
     const current = Math.round(this.pos);
+    this.index.inert = cover > 0;
     this.index.style.visibility = current >= 0 && visible ? 'visible' : '';
     this.index.dataset.stageTone =
       this.works[current]?.article.dataset.stageTone ?? '';
     this.works.forEach(({ article, panel, card, letters, item }, k) => {
+      if (this.ready) {
+        const play =
+          k === target && Math.abs(target - this.pos) < 0.002 && cover <= 0;
+        const load = visible && (k === current || k === current + 1);
+        card.setStageMode(
+          this.still ? 'idle' : play ? 'play' : load ? 'load' : 'idle',
+        );
+      }
       const show = visible && (k === i || (k === i + 1 && f > 0));
       article.style.visibility = show ? 'visible' : '';
       article.inert = !show || f !== 0 || cover > 0;
@@ -206,9 +406,7 @@ class WorkStage extends HTMLElement {
         return;
       }
       const incoming = k !== i;
-      panel.style.clipPath = incoming
-        ? wave(this.width, this.height, edge, amplitude, time)
-        : '';
+      panel.style.clipPath = incoming ? incomingWave!.path : '';
       const d = k - this.pos;
       const near = clamp(1 - Math.abs(d) / 0.6);
       letters.forEach((letter, j) => {
