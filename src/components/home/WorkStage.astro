@@ -18,7 +18,7 @@ const works = await Promise.all(
     const still = await getImage({
       src: image,
       format: 'avif',
-      width: 1520,
+      widths: [1000, 1520],
       quality: order === 1 ? 70 : 58,
     });
     const phone = await getImage({
@@ -61,9 +61,17 @@ const works = await Promise.all(
           aria-hidden="true"
         >
           <picture>
+            <!-- All pinned cards intersect the viewport. Keep the real sources
+                 available to normal-flow blocks, including no-script visits. -->
+            <source
+              data-placeholder
+              media="(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)"
+              srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            />
             <source
               media="(width >= 48rem)"
-              srcset={still.src}
+              srcset={still.srcSet.attribute}
+              sizes="auto, min(1000px, 100vw - 48px)"
               type="image/avif"
             />
             <source srcset={phone.src} type="image/avif" />
@@ -261,7 +269,16 @@ const works = await Promise.all(
     #work {
       --side: calc(96 * var(--s));
       --bottom: calc(84 * var(--s));
-      --card-width: calc(1000 * var(--s));
+
+      /* Reserve the pill, 8px of air and the full pointer lift. From the
+         card centre to the highest ink: half a card + 0.61em at 470/1000. */
+      --clearance: calc(
+        var(--nav-height) - var(--space-5) + 8px + 6 * var(--s)
+      );
+      --card-width: min(
+        1000 * var(--s),
+        (58.5svh - var(--clearance)) / (384 / 1520 + 0.61 * 0.47)
+      );
       --card-top: calc(58.5svh - var(--card-width) * 384 / 1520);
 
       pointer-events: none;
@@ -284,6 +301,10 @@ const works = await Promise.all(
       visibility: hidden;
     }
 
+    article[data-preview] {
+      visibility: visible;
+    }
+
     .panel {
       z-index: 2;
       background: var(--stage-bg);
@@ -292,7 +313,7 @@ const works = await Promise.all(
     h2 {
       --size: min(
         (100vw - 160 * var(--s)) / var(--advance),
-        470 * var(--s),
+        0.47 * var(--card-width),
         46svh
       );
 

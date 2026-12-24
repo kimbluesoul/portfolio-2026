@@ -1,4 +1,5 @@
 ---
+/* eslint-disable astro/no-unsafe-inline-scripts -- Home must expose its returning card before pagereveal */
 import { getEntry } from 'astro:content';
 import AboutSection from '../components/home/AboutSection.astro';
 import HomeHero from '../components/home/HomeHero.astro';
@@ -24,6 +25,49 @@ const structuredData = createHomeStructuredData({
   site={site}
   structuredData={structuredData}
 >
+  <Fragment slot="head">
+    <!-- Keep pagereveal behind the complete set of shared media targets. -->
+    <link
+      rel="expect"
+      href="#work"
+      blocking="render"
+      media="(width >= 48rem) and (prefers-reduced-motion: no-preference)"
+    />
+    <script is:inline>
+      (() => {
+        if (
+          !matchMedia(
+            '(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
+          ).matches
+        )
+          return;
+        const id = history.state?.stageWork ?? location.hash.slice(1);
+        if (id !== 'work' && !id.startsWith('work-')) return;
+        const root = document.documentElement;
+        root.dataset.stageStart = '';
+        // The module can still be downloading when the browser captures
+        // the incoming card. Expose the same article for that first frame.
+        const preview = () => {
+          if (!root.hasAttribute('data-stage-start')) return;
+          const work = document.getElementById(
+            id === 'work' ? 'work-88win' : id,
+          );
+          const still = work?.querySelector('picture source[sizes]');
+          if (!still && document.readyState === 'loading') {
+            requestAnimationFrame(preview);
+          } else if (still) {
+            work.dataset.preview = '';
+            still.sizes = getComputedStyle(work.querySelector('.media')).width;
+            work.querySelector('[data-placeholder]')?.remove();
+            document.querySelector('.site-header').dataset.stageTone =
+              work.dataset.stageTone;
+          } else delete root.dataset.stageStart;
+        };
+        addEventListener('pagereveal', preview, { once: true });
+        requestAnimationFrame(preview);
+      })();
+    </script>
+  </Fragment>
   <work-stage>
     <div class="pin">
       <HomeHero mobile={site.hero.mobile} />
@@ -48,10 +92,7 @@ const structuredData = createHomeStructuredData({
       --s: min(100vw / 1920, 100svh / 1000);
 
       margin-block-start: calc(-1 * var(--nav-height));
-
-      /* Seven steps plus the final hold, one screen to cover the pin,
-         and the sticky box itself. */
-      height: calc(7.34 * 115svh + 200svh);
+      height: var(--stage-height);
     }
 
     .pin {
@@ -66,7 +107,8 @@ const structuredData = createHomeStructuredData({
       display: block;
       position: relative;
       margin-block-start: -100svh;
-      background: var(--color-bg-canvas);
+      flex: 1 0 auto;
+      background: var(--color-bg-surface);
     }
 
     .about-wave {
@@ -86,15 +128,35 @@ const structuredData = createHomeStructuredData({
 </style>
 
 <style is:global>
+  /* About has its own top padding. Clear the last colour block completely
+     on phones as well as the wave on desktop. */
+  work-stage + .about-reveal #about {
+    scroll-margin-top: 0;
+  }
+
   @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     html:has(work-stage) {
       scroll-behavior: auto;
     }
 
-    /* About already has room for the header. Land beyond the last wave
-       so a direct jump from another work never exposes a strip of HUIFA. */
-    work-stage + .about-reveal #about {
-      scroll-margin-top: 0;
+    html[data-stage-start] .hero {
+      visibility: hidden;
+    }
+
+    /* The pin ends a screen after About starts. Give any spare height
+       above the footer to the bottom of About. */
+    body:has(work-stage) {
+      --stage-height: calc(7.34 * 115svh + 200svh);
+
+      display: flex;
+      flex-direction: column;
+      min-height: var(--stage-height);
+    }
+
+    main:has(> work-stage) {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
     }
 
     html[data-stage-jump]::view-transition-old(root),

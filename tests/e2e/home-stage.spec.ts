@@ -3,6 +3,16 @@ import { expect, test } from '@playwright/test';
 
 const slugs = ['88win', 'hwa-fong', 'fitzone', 'sss', 'amd', 'jhanyu', 'huifa'];
 
+test('phone About link clears the last work tone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#work-huifa');
+  const header = page.locator('.site-header');
+  await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
+  await header.locator('a[href="/#about"]').click();
+  await expect(page.locator('#about-heading')).toBeInViewport();
+  await expect(header).not.toHaveAttribute('data-stage-tone');
+});
+
 for (const width of [390, 360, 1920]) {
   test(`normal-flow colour blocks at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1920 ? 1080 : 844 });
@@ -220,6 +230,134 @@ test.describe('desktop stage', () => {
     await expect(page.locator('h1')).toBeVisible();
   });
 
+  test('a late load keeps the new hold and only requests the starting still before scrolling', async ({
+    page,
+  }) => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    // The first fan image is eager, so it holds load without blocking scripts.
+    await page.route('**/*fan-card-desktop*', async (route) => {
+      await promise;
+      await route.continue();
+    });
+    await page.goto('/#work-sss', { waitUntil: 'domcontentloaded' });
+    const active = page.locator('#work article:not([inert])');
+    await expect(active).toHaveId('work-sss');
+    const stills = await page
+      .locator('#work picture source[sizes]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) =>
+          (node as HTMLSourceElement).srcset.split(',').map((candidate) => {
+            const [src, width] = candidate.trim().split(' ');
+            return { url: new URL(src!, location.href).href, width };
+          }),
+        ),
+      );
+    const sss = stills[3]!.find(({ width }) => width === '1000w')!;
+    await expect.poll(() => requests.includes(sss.url)).toBe(true);
+    expect(stills.flat().filter(({ url }) => requests.includes(url))).toEqual([
+      sss,
+    ]);
+    await page.evaluate(() => scrollTo(0, innerHeight * 1.15 * 5.17));
+    await expect(active).toHaveId('work-amd');
+    expect(await page.evaluate(() => document.readyState)).toBe('interactive');
+    resolve();
+    await page.waitForLoadState('load');
+    await page.evaluate(
+      () => new Promise<void>((done) => requestAnimationFrame(() => done())),
+    );
+    await expect(active).toHaveId('work-amd');
+    await expect
+      .poll(() =>
+        page
+          .locator('#work-sss img')
+          .evaluate((img: HTMLImageElement) => img.currentSrc),
+      )
+      .toBe(sss.url);
+    await expect(active.locator('.media')).toHaveCSS('width', '1000px');
+  });
+
+  test('reload and browser Back prefer the actual hold over the URL', async ({
+    page,
+  }) => {
+    await page.goto('/#work-88win');
+    const active = page.locator('#work article:not([inert])');
+    await expect(active).toHaveId('work-88win');
+    await page.evaluate(() => scrollTo(0, innerHeight * 1.15 * 4.17));
+    await expect(active).toHaveId('work-sss');
+    const y = await page.evaluate(() => scrollY);
+    await page.reload();
+    await expect(active).toHaveId('work-sss');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await active.locator('.media').click();
+    await expect(page).toHaveURL('/work/sss/');
+    await page.goBack();
+    await expect(page).toHaveURL('/#work-88win');
+    await expect(active).toHaveId('work-sss');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  });
+
+  test('first frames show the returning card while stage JS is delayed', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'CPU throttling requires CDP.');
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.goto('/work/sss/');
+    await page.addInitScript(() => {
+      const sample = () => {
+        const root = document.documentElement;
+        const hero = document.querySelector('.phone-copy');
+        if (
+          hero &&
+          getComputedStyle(hero).visibility === 'visible' &&
+          getComputedStyle(hero).opacity !== '0'
+        )
+          root.dataset.heroFlash = '';
+        if (!customElements.get('work-stage')) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      addEventListener('pagereveal', () => {
+        requestAnimationFrame(() => {
+          const media = document.querySelector('#work-sss .media');
+          if (media && getComputedStyle(media).visibility === 'visible')
+            document.documentElement.dataset.returnName =
+              getComputedStyle(media).viewTransitionName;
+        });
+      });
+    });
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route('**/*.js', async (route) => {
+      await promise;
+      await route.continue();
+    });
+    await page.locator('.case-hero .back-link').click({ noWaitAfter: true });
+    const root = page.locator('html');
+    await expect(page.locator('#work-sss[data-preview] .media')).toBeVisible();
+    await expect(root).toHaveAttribute('data-return-name', 'case-media');
+    resolve();
+    await page.waitForLoadState('load');
+    await expect(page.locator('#work article:not([inert])')).toHaveId(
+      'work-sss',
+    );
+    await expect(root).not.toHaveAttribute('data-hero-flash');
+  });
+
+  test('rotation preserves the same position within SSS', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 1366 });
+    await page.goto('/#work-sss');
+    const active = page.locator('#work article:not([inert])');
+    await expect(active).toHaveId('work-sss');
+    const start = await page.evaluate(() => scrollY / innerHeight);
+    await page.setViewportSize({ width: 1366, height: 1024 });
+    await expect
+      .poll(() => page.evaluate(() => scrollY / innerHeight))
+      .toBeCloseTo(start, 2);
+    await expect(active).toHaveId('work-sss');
+  });
+
   test('direct link, reload, case back links and the revised Next chain', async ({
     page,
   }) => {
@@ -276,38 +414,94 @@ test.describe('desktop stage', () => {
       await expect(page.locator('.site-header')).not.toHaveAttribute(
         'data-stage-tone',
       );
+      await expect
+        .poll(() =>
+          page
+            .locator('footer')
+            .evaluate((footer) =>
+              Math.abs(innerHeight - footer.getBoundingClientRect().bottom),
+            ),
+        )
+        .toBeLessThan(1);
     }
   });
 
-  test('work layout at narrow and wide sizes', async ({ page }) => {
-    await page.goto('/#work-fitzone');
-    for (const [width, height] of [
-      [1280, 720],
-      [1024, 768],
-      [2560, 1440],
-    ] as const) {
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 950],
+    [1024, 768],
+    [2560, 1440],
+  ] as const) {
+    test(`work layout and glyph clearance at ${width} × ${height}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height });
-      await page.evaluate(() =>
-        scrollTo({ top: innerHeight * 1.15 * 3.17, behavior: 'instant' }),
-      );
-      await expect(page.locator('#work article:not([inert])')).toHaveId(
-        'work-fitzone',
-      );
-      const result = await page.evaluate(() => {
-        const rect = (s: string) =>
-          document.querySelector(s)!.getBoundingClientRect();
-        const card = rect('#work-fitzone .media'),
-          index = rect('#work nav');
-        return [
-          document.documentElement.scrollWidth <= innerWidth,
-          card.left > rect('#work-fitzone .description').right,
-          card.right < index.left,
-          index.bottom < rect('#work-fitzone .action').top,
-        ];
-      });
-      expect(result).toEqual([true, true, true, true]);
-    }
-  });
+      await page.goto('/#work-88win');
+      await page.evaluate(() => document.fonts.ready);
+      for (const [i, slug] of slugs.entries()) {
+        await page.evaluate(
+          (index) =>
+            scrollTo({
+              top: innerHeight * 1.15 * (index + 1.17),
+              behavior: 'instant',
+            }),
+          i,
+        );
+        const active = page.locator('#work article:not([inert])');
+        await expect(active).toHaveId('work-' + slug);
+        const result = await active.evaluate((article) => {
+          const rect = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect();
+          const card = article.querySelector('.media')!.getBoundingClientRect(),
+            index = rect('#work nav');
+          // The line box extends above the ink. Measure each capital from
+          // its actual baseline, including the overshoot on curved glyphs.
+          const context = document.createElement('canvas').getContext('2d')!;
+          const inkTop = Math.min(
+            ...[...article.querySelectorAll('.letter')].map((letter) => {
+              const style = getComputedStyle(letter);
+              context.font =
+                style.fontWeight +
+                ' ' +
+                style.fontSize +
+                ' ' +
+                style.fontFamily;
+              const baseline = document.createElement('span');
+              baseline.style.display = 'inline-block';
+              letter.append(baseline);
+              const y = baseline.getBoundingClientRect().top;
+              baseline.remove();
+              return (
+                y -
+                context.measureText(letter.textContent!).actualBoundingBoxAscent
+              );
+            }),
+          );
+          return {
+            size: [card.width, card.height],
+            clearance:
+              inkTop -
+              Math.max(
+                rect('.site-header .brand svg').bottom,
+                rect('.site-header nav').bottom,
+              ),
+            layout: [
+              document.documentElement.scrollWidth <= innerWidth,
+              card.left >
+                article.querySelector('.description')!.getBoundingClientRect()
+                  .right,
+              card.right < index.left,
+              index.bottom <
+                article.querySelector('.action')!.getBoundingClientRect().top,
+            ],
+          };
+        });
+        console.info(width, height, slug, result);
+        expect(result.layout).toEqual([true, true, true, true]);
+        expect(result.clearance, slug).toBeGreaterThan(0);
+      }
+    });
+  }
 
   test('only the active work and its neighbour load after window load', async ({
     page,

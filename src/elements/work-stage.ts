@@ -51,6 +51,9 @@ class WorkStage extends HTMLElement {
   );
   private fine = matchMedia('(hover:hover) and (pointer:fine)');
   private fan = this.querySelector<WorkFan>('work-fan')!;
+  private fanStill = this.fan.querySelector<HTMLSourceElement>(
+    'source[media*=">"][type="image/avif"]',
+  )!;
   private pin = this.querySelector<HTMLElement>('.pin')!;
   private about = this.querySelector<HTMLElement>('.about-wave')!;
   private index = this.querySelector('nav')!;
@@ -58,6 +61,8 @@ class WorkStage extends HTMLElement {
     article,
     panel: article.querySelector<HTMLElement>('.panel')!,
     card: article.querySelector<LoopVideoElement>('.media')!,
+    placeholder: article.querySelector('source[data-placeholder]'),
+    still: article.querySelector<HTMLSourceElement>('source[sizes]')!,
     letters: article.querySelectorAll<HTMLElement>('.letter'),
     link: article.querySelector('a')!,
     item: this.index.querySelector<HTMLAnchorElement>(
@@ -85,6 +90,8 @@ class WorkStage extends HTMLElement {
   private height = 0;
   private width = 0;
   private unit = 0;
+  private cardWidth = 0;
+  private progress = 0;
   private tx = 0;
   private ty = 0;
   private mx = 0;
@@ -104,6 +111,14 @@ class WorkStage extends HTMLElement {
       { signal, once: true },
     );
     window.addEventListener('pagehide', this.remember, { signal });
+    // Some reloads snapshot the history entry before pagehide.
+    window.addEventListener(
+      'scrollend',
+      () => {
+        if (this.ready && !this.travel) this.remember();
+      },
+      { signal },
+    );
     window.addEventListener('popstate', this.restore, { signal });
     window.addEventListener('hashchange', this.restore, { signal });
     window.addEventListener('click', this.handleClick, { signal });
@@ -111,15 +126,21 @@ class WorkStage extends HTMLElement {
     window.addEventListener('pointerdown', this.cancel, { signal });
     window.addEventListener('wheel', this.cancel, { signal, passive: true });
     this.reduce.addEventListener('change', this.layout, { signal });
-    window.addEventListener('pageshow', this.restore, { signal });
-    window.addEventListener('pagereveal', this.restore, { signal });
+    window.addEventListener(
+      'pageshow',
+      (event) => {
+        if (event.persisted) this.restore();
+      },
+      { signal },
+    );
     window.addEventListener('scroll', this.queue, { signal, passive: true });
     window.addEventListener('pointermove', this.pointer, {
       signal,
       passive: true,
     });
+    this.querySelector('[data-preview]')?.removeAttribute('data-preview');
+    delete document.documentElement.dataset.stageStart;
     this.layout();
-    this.restore();
   }
 
   disconnectedCallback() {
@@ -161,8 +182,17 @@ class WorkStage extends HTMLElement {
   };
 
   private remember = () => {
-    if (this.enabled.matches)
-      history.replaceState({ ...history.state, stageScroll: scrollY }, '');
+    if (!this.enabled.matches || history.state?.stageScroll === scrollY) return;
+    const raw = scrollY / this.step - 1;
+    const work = this.works[Math.round(settle(raw))];
+    history.replaceState(
+      {
+        ...history.state,
+        stageScroll: scrollY,
+        stageWork: work?.article.id ?? '',
+      },
+      '',
+    );
   };
 
   private place(top: number) {
@@ -256,15 +286,30 @@ class WorkStage extends HTMLElement {
     this.logoY = logo.top + logo.height / 2;
     this.logoX = logo.left + logo.width / 2;
 
+    const previousHeight = this.height;
     this.height = this.pin.getBoundingClientRect().height;
     this.width = this.pin.clientWidth;
     this.unit = Math.min(innerWidth / 1920, this.height / 1000);
     this.tx = this.ty = this.mx = this.my = 0;
     if (this.enabled.matches) {
-      this.draw(performance.now(), true);
+      const width = getComputedStyle(this.works[0]!.card).width;
+      this.cardWidth = parseFloat(width);
+      for (const { still } of this.works) still.sizes = width;
+      if (this.fanStill.srcset === this.works[0]!.still.srcset)
+        this.fanStill.sizes = width;
+      if (!previousHeight) this.restore();
+      else if (
+        previousHeight !== this.height &&
+        this.progress > 0.04 &&
+        this.progress <= this.works.length + HOLD
+      )
+        this.place(this.progress * this.step);
+      else this.draw(performance.now(), true);
     } else {
+      this.progress = 0;
       this.blocks();
-      for (const { article, panel, letters, card, item } of this.works) {
+      for (const { article, panel, letters, card, item, still } of this.works) {
+        still.sizes = 'auto, min(1000px, 100vw - 48px)';
         if (this.ready) card.setStageMode(this.still ? 'idle' : 'block');
         article.inert = false;
         article.style.visibility = '';
@@ -303,7 +348,7 @@ class WorkStage extends HTMLElement {
   };
 
   private pose = (d: number) => {
-    const width = 1000 * this.unit;
+    const width = this.cardWidth;
     const half = (width * 384) / 1520;
     const centre = this.height * 0.585;
     const gap =
@@ -323,9 +368,10 @@ class WorkStage extends HTMLElement {
   }
 
   private draw(now: number, snap = false) {
+    this.progress = scrollY / this.step;
     const raw = Math.max(
       -1,
-      Math.min(this.works.length - 1, scrollY / this.step - 1),
+      Math.min(this.works.length - 1, this.progress - 1),
     );
     const target = settle(raw);
     const before = this.pos;
@@ -351,6 +397,12 @@ class WorkStage extends HTMLElement {
     const f = this.pos - i;
     const s = this.unit;
     const h = ease(clamp(this.pos + 1));
+    // Upgrade the 760px hero image only as it grows into the first card.
+    const first = this.works[0]!.still;
+    if (h > 0 && h < 1 && this.fanStill.srcset !== first.srcset) {
+      this.fanStill.sizes = first.sizes;
+      this.fanStill.srcset = first.srcset;
+    }
     if (snap || before < 0 || this.pos < 0)
       this.fan.renderDesktop(h, this.pose);
     const cover = scrollY - (this.works.length + HOLD) * this.step;
@@ -389,41 +441,48 @@ class WorkStage extends HTMLElement {
     this.index.style.visibility = current >= 0 && visible ? 'visible' : '';
     this.index.dataset.stageTone =
       this.works[current]?.article.dataset.stageTone ?? '';
-    this.works.forEach(({ article, panel, card, letters, item }, k) => {
-      if (this.ready) {
-        const play =
-          k === target && Math.abs(target - this.pos) < 0.002 && cover <= 0;
-        const load = visible && (k === current || k === current + 1);
-        card.setStageMode(
-          this.still ? 'idle' : play ? 'play' : load ? 'load' : 'idle',
-        );
-      }
-      const show = visible && (k === i || (k === i + 1 && f > 0));
-      article.style.visibility = show ? 'visible' : '';
-      article.inert = !show || f !== 0 || cover > 0;
-      if ((current === k) !== item.hasAttribute('aria-current')) {
-        item.className = current === k ? 'fan-title' : 'label';
-        if (current === k) item.setAttribute('aria-current', 'true');
-        else item.removeAttribute('aria-current');
-      }
-      if (!show) {
-        panel.style.clipPath = '';
-        return;
-      }
-      const incoming = k !== i;
-      panel.style.clipPath = incoming ? incomingWave!.path : '';
-      const d = k - this.pos;
-      const near = clamp(1 - Math.abs(d) / 0.6);
-      letters.forEach((letter, j) => {
-        const rise = incoming
-          ? 170 * (1 - ease(clamp((f - 0.25 - 0.035 * j) / 0.5)))
-          : -90 * f;
-        letter.style.transform = `translate(${-10 * this.tx * near}px,${rise * s - 6 * this.ty * near}px)`;
-      });
-      card.style.visibility = this.pos < 0 ? 'hidden' : '';
-      const pose = this.pose(d);
-      card.style.transform = `translate(${pose.x - this.width / 2}px,${pose.y - this.height * 0.585}px) rotate(${pose.angle}deg) perspective(1500px) rotateX(${-7 * this.ty * near}deg) rotateY(${9 * this.tx * near}deg)`;
-    });
+    this.works.forEach(
+      ({ article, panel, card, letters, item, placeholder }, k) => {
+        if (this.ready) {
+          const play =
+            k === target && Math.abs(target - this.pos) < 0.002 && cover <= 0;
+          const load = visible && (k === current || k === current + 1);
+          card.setStageMode(
+            this.still ? 'idle' : play ? 'play' : load ? 'load' : 'idle',
+          );
+        }
+        const show = visible && (k === i || (k === i + 1 && f > 0));
+        if (
+          placeholder?.isConnected &&
+          (show || (this.ready && visible && k === current + 1))
+        )
+          placeholder.remove();
+        article.style.visibility = show ? 'visible' : '';
+        article.inert = !show || f !== 0 || cover > 0;
+        if ((current === k) !== item.hasAttribute('aria-current')) {
+          item.className = current === k ? 'fan-title' : 'label';
+          if (current === k) item.setAttribute('aria-current', 'true');
+          else item.removeAttribute('aria-current');
+        }
+        if (!show) {
+          panel.style.clipPath = '';
+          return;
+        }
+        const incoming = k !== i;
+        panel.style.clipPath = incoming ? incomingWave!.path : '';
+        const d = k - this.pos;
+        const near = clamp(1 - Math.abs(d) / 0.6);
+        letters.forEach((letter, j) => {
+          const rise = incoming
+            ? 170 * (1 - ease(clamp((f - 0.25 - 0.035 * j) / 0.5)))
+            : -90 * f;
+          letter.style.transform = `translate(${-10 * this.tx * near}px,${rise * s - 6 * this.ty * near}px)`;
+        });
+        card.style.visibility = this.pos < 0 ? 'hidden' : '';
+        const pose = this.pose(d);
+        card.style.transform = `translate(${pose.x - this.width / 2}px,${pose.y - this.height * 0.585}px) rotate(${pose.angle}deg) perspective(1500px) rotateX(${-7 * this.ty * near}deg) rotateY(${9 * this.tx * near}deg)`;
+      },
+    );
     if (
       this.pos !== target ||
       f ||

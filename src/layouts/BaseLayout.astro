@@ -126,6 +126,7 @@ const serializedStructuredData = structuredData
         set:html={serializedStructuredData}
       />
     )}
+    <slot name="head" />
     <!-- prettier-ignore -->
     <script is:inline>(()=>{const N=globalThis.navigation;if(!N)return;const s=u=>u.pathname.match(/^\/work\/([^/]+)\/$/)?.[1],n=(f,t,v)=>{const a=s(f),b=s(t);if(!v||f.origin!==t.origin||!(f.pathname==='/'&&b||a&&t.pathname==='/'))return;const e=document.querySelector(location.pathname==='/'?`[data-vt-slug="${CSS.escape(a||b)}"] [data-vt-media]`:'[data-vt-media]');if(e){e.style.viewTransitionName='case-media';const c=()=>e.style.removeProperty('view-transition-name');v.finished.then(c,c)}};addEventListener('pageswap',e=>{const a=e.activation;if(a)n(new URL(location.href),new URL(a.entry.url),e.viewTransition)});addEventListener('pagereveal',e=>{const a=N.activation;if(a?.from)n(new URL(a.from.url),new URL(location.href),e.viewTransition)})})()</script>
   </head>
