@@ -144,7 +144,7 @@ test.describe('390 phone fan', () => {
     await page.keyboard.press('ArrowLeft');
     await atIndex(page, 6);
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/work\/jhanyu\/$/);
+    await expect(page).toHaveURL(/\/work\/huifa\/$/);
   });
 
   test('takes one step per horizontal wheel gesture', async ({
@@ -309,21 +309,14 @@ test.describe('390 phone fan', () => {
       await page.locator('[class*="fan-morph"], [data-fan-morph]').count(),
     ).toBe(0);
 
-    const layout = await page.locator('.featured-media').evaluate((element) => {
-      const frame = element.querySelector<HTMLElement>(
-        '[data-featured-frame]',
-      )!;
-      const sticky = element.querySelector<HTMLElement>(
-        '[data-featured-sticky]',
-      )!;
-      return {
-        revealHeight: element.clientHeight,
-        frameHeight: frame.clientHeight,
-        stickyPosition: getComputedStyle(sticky).position,
-      };
-    });
-    expect(layout.revealHeight).toBe(layout.frameHeight);
-    expect(layout.stickyPosition).not.toBe('sticky');
+    const layout = await page.locator('#work-88win').evaluate((element) => ({
+      height: element.clientHeight,
+      position: getComputedStyle(element).position,
+      pin: getComputedStyle(element.closest('.pin')!).position,
+    }));
+    expect(layout.height).toBe(844);
+    expect(layout.position).toBe('static');
+    expect(layout.pin).toBe('static');
 
     const scrollToY = async (top: number) => {
       await page.evaluate(
@@ -341,21 +334,18 @@ test.describe('390 phone fan', () => {
     const readState = () =>
       page.evaluate(() => {
         const hero = document.querySelector<HTMLElement>('.hero')!;
-        const featuredWindow = document.querySelector<HTMLElement>(
-          '[data-featured-window]',
-        )!;
-        const stage = document.querySelector<HTMLElement>(
-          '[data-featured-stage]',
-        )!;
+        const cardWindow =
+          document.querySelector<HTMLElement>('#work-88win .media')!;
+        const stage = document.querySelector<HTMLElement>('#work-88win')!;
         return {
           heroOpacity: Number(getComputedStyle(hero).opacity),
           heroVisibility: getComputedStyle(hero).visibility,
           heroInlineOpacity: hero.style.opacity,
           heroInlineTransform: hero.style.transform,
-          windowOpacity: Number(getComputedStyle(featuredWindow).opacity),
-          windowInlineOpacity: featuredWindow.style.opacity,
-          windowInlineTransform: featuredWindow.style.transform,
-          clipPath: getComputedStyle(featuredWindow).clipPath,
+          windowOpacity: Number(getComputedStyle(cardWindow).opacity),
+          windowInlineOpacity: cardWindow.style.opacity,
+          windowInlineTransform: cardWindow.style.transform,
+          clipPath: getComputedStyle(cardWindow).clipPath,
           stageTransform: stage.style.transform,
         };
       });
@@ -387,10 +377,7 @@ test('desktop shows one heading and only downloads desktop fan sources', async (
   const centre = fan(page).locator('[data-fan-card]').first();
   await expect(centre).toBeVisible();
   await expect(centre).toHaveAttribute('data-title', '01 — 88Win');
-  await expect(page.locator('[data-featured-window]')).toHaveCSS(
-    'opacity',
-    '1',
-  );
+  await expect(page.locator('#work-88win .media')).toHaveCSS('opacity', '1');
   const phoneSources = await fan(page)
     .locator('source[media*="<"]')
     .evaluateAll((sources) =>

@@ -57,7 +57,8 @@ test('Home card morphs into its case hero and cleans up the shared name', async 
   await page.goto('/');
   await waitForTransitionEligibility(page);
 
-  await page.locator('[data-vt-slug="88win"] a').click();
+  await page.locator('.site-header a[href="/#work"]').click();
+  await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
   await expect(page.locator('html')).toHaveAttribute(
     'data-transition-pagereveal',
@@ -80,19 +81,21 @@ test('Back names only the matching Home card', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await waitForTransitionEligibility(page);
-  await page.locator('[data-vt-slug="88win"] a').click();
+  await page.locator('.site-header a[href="/#work"]').click();
+  await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
   await expectNoNamedMedia(page);
 
   await page.evaluate(() => history.back());
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/#work');
   await expect(page.locator('html')).toHaveAttribute(
     'data-transition-pagereveal',
     'yes',
   );
-  await expect(
-    page.locator('[data-vt-slug="88win"] [data-vt-media]'),
-  ).toHaveCSS('view-transition-name', 'case-media');
+  await expect(page.locator('#work-88win [data-vt-media]')).toHaveCSS(
+    'view-transition-name',
+    'case-media',
+  );
   await expect(
     page.locator('[data-vt-media][style*="view-transition-name"]'),
   ).toHaveCount(1);
@@ -139,7 +142,8 @@ test('Reduced motion disables cross-document transitions', async ({ page }) => {
   await page.goto('/');
   await waitForTransitionEligibility(page);
 
-  await page.locator('[data-vt-slug="88win"] a').click();
+  await page.locator('.site-header a[href="/#work"]').click();
+  await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
   await expect(page.locator('html')).toHaveAttribute(
     'data-transition-pagereveal',

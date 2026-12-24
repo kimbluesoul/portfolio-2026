@@ -358,20 +358,20 @@ test('navigation exposes the public anchor contract', async ({ page }) => {
   await expect(page.locator('#contact')).toHaveCount(1);
 });
 
-test('home header About link scrolls smoothly to its anchor', async ({
+test('home header About jumps directly over the stage', async ({
   browserName,
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1440, height: 720 });
   await page.goto('/');
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
 
   const header = page.locator('.site-header');
   const about = page.locator('#about');
   const aboutLink = header.getByRole('link', { name: 'About', exact: true });
   // Exercise a first visit without pre-scrolling through every video twice.
-  await expect(page.locator('work-fan')).toHaveAttribute('data-morph', '');
+  await expect(page.locator('work-stage .pin')).toHaveCSS('position', 'sticky');
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -445,9 +445,12 @@ test('home header About link scrolls smoothly to its anchor', async ({
   expect(
     positions.some((y) => y > 0 && y < targetScrollY - 2),
     `About target ${targetScrollY}, ${JSON.stringify(result)}, ${finishedAt - startedAt} ms`,
-  ).toBe(true);
+  ).toBe(false);
+  await expect
+    .poll(() => page.evaluate(() => scrollY))
+    .toBeCloseTo(targetScrollY, -1);
   console.info(
-    `${browserName} home-to-About smooth scroll: ${Math.round(finishedAt - startedAt)}ms`,
+    `${browserName} home-to-About jump: ${Math.round(finishedAt - startedAt)}ms`,
   );
 });
 
@@ -495,8 +498,8 @@ test('home renders the complete ordered project index', async ({ page }) => {
     '/work/fitzone/',
     '/work/sss/',
     '/work/amd/',
-    '/work/huifa/',
     '/work/jhanyu/',
+    '/work/huifa/',
   ]);
 });
 
@@ -544,13 +547,33 @@ test('home uses the approved copy, links, and card assets', async ({
 
   const cards = page.locator('#work article');
   const expectedCardCopy = [
-    ['01 — 88Win', '線上娛樂城', 'PC / H5 / App', '2025–2026'],
-    ['02 — Hwa Fong Tire', '華豐輪胎', '品牌網站', '2024–2025'],
-    ['03 — FITZONE', '健身房', 'Motion', '2024–2025'],
-    ['04 — SSS', '超透明提案', '活動頁面', '2024–2025'],
-    ['05 — AMD', '康健生醫', '互動設計', '2024–2025'],
-    ['06 — HUIFA', '匯發營造', 'Motion', '2024–2025'],
-    ['07 — JHANYU', '展裕建設', '品牌延伸', '2024'],
+    [
+      '88Win',
+      '線上娛樂城',
+      '一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。',
+    ],
+    [
+      'DURO',
+      '華豐輪胎',
+      '以「DURO for Durability」為核心，呈現可靠的品牌形象與完整產品線。',
+    ],
+    [
+      'FITZONE',
+      '健身房',
+      '從介面設計到 Motion 都一起處理，最後也真的落地到正式網站。',
+    ],
+    [
+      'SSS',
+      '超透明提案',
+      '把一張主視覺拆開讓它動起來，讓建築展變得想看、也想互動。',
+    ],
+    ['AMD', '康健生醫', '客群在海外，以英文開版；重新設計產品區與描線產品圖。'],
+    [
+      'JHANYU',
+      '展裕建設',
+      '把 Logo 的斜角與品牌橘做成大面積色塊，連接線帶著視線走。',
+    ],
+    ['HUIFA', '匯發營造', '從品牌 Logo 的開場開始，設計全站的捲動與轉場。'],
   ];
   for (const [index, copy] of expectedCardCopy.entries()) {
     // textContent: copy fidelity must not depend on reveal (opacity) state.
@@ -558,9 +581,11 @@ test('home uses the approved copy, links, and card assets', async ({
     for (const value of copy) expect(text).toContain(value);
   }
   await expect(page.locator('#work loop-video')).toHaveCount(7);
-  await expect(page.locator('#work loop-video video')).toHaveCount(8);
+  await expect(page.locator('#work loop-video video')).toHaveCount(7);
   await expect(
-    page.locator('#work picture:has(> img.composite-background)'),
+    page.locator(
+      '#work-88win source:is([src="/media/88win/card-pc.v2.mp4"],[data-src="/media/88win/card-pc.v2.mp4"])',
+    ),
   ).toHaveCount(1);
   expect(
     await page
@@ -600,7 +625,7 @@ test('home uses the approved copy, links, and card assets', async ({
 test('home remains complete with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('reveal-on-view')).toHaveCount(7);
+  await expect(page.locator('reveal-on-view')).toHaveCount(1);
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#work article').last()).toBeVisible();
 });
@@ -997,8 +1022,16 @@ test('loop video lazy-loads, plays once in view, and ends without looping', asyn
   const source = video.locator('source');
   await expect(source).not.toHaveAttribute('src', /.+/u);
 
-  await card.scrollIntoViewIfNeeded();
-  await expect(source).toHaveAttribute('src', '/media/jhanyu/card.v2.mp4');
+  if (
+    await page
+      .locator('#work nav')
+      .evaluate((node) => getComputedStyle(node).display !== 'none')
+  ) {
+    await page.evaluate(() =>
+      scrollTo({ top: 7.17 * 1.15 * innerHeight, behavior: 'instant' }),
+    );
+  } else await player.scrollIntoViewIfNeeded();
+  await expect(source).toHaveAttribute('src', '/media/huifa/card.v2.mp4');
   await expect(player).toHaveAttribute('data-state', 'playing');
   expect(await video.evaluate((node) => (node as HTMLVideoElement).loop)).toBe(
     false,
@@ -1009,7 +1042,7 @@ test('loop video lazy-loads, plays once in view, and ends without looping', asyn
   await expect(video).toHaveAttribute('data-test-play-count', '1');
 });
 
-test('reduced motion keeps scroll playback idle but still allows hover replay', async ({
+test('reduced motion keeps work stills even on hover', async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -1024,16 +1057,13 @@ test('reduced motion keeps scroll playback idle but still allows hover replay', 
   const player = card.locator('loop-video');
   const video = player.locator('video');
   await card.scrollIntoViewIfNeeded();
-  await expect(video.locator('source')).toHaveAttribute(
-    'src',
-    '/media/jhanyu/card.v2.mp4',
-  );
+  await expect(video.locator('source')).not.toHaveAttribute('src', /.+/u);
   await expect(player).toHaveAttribute('data-state', 'idle');
   await expect(video).not.toHaveAttribute('data-test-play-count', /.+/u);
 
-  await card.locator('a').hover();
-  await expect(player).toHaveAttribute('data-state', 'playing');
-  await expect(video).toHaveAttribute('data-test-play-count', '1');
+  await card.locator('.media').hover();
+  await expect(player).toHaveAttribute('data-state', 'idle');
+  await expect(video).not.toHaveAttribute('data-test-play-count', /.+/u);
 });
 
 test('Save-Data prevents playback on entry', async ({ page }) => {
@@ -1048,11 +1078,9 @@ test('Save-Data prevents playback on entry', async ({ page }) => {
 
   const card = page.locator('#work article').last();
   const player = card.locator('loop-video');
-  await card.scrollIntoViewIfNeeded();
-  await expect(player.locator('source')).toHaveAttribute(
-    'src',
-    '/media/jhanyu/card.v2.mp4',
-  );
+  await page.goto('/#work-huifa');
+  await expect(player).toBeInViewport();
+  await expect(player.locator('source')).not.toHaveAttribute('src', /.+/u);
   await expect(player).toHaveAttribute('data-state', 'idle');
   await expect(player.locator('video')).not.toHaveAttribute(
     'data-test-play-count',
@@ -1060,122 +1088,76 @@ test('Save-Data prevents playback on entry', async ({ page }) => {
   );
 });
 
-test('fine-pointer hover replays from the beginning', async ({
+test('fine-pointer hover replays a block from the beginning', async ({
   page,
 }, testInfo) => {
   test.skip(
     testInfo.project.name !== 'chromium-desktop',
     'Fine-pointer behavior.',
   );
+  await page.setViewportSize({ width: 390, height: 844 });
   await stubMediaPlayback(page);
   await page.goto('/');
 
   const card = page.locator('#work article').last();
   const player = card.locator('loop-video');
   const video = player.locator('video');
-  await card.scrollIntoViewIfNeeded();
+  await player.scrollIntoViewIfNeeded();
   await expect(player).toHaveAttribute('data-state', 'playing');
   await video.evaluate((node) => {
     (node as HTMLVideoElement).currentTime = 4;
   });
 
-  await card.locator('a').hover();
+  await player.hover();
   await expect(video).toHaveAttribute('data-test-play-count', '2');
   expect(
     await video.evaluate((node) => (node as HTMLVideoElement).currentTime),
   ).toBe(0);
 });
 
-test('hover scales each composite card layer together', async ({
-  page,
-}, testInfo) => {
-  test.skip(
-    testInfo.project.name !== 'chromium-desktop',
-    'Fine-pointer behavior.',
-  );
-  await page.goto('/');
-
-  const card = page
-    .locator('#work article')
-    .filter({ has: page.locator('.card-composite') });
-  await card.scrollIntoViewIfNeeded();
-  await card.locator('a').hover();
-
-  const layerRects = await card
-    .locator('.card-composite')
-    .evaluateAll((composites) =>
-      composites.map((composite) => {
-        const rect = (selector: string) => {
-          const { x, y, width, height } = composite
-            .querySelector(selector)!
-            .getBoundingClientRect();
-          return { x, y, width, height };
-        };
-        return {
-          desktop: {
-            poster: rect('img.composite-poster.composite-pc'),
-            video: rect('video.composite-pc'),
-          },
-          phone: {
-            poster: rect('img.composite-poster.composite-phone'),
-            video: rect('video.composite-phone'),
-          },
-        };
-      }),
+for (const [id, source] of [
+  ['88win', 'card-pc.v2.mp4'],
+  ['hwa-fong', 'card.v2.mp4'],
+] as const) {
+  test(`pointer tilt keeps the ${id} poster and video aligned`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== 'chromium-desktop',
+      'Fine-pointer behavior.',
     );
-
-  for (const { desktop, phone } of layerRects) {
-    expect(desktop.video).toEqual(desktop.poster);
-    expect(phone.video).toEqual(phone.poster);
-  }
-});
-
-test('hover scales each single-video card poster and video together', async ({
-  page,
-}, testInfo) => {
-  test.skip(
-    testInfo.project.name !== 'chromium-desktop',
-    'Fine-pointer behavior.',
-  );
-  await page.goto('/');
-
-  const card = page
-    .locator('#work article')
-    .filter({ has: page.locator('.media-video') })
-    .first();
-  const media = card.locator('.media').first();
-  await card.scrollIntoViewIfNeeded();
-  await card.locator('a').hover();
-  await expect
-    .poll(async () => {
-      const [mediaBox, wrapperBox] = await Promise.all([
-        media.boundingBox(),
-        card.locator('.media-video').first().boundingBox(),
-      ]);
-      return (wrapperBox?.width ?? 0) > (mediaBox?.width ?? 0);
-    })
-    .toBe(true);
-
-  const { mediaRect, posterRect, videoRect } = await card
-    .locator('.media-video')
-    .first()
-    .evaluate((wrapper) => {
-      const rect = (element: Element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
-      };
+    await page.goto('/#work-' + id);
+    const card = page.locator('#work-' + id + ' .media');
+    await expect(card).toBeVisible();
+    await expect(card.locator('source[type="video/mp4"]')).toHaveAttribute(
+      'src',
+      '/media/' + id + '/' + source,
+    );
+    const before = await card.evaluate((node) => [
+      node.clientWidth,
+      node.clientHeight,
+    ]);
+    await card.hover({ position: { x: 50, y: 50 } });
+    await expect
+      .poll(() =>
+        card.evaluate((node) =>
+          Math.abs(new DOMMatrix(getComputedStyle(node).transform).m13),
+        ),
+      )
+      .toBeGreaterThan(0.01);
+    const layers = await card.evaluate((node) => {
+      const rect = (selector: string) =>
+        node.querySelector(selector)!.getBoundingClientRect().toJSON();
       return {
-        mediaRect: rect(wrapper.parentElement!),
-        posterRect: rect(wrapper.querySelector('img')!),
-        videoRect: rect(wrapper.querySelector('video')!),
+        poster: rect('img'),
+        video: rect('video'),
+        size: [node.clientWidth, node.clientHeight],
       };
     });
-
-  expect(posterRect).toEqual(videoRect);
-  expect(posterRect.width).toBeGreaterThan(mediaRect.width);
-  expect(posterRect.height).toBeGreaterThan(mediaRect.height);
-  await expect(media).toBeVisible();
-});
+    expect(layers.poster).toEqual(layers.video);
+    expect(layers.size).toEqual(before);
+  });
+}
 
 test('tapping a card video follows its link instead of replaying', async ({
   page,
@@ -2334,7 +2316,7 @@ test('390 home premium type matches the approved geometry', async ({
   }
   const hero = await page.locator('.hero').boundingBox();
   expect((hero?.y ?? 0) + (hero?.height ?? 0)).toBeCloseTo(844, 0);
-  const featured = await page.locator('[data-featured-frame]').boundingBox();
+  const featured = await page.locator('#work-88win .media').boundingBox();
   expect(featured?.y).toBeGreaterThan(844);
 
   await page.locator('#about-heading').scrollIntoViewIfNeeded();

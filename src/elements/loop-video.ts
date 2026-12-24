@@ -1,5 +1,5 @@
 export class LoopVideoElement extends HTMLElement {
-  private stageMode?: 'block' | 'idle' | 'load' | 'play';
+  private stageMode: 'block' | 'idle' | 'load' | 'play' | undefined;
   private videos: HTMLVideoElement[] = [];
   private lazyObserver: IntersectionObserver | null = null;
   private viewObserver: IntersectionObserver | null = null;

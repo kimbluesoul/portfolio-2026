@@ -106,7 +106,7 @@ class WorkStage extends HTMLElement {
     window.addEventListener('pagehide', this.remember, { signal });
     window.addEventListener('popstate', this.restore, { signal });
     window.addEventListener('hashchange', this.restore, { signal });
-    window.addEventListener('click', this.click, { signal });
+    window.addEventListener('click', this.handleClick, { signal });
     window.addEventListener('keydown', this.key, { signal });
     window.addEventListener('pointerdown', this.cancel, { signal });
     window.addEventListener('wheel', this.cancel, { signal, passive: true });
@@ -174,7 +174,7 @@ class WorkStage extends HTMLElement {
     this.travel = null;
   };
 
-  private click = (event: MouseEvent) => {
+  private handleClick = (event: MouseEvent) => {
     if (
       !this.enabled.matches ||
       event.defaultPrevented ||
