@@ -105,6 +105,16 @@ const structuredData = createHomeStructuredData({
     .about-reveal {
       --about-inset: var(--space-12);
     }
+
+    /* In normal flow, a tall tablet can hit the end of the page before
+       HUIFA clears the header. Leave room for the footer's two gaps,
+       padding, final margin and three rows (at least 260px in total). */
+    @media (prefers-reduced-motion: reduce) {
+      .about-reveal {
+        min-height: calc(100svh - 16.25rem);
+        align-content: end;
+      }
+    }
   }
 
   @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -114,6 +124,12 @@ const structuredData = createHomeStructuredData({
 
       margin-block-start: calc(-1 * var(--nav-height));
       height: var(--stage-height);
+
+      /* WebKit can truncate a fractional scroll target and leave the
+         last work active even when About covers it. */
+      @media (width < 64rem) {
+        height: round(up, var(--stage-height), 1px);
+      }
     }
 
     .pin {
@@ -152,6 +168,16 @@ const structuredData = createHomeStructuredData({
   /* Land on the wrapper's top edge so the header clears the last work. */
   work-stage + .about-reveal #about {
     scroll-margin-top: var(--about-inset, 0);
+  }
+
+  /* Native fragment navigation includes the phone reveal's initial
+     translation when it measures the target. */
+  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+    work-stage + .about-reveal[data-reveal-ready]:not([data-inview]) #about {
+      scroll-margin-top: calc(
+        var(--about-inset) + var(--motion-distance-reveal)
+      );
+    }
   }
 
   @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
