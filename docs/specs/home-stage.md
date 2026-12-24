@@ -18,7 +18,7 @@ There is no Figma frame. The approved prototype is the visual source: maths in [
 3. **Phone and portrait tablet:** a jump to About shows the light header at once. Below 64rem About gets extra white space above it (28 px on phones, 48 px from 48rem) so its eyebrow clears the header.
 4. **HUIFA → About:** the wave is white (`--color-bg-surface`), one surface with About.
 5. **Hero tilt:** the hero's centre card tilts with the pointer, as in the prototype. This was missing from the first version of this sheet.
-6. **Portrait tablet:** a tablet held upright uses the phone layout, enlarged: phone hero and colour blocks, no stage. See ?Portrait tablet?.
+6. **Portrait tablet:** a tablet held upright uses the phone layout, enlarged: phone hero and colour blocks, no stage. See 「Portrait tablet」.
 
 ## Scope
 - **In:** Home between the hero and About; the way the desktop fan leaves the hero; the header's look over the stage; the work order; where the case pages' 「← 所有作品」 links land.
