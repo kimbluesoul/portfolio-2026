@@ -3,6 +3,17 @@ import { expect, test, type Page } from '@playwright/test';
 
 const slugs = ['88win', 'hwa-fong', 'fitzone', 'sss', 'amd', 'jhanyu', 'huifa'];
 
+async function simulateToolbar(page: Page, height: number) {
+  // Load the fixture as a same-origin stylesheet under the site's CSP.
+  await page.route('**/toolbar-simulation.css', (route) =>
+    route.fulfill({
+      contentType: 'text/css',
+      body: `@media (height: ${height}px) { html:has(work-stage) { --stage-layout-height: calc(100vh - 74px); } }`,
+    }),
+  );
+  await page.addStyleTag({ url: '/toolbar-simulation.css' });
+}
+
 async function edgePixels(page: Page, fills: string[], row?: number) {
   const png = await page.screenshot({ scale: 'css' });
   return page.evaluate(
@@ -71,10 +82,7 @@ test.describe('iPad with a larger paint viewport', () => {
     const before = await duroGeometry();
     const start = await page.evaluate(() => scrollY);
     // Apply the override on the same resize that expands the visible viewport.
-    await page.addStyleTag({
-      content:
-        '@media (height: 820px) { html:has(work-stage) { --stage-layout-height: calc(100vh - 74px); } }',
-    });
+    await simulateToolbar(page, 820);
     await page.setViewportSize({ width: 1180, height: 820 });
     await expect(active).toHaveId('work-hwa-fong');
     await expect(panel).toHaveCSS('height', '820px');
@@ -160,10 +168,7 @@ test.describe('iPad with a larger paint viewport', () => {
   }) => {
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.goto('/#work-huifa');
-    await page.addStyleTag({
-      content:
-        'html:has(work-stage) { --stage-layout-height: calc(100vh - 74px); }',
-    });
+    await simulateToolbar(page, 1180);
     const header = page.locator('.site-header');
     await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
     await header.locator('a[href="/#about"]').tap();
