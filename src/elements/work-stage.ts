@@ -196,6 +196,13 @@ class WorkStage extends HTMLElement {
   }
 
   private sectionTop(id: string) {
+    if (id === 'about' && this.portrait.matches) {
+      // Align the wrapper itself. WebKit can truncate a fractional scroll
+      // target and leave the last pixel of HUIFA under the sticky header.
+      return Math.ceil(
+        scrollY + this.aboutSection.parentElement!.getBoundingClientRect().top,
+      );
+    }
     const section = document.getElementById(id)!;
     return (
       scrollY +
