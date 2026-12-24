@@ -317,6 +317,7 @@ test.describe('desktop work fan', () => {
   }) => {
     await page.goto('/');
     const stage = page.locator('.fan-cards');
+    const duro = page.locator('[data-fan-card]').nth(1);
     for (const deltaX of [90, 50, 20])
       await stage.dispatchEvent('wheel', { deltaX, deltaY: 1 });
     await expect(page.locator('work-fan')).toHaveAttribute('data-index', '1');
@@ -324,6 +325,8 @@ test.describe('desktop work fan', () => {
       'data-moving',
       '',
     );
+    await page.mouse.move(960, 540);
+    await expect(duro).toHaveCSS('transform', /^matrix\(/);
     const start = await fan(page);
     await page.locator('[data-fan-card]').nth(1).focus();
     await scroll(page, 646);
@@ -356,6 +359,8 @@ test.describe('desktop work fan', () => {
       ).toBe(await page.locator('[data-fan-card]').nth(i).getAttribute('href'));
     await scroll(page, 0);
     await expect(page.locator('work-fan')).not.toHaveAttribute('inert', '');
+    await page.mouse.move(960, 540);
+    await expect(duro).toHaveCSS('transform', /^matrix\(/);
     expect(await fan(page)).toEqual(start);
   });
 
