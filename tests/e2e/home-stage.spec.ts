@@ -3,15 +3,49 @@ import { expect, test } from '@playwright/test';
 
 const slugs = ['88win', 'hwa-fong', 'fitzone', 'sss', 'amd', 'jhanyu', 'huifa'];
 
-test('phone About link clears the last work tone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#work-huifa');
-  const header = page.locator('.site-header');
-  await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
-  await header.locator('a[href="/#about"]').click();
-  await expect(page.locator('#about-heading')).toBeInViewport();
-  await expect(header).not.toHaveAttribute('data-stage-tone');
-});
+for (const [width, height, reducedMotion] of [
+  [390, 844, 'no-preference'],
+  [360, 844, 'no-preference'],
+  [768, 1024, 'no-preference'],
+  [820, 1180, 'no-preference'],
+  [768, 1024, 'reduce'],
+  [820, 1180, 'reduce'],
+] as const) {
+  test(`About clears HUIFA and the header at ${width} × ${height} (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/#work-huifa');
+    const header = page.locator('.site-header');
+    await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
+    await header.locator('a[href="/#about"]').click();
+    await expect(page.locator('#about-heading')).toBeInViewport();
+    await expect(header).not.toHaveAttribute('data-stage-tone');
+    const eyebrow = page.locator('#about .eyebrow').first();
+    await expect(eyebrow).toBeInViewport();
+    await expect
+      .poll(() =>
+        eyebrow.evaluate(
+          (label) =>
+            label.getBoundingClientRect().top -
+            document.querySelector('.site-header')!.getBoundingClientRect()
+              .bottom,
+        ),
+      )
+      .toBeGreaterThanOrEqual(24);
+    if (width >= 768 && reducedMotion === 'no-preference') {
+      await expect(page.locator('#work article:visible')).toHaveCount(0);
+      await expect(page.locator('.about-wave')).toBeHidden();
+      await expect(page.locator('.about-wave')).toHaveCSS(
+        'background-color',
+        await page
+          .locator('#about')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      );
+    }
+  });
+}
 
 for (const width of [390, 360, 1920]) {
   test(`normal-flow colour blocks at ${width}`, async ({ page }) => {

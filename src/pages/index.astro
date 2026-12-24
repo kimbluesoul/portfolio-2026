@@ -91,6 +91,22 @@ const structuredData = createHomeStructuredData({
     display: block;
   }
 
+  @media (width < 64rem) {
+    .about-reveal {
+      --about-inset: var(--space-7);
+
+      display: block;
+      padding-block-start: var(--about-inset);
+      background: var(--color-bg-surface);
+    }
+  }
+
+  @media (48rem <= width < 64rem) {
+    .about-reveal {
+      --about-inset: var(--space-12);
+    }
+  }
+
   @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     work-stage {
       --nav-height: calc(var(--header-height) + 2 * var(--header-border-width));
@@ -120,7 +136,7 @@ const structuredData = createHomeStructuredData({
       position: absolute;
       inset: 0;
       z-index: 6;
-      background: var(--color-bg-canvas);
+      background: var(--color-bg-surface);
       visibility: hidden;
     }
   }
@@ -133,10 +149,9 @@ const structuredData = createHomeStructuredData({
 </style>
 
 <style is:global>
-  /* About has its own top padding. Clear the last colour block completely
-     on phones as well as the wave on desktop. */
+  /* Land on the wrapper's top edge so the header clears the last work. */
   work-stage + .about-reveal #about {
-    scroll-margin-top: 0;
+    scroll-margin-top: var(--about-inset, 0);
   }
 
   @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
