@@ -94,6 +94,7 @@ const works = await Promise.all(
   article {
     scroll-margin-top: 0;
   }
+
   article {
     background: var(--stage-bg);
     color: var(--stage-on);
@@ -127,21 +128,27 @@ const works = await Promise.all(
   #work-88win {
     --advance: 3.047;
   }
+
   #work-hwa-fong {
     --advance: 2.742;
   }
+
   #work-fitzone {
     --advance: 3.98;
   }
+
   #work-sss {
     --advance: 1.821;
   }
+
   #work-amd {
     --advance: 2.251;
   }
+
   #work-jhanyu {
     --advance: 3.731;
   }
+
   #work-huifa {
     --advance: 2.775;
   }
@@ -163,6 +170,7 @@ const works = await Promise.all(
   .letter {
     display: inline-block;
   }
+
   .media {
     position: relative;
     display: block;
@@ -193,6 +201,7 @@ const works = await Promise.all(
   .media:is([data-state='playing'], [data-state='ended']) video {
     opacity: 1;
   }
+
   .description {
     font: 400 16px/1.75 var(--font-family-body);
   }
@@ -220,6 +229,7 @@ const works = await Promise.all(
   a:focus-visible {
     outline-color: var(--stage-on);
   }
+
   nav {
     display: none;
   }
@@ -227,6 +237,128 @@ const works = await Promise.all(
   @media (width >= 48rem) {
     h2 {
       font-size: min(300px, 100cqi / var(--advance));
+    }
+  }
+
+  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    #work {
+      --side: calc(96 * var(--s));
+      --bottom: calc(84 * var(--s));
+      --card-width: calc(1000 * var(--s));
+      --card-top: calc(58.5svh - var(--card-width) * 384 / 1520);
+
+      pointer-events: none;
+    }
+
+    #work,
+    article,
+    article > a,
+    .panel {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      padding: 0;
+      container-type: normal;
+    }
+
+    article {
+      background: transparent;
+      visibility: hidden;
+    }
+
+    .panel {
+      z-index: 2;
+      background: var(--stage-bg);
+    }
+
+    h2 {
+      --size: min(
+        (100vw - 160 * var(--s)) / var(--advance),
+        470 * var(--s),
+        46svh
+      );
+
+      position: absolute;
+      top: calc(var(--card-top) - 0.74 * var(--size));
+      width: 100%;
+      font-size: var(--size);
+      text-align: center;
+    }
+
+    .media {
+      position: absolute;
+      top: var(--card-top);
+      left: calc((100% - var(--card-width)) / 2);
+      z-index: 4;
+      width: var(--card-width);
+      margin: 0;
+      border-radius: calc(20 * var(--s));
+      box-shadow:
+        0 calc(36 * var(--s)) calc(80 * var(--s)) calc(-16 * var(--s))
+          rgb(10 14 30 / 42%),
+        0 calc(4 * var(--s)) calc(14 * var(--s)) rgb(10 14 30 / 14%);
+    }
+
+    article:not([inert]) :is(.media, .action),
+    nav {
+      pointer-events: auto;
+    }
+
+    .description {
+      position: absolute;
+      left: var(--side);
+      bottom: var(--bottom);
+      width: calc(340 * var(--s));
+      font-size: max(14px, 19 * var(--s));
+    }
+
+    .name {
+      font-size: max(18px, 28 * var(--s));
+      margin-block-end: calc(14 * var(--s));
+    }
+
+    .action {
+      position: absolute;
+      right: var(--side);
+      bottom: var(--bottom);
+      font-size: max(15px, 20 * var(--s));
+      padding-inline: calc(30 * var(--s));
+      height: max(44px, 60 * var(--s));
+    }
+
+    :where(article > a):focus-visible {
+      outline: none;
+    }
+
+    a:focus-visible .action {
+      outline: var(--focus-ring-width) solid var(--stage-on);
+      outline-offset: var(--space-1);
+    }
+
+    nav {
+      position: absolute;
+      display: grid;
+      top: 62svh;
+      right: var(--side);
+      z-index: 5;
+      transform: translateY(-50%);
+      color: var(--stage-on);
+      visibility: hidden;
+      text-align: right;
+    }
+
+    nav a {
+      font-size: max(13px, 18 * var(--s));
+      font-weight: 600;
+      opacity: 0.88;
+      line-height: max(28px, 40 * var(--s));
+    }
+
+    nav a[aria-current] {
+      font-size: max(15px, 24 * var(--s));
+      opacity: 1;
+      font-weight: 700;
     }
   }
 </style>

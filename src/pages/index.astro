@@ -24,14 +24,60 @@ const structuredData = createHomeStructuredData({
   site={site}
   structuredData={structuredData}
 >
-  <HomeHero mobile={site.hero.mobile} />
-  <WorkStage />
+  <work-stage>
+    <div class="pin">
+      <HomeHero mobile={site.hero.mobile} />
+      <WorkStage />
+      <div class="about-wave" aria-hidden="true"></div>
+    </div>
+  </work-stage>
   <reveal-on-view class="about-reveal">
     <AboutSection {...site.about} />
   </reveal-on-view>
 </BaseLayout>
 
+<script src="../elements/work-stage.ts"></script>
 <style>
+  work-stage {
+    display: block;
+  }
+
+  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    work-stage {
+      --nav-height: calc(var(--header-height) + 2 * var(--header-border-width));
+      --s: min(100vw / 1920, 100svh / 1000);
+
+      margin-block-start: calc(-1 * var(--nav-height));
+
+      /* Seven steps plus the final hold, one screen to cover the pin,
+         and the sticky box itself. */
+      height: calc(7.34 * 115svh + 200svh);
+    }
+
+    .pin {
+      position: sticky;
+      top: 0;
+      padding-block-start: var(--nav-height);
+      height: 100svh;
+      overflow: clip;
+    }
+
+    .about-reveal {
+      display: block;
+      position: relative;
+      margin-block-start: -100svh;
+      background: var(--color-bg-canvas);
+    }
+
+    .about-wave {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: var(--color-bg-canvas);
+      visibility: hidden;
+    }
+  }
+
   @media (width >= 48rem) {
     .about-reveal {
       --motion-distance-reveal: 0px;
