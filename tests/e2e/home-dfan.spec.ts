@@ -129,6 +129,9 @@ test.describe('desktop work fan', () => {
         );
       }
       const unit = width / 1920;
+      const centreCard = page.locator('[data-fan-card]').first();
+      await page.mouse.move(width / 2, height / 2);
+      await expect(centreCard).toHaveCSS('transform', /^matrix\(/);
       const start = await fan(page);
       poses.forEach(([x, y, r, o], i) =>
         near(start[i]!, [x * unit, y * unit, r, o]),
@@ -141,10 +144,7 @@ test.describe('desktop work fan', () => {
       const nav = await page.locator('.site-header').boundingBox();
       const intro = await page.locator('.phone-intro').boundingBox();
       expect(intro!.y).toBeGreaterThan(nav!.y + nav!.height);
-      const centre = (await page
-        .locator('[data-fan-card]')
-        .first()
-        .boundingBox())!;
+      const centre = (await centreCard.boundingBox())!;
       near([centre.width, centre.height], [760 * unit, 384 * unit]);
       near([intro!.x, intro!.y], [96 * unit, 260 * unit]);
       for (const [selector, x, y] of [
