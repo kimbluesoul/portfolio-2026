@@ -557,7 +557,9 @@ test.describe('desktop stage', () => {
     const active = page.locator('#work article:not([inert])');
     await expect(active).toHaveId('work-sss');
     const stills = await page
-      .locator('#work picture source[sizes]')
+      .locator(
+        '#work picture source[media="(width >= 48rem) and (orientation: landscape)"][sizes]',
+      )
       .evaluateAll((nodes) =>
         nodes.map((node) =>
           (node as HTMLSourceElement).srcset.split(',').map((candidate) => {
