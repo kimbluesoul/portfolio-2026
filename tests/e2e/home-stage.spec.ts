@@ -10,6 +10,10 @@ for (const [width, height, reducedMotion] of [
   [820, 1180, 'no-preference'],
   [768, 1024, 'reduce'],
   [820, 1180, 'reduce'],
+  [744, 1133, 'no-preference'],
+  [744, 1133, 'reduce'],
+  [1024, 1366, 'no-preference'],
+  [1024, 1366, 'reduce'],
 ] as const) {
   test(`About clears HUIFA and the header at ${width} × ${height} (${reducedMotion})`, async ({
     page,
@@ -34,15 +38,22 @@ for (const [width, height, reducedMotion] of [
         ),
       )
       .toBeGreaterThanOrEqual(24);
-    if (width >= 768 && reducedMotion === 'no-preference') {
-      await expect(page.locator('#work article:visible')).toHaveCount(0);
-      await expect(page.locator('.about-wave')).toBeHidden();
-      await expect(page.locator('.about-wave')).toHaveCSS(
-        'background-color',
-        await page
-          .locator('#about')
-          .evaluate((el) => getComputedStyle(el).backgroundColor),
-      );
+    if (width >= 640) {
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const header = document
+              .querySelector('.site-header')!
+              .getBoundingClientRect();
+            return [...document.querySelectorAll('#work article')].some(
+              (article) => {
+                const block = article.getBoundingClientRect();
+                return block.top < header.bottom && block.bottom > header.top;
+              },
+            );
+          }),
+        )
+        .toBe(false);
     }
   });
 }
@@ -92,6 +103,241 @@ for (const width of [390, 360, 1920]) {
     }
   });
 }
+
+const portrait = { width: 820, height: 1180 };
+const landscape = { width: 1180, height: 820 };
+
+test.describe('portrait tablet blocks', () => {
+  test.use({ viewport: portrait, hasTouch: true });
+
+  test.beforeEach(({ browserName }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Portrait geometry and rotation run in Chromium.',
+    );
+  });
+
+  for (const [width, height] of [
+    [744, 1133],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+  ] as const) {
+    test(
+      'seven screen-high blocks at ' + width + ' × ' + height,
+      async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/');
+        await page.evaluate(() => document.fonts.ready);
+        const rows = await page
+          .locator('#work article')
+          .evaluateAll((articles) =>
+            articles.map((article) => ({
+              height: article.getBoundingClientRect().height,
+              x: article.querySelector('.media')!.getBoundingClientRect().left,
+              width: article.querySelector('.media')!.getBoundingClientRect()
+                .width,
+              position: getComputedStyle(article).position,
+            })),
+          );
+        expect(rows).toHaveLength(7);
+        for (const row of rows) {
+          expect(Math.abs(row.height - height)).toBeLessThanOrEqual(2);
+          expect(Math.abs(row.x - width * 0.05)).toBeLessThanOrEqual(2);
+          expect(Math.abs(row.width - width * 0.9)).toBeLessThanOrEqual(2);
+          expect(row.position).toBe('static');
+        }
+        await expect(page.locator('#work nav')).toBeHidden();
+      },
+    );
+  }
+
+  for (const [slug, nameSize] of [
+    ['88win', 242],
+    ['sss', 270],
+  ] as const) {
+    test(slug + ' block geometry at 820 × 1180', async ({ page }) => {
+      await page.goto('/#work-' + slug);
+      await page.evaluate(() => document.fonts.ready);
+      const block = page.locator('#work-' + slug);
+      const values = await block.evaluate((article) => {
+        const box = (selector: string) =>
+          article.querySelector(selector)!.getBoundingClientRect();
+        const css = (selector: string) =>
+          getComputedStyle(article.querySelector(selector)!);
+        const style = getComputedStyle(article);
+        const title = box('h2');
+        const card = box('.media');
+        const name = box('.name');
+        const summary = box('.description p');
+        const action = box('.action');
+        return {
+          topPadding: parseFloat(style.paddingTop),
+          bottomPadding: parseFloat(style.paddingBottom),
+          sidePadding: parseFloat(style.paddingLeft),
+          titleSize: parseFloat(css('h2').fontSize),
+          titleGap: card.top - title.bottom,
+          cardWidth: card.width,
+          cardHeight: card.height,
+          radius: parseFloat(css('.media').borderRadius),
+          nameGap: name.top - card.bottom,
+          nameSize: parseFloat(css('.name').fontSize),
+          nameLineHeight: name.height,
+          summaryGap: summary.top - name.bottom,
+          summarySize: parseFloat(css('.description p').fontSize),
+          summaryLineHeight: parseFloat(css('.description p').lineHeight),
+          actionGap: action.top - summary.bottom,
+          actionHeight: action.height,
+          actionSize: parseFloat(css('.action').fontSize),
+          actionPadding: parseFloat(css('.action').paddingLeft),
+          centreOffset:
+            (title.top + action.bottom) / 2 -
+            (article.getBoundingClientRect().top + (1180 + 110 - 48) / 2),
+        };
+      });
+      const expected = {
+        topPadding: 110,
+        bottomPadding: 48,
+        sidePadding: 41,
+        titleSize: nameSize,
+        titleGap: 48,
+        cardWidth: 738,
+        cardHeight: (738 * 768) / 1520,
+        radius: 20,
+        nameGap: 56,
+        nameSize: 36,
+        nameLineHeight: 36 * 1.35,
+        summaryGap: 14,
+        summarySize: 22,
+        summaryLineHeight: 22 * 1.75,
+        actionGap: 36,
+        actionHeight: 64,
+        actionSize: 22,
+        actionPadding: 34,
+        centreOffset: 0,
+      };
+      for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
+        expect(Math.abs(values[key] - expected[key]), key).toBeLessThanOrEqual(
+          2,
+        );
+      }
+    });
+  }
+
+  for (const section of ['hero', 'sss', 'about', 'contact'] as const) {
+    test(
+      'rotation preserves ' + section + ' in both directions',
+      async ({ page }) => {
+        await page.goto(section === 'sss' ? '/#work-sss' : '/');
+        const header = page.locator('.site-header');
+        const work = page.locator('#work-sss');
+        const active = page.locator('#work article:not([inert])');
+        if (section === 'about')
+          await header.locator('a[href="/#about"]').click();
+        if (section === 'contact')
+          await header.locator('a[href="/#contact"]').click();
+
+        const assertSection = async (pinned: boolean) => {
+          if (section === 'hero') {
+            await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+            await expect(page.locator('work-fan')).not.toHaveAttribute('inert');
+            await expect(page.locator('.fan-arrow--next')).toBeInViewport();
+          } else if (section === 'sss') {
+            if (pinned) {
+              await expect(active).toHaveCount(1);
+              await expect(active).toHaveId('work-sss');
+              await expect
+                .poll(() => page.evaluate(() => scrollY / (1.15 * innerHeight)))
+                .toBeCloseTo(4.17, 2);
+            } else {
+              await expect
+                .poll(async () => Math.abs((await work.boundingBox())!.y))
+                .toBeLessThanOrEqual(2);
+              await expect(active).toHaveCount(7);
+              await expect(work.locator('.media')).toHaveCSS(
+                'transform',
+                'none',
+              );
+              await expect(work.locator('.media')).toHaveCSS(
+                'visibility',
+                'visible',
+              );
+            }
+            await expect(header).toHaveAttribute('data-stage-tone', 'sss');
+          } else if (section === 'about') {
+            await expect(
+              page.locator('#about .eyebrow').first(),
+            ).toBeInViewport();
+            await expect(header).not.toHaveAttribute('data-stage-tone');
+          } else {
+            await expect(page.locator('.back-to-top')).toBeInViewport();
+            await expect(header).not.toHaveAttribute('data-stage-tone');
+          }
+        };
+
+        await assertSection(false);
+        await page.setViewportSize(landscape);
+        await assertSection(true);
+        await page.setViewportSize(portrait);
+        await assertSection(false);
+      },
+    );
+  }
+
+  test('block links, header and playback use phone behaviour', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const header = page.locator('.site-header');
+    const first = page.locator('#work-88win');
+    await page.locator('.fan-cue').click();
+    await expect(page).toHaveURL('/#work');
+    await expect
+      .poll(async () => Math.abs((await first.boundingBox())!.y))
+      .toBeLessThanOrEqual(2);
+    await expect(header).toHaveAttribute('data-stage-tone', '88win');
+    await expect(header).toHaveCSS('backdrop-filter', 'blur(12px)');
+    await expect(header).toHaveCSS(
+      'background-color',
+      'color(srgb 0.0392157 0.415686 0.74902 / 0.85)',
+    );
+    const video = first.locator('video');
+    await expect(video.locator('source')).toHaveAttribute('src', /88win/);
+    await expect(video).toHaveJSProperty('loop', false);
+    await header.locator('a[href="/#contact"]').click();
+    await expect(page.locator('.back-to-top')).toBeInViewport();
+    await page.locator('.back-to-top').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+    await page.goto('/work/sss/');
+    await page.locator('.case-hero .back-link').click();
+    await expect(page).toHaveURL('/#work-sss');
+    await expect
+      .poll(async () =>
+        Math.abs((await page.locator('#work-sss').boundingBox())!.y),
+      )
+      .toBeLessThanOrEqual(2);
+  });
+
+  test('axe in the hero and on the first block', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const target of ['.hero', '#work-88win']) {
+      await page
+        .locator(target)
+        .evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+      const result = await new AxeBuilder({ page })
+        .include('.site-header')
+        .include(target)
+        .analyze();
+      expect(
+        result.violations.filter(
+          ({ impact }) => impact === 'critical' || impact === 'serious',
+        ),
+      ).toEqual([]);
+    }
+  });
+});
 
 test.describe('desktop stage', () => {
   test.use({
@@ -385,19 +631,6 @@ test.describe('desktop stage', () => {
       'work-sss',
     );
     await expect(root).not.toHaveAttribute('data-hero-flash');
-  });
-
-  test('rotation preserves the same position within SSS', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 1366 });
-    await page.goto('/#work-sss');
-    const active = page.locator('#work article:not([inert])');
-    await expect(active).toHaveId('work-sss');
-    const start = await page.evaluate(() => scrollY / innerHeight);
-    await page.setViewportSize({ width: 1366, height: 1024 });
-    await expect
-      .poll(() => page.evaluate(() => scrollY / innerHeight))
-      .toBeCloseTo(start, 2);
-    await expect(active).toHaveId('work-sss');
   });
 
   test('direct link, reload, case back links and the revised Next chain', async ({

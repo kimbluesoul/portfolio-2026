@@ -31,12 +31,12 @@ const structuredData = createHomeStructuredData({
       rel="expect"
       href="#about"
       blocking="render"
-      media="(width >= 48rem) and (prefers-reduced-motion: no-preference)"
+      media="(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)"
     />
     <script is:inline>
       (() => {
         const stage = matchMedia(
-          '(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
+          '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
         );
         // Let only the stage restore pinned entries. A later native scroll
         // restoration can otherwise undo the initial placement on reload.
@@ -117,7 +117,19 @@ const structuredData = createHomeStructuredData({
     }
   }
 
-  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 40rem) and (orientation: portrait) {
+    .about-reveal {
+      --about-inset: var(--space-12);
+
+      display: block;
+      min-height: calc(100svh - 16.25rem);
+      padding-block-start: var(--about-inset);
+      align-content: end;
+      background: var(--color-bg-surface);
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     work-stage {
       --nav-height: calc(var(--header-height) + 2 * var(--header-border-width));
       --s: min(100vw / 1920, 100svh / 1000);
@@ -157,7 +169,7 @@ const structuredData = createHomeStructuredData({
     }
   }
 
-  @media (width >= 48rem) {
+  @media (width >= 48rem), (width >= 40rem) and (orientation: portrait) {
     .about-reveal {
       --motion-distance-reveal: 0px;
     }
@@ -170,9 +182,21 @@ const structuredData = createHomeStructuredData({
     scroll-margin-top: var(--about-inset, 0);
   }
 
+  @media (width >= 40rem) and (orientation: portrait) {
+    html:has(#about:target):has(work-stage) {
+      scroll-behavior: auto;
+    }
+
+    html:has(#about:target) .site-header:not([data-stage-tone]),
+    html:has(#about:target) .site-header:not([data-stage-tone]) .brand {
+      transition: none;
+    }
+  }
+
   /* Native fragment navigation includes the phone reveal's initial
      translation when it measures the target. */
-  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  @media (width < 40rem) and (prefers-reduced-motion: no-preference),
+    (width < 48rem) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
     work-stage + .about-reveal[data-reveal-ready]:not([data-inview]) #about {
       scroll-margin-top: calc(
         var(--about-inset) + var(--motion-distance-reveal)
@@ -180,7 +204,7 @@ const structuredData = createHomeStructuredData({
     }
   }
 
-  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     html:has(work-stage) {
       scroll-behavior: auto;
     }

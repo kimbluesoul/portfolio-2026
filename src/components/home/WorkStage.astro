@@ -27,70 +27,89 @@ const works = await Promise.all(
       width: 600,
       quality: order === 1 ? 50 : 38,
     });
-    return { id, fan, nameZh, card, media, still, phone };
+    const portraitFallback = await getImage({
+      src: image,
+      format: 'jpg',
+      widths: [760, 1520],
+    });
+    return { id, fan, nameZh, card, media, still, phone, portraitFallback };
   }),
 );
 ---
 
 <section id="work" aria-label="SELECTED WORK">
-  {works.map(({ id, fan, nameZh, card, media, still, phone }) => (
-    <article id={`work-${id}`} data-stage-tone={id} data-vt-slug={id}>
-      <div class="panel">
-        <h2 class="fan-title" lang="en">
-          <span class="visually-hidden">{fan.title}</span>
-          <span aria-hidden="true">
-            {Array.from(fan.title, (letter) => (
-              <span class="letter">{letter}</span>
-            ))}
-          </span>
-        </h2>
-        <div class="description">
-          <b class="name">{nameZh}</b>
-          <p>{card.stageSummary}</p>
+  {works.map(
+    ({ id, fan, nameZh, card, media, still, phone, portraitFallback }) => (
+      <article id={`work-${id}`} data-stage-tone={id} data-vt-slug={id}>
+        <div class="panel">
+          <h2 class="fan-title" lang="en">
+            <span class="visually-hidden">{fan.title}</span>
+            <span aria-hidden="true">
+              {Array.from(fan.title, (letter) => (
+                <span class="letter">{letter}</span>
+              ))}
+            </span>
+          </h2>
+          <div class="description">
+            <b class="name">{nameZh}</b>
+            <p>{card.stageSummary}</p>
+          </div>
+          <b class="action" aria-hidden="true">
+            看作品
+          </b>
         </div>
-        <b class="action" aria-hidden="true">
-          看作品
-        </b>
-      </div>
-      <a href={`/work/${id}/`} aria-label={`看作品：${fan.title} ${nameZh}`}>
-        <loop-video
-          class="media"
-          data-playback="stage"
-          data-vt-media
-          data-state="idle"
-          aria-hidden="true"
-        >
-          <picture>
-            <!-- All pinned cards intersect the viewport. Keep the real sources
+        <a href={`/work/${id}/`} aria-label={`看作品：${fan.title} ${nameZh}`}>
+          <loop-video
+            class="media"
+            data-playback="stage"
+            data-vt-media
+            data-state="idle"
+            aria-hidden="true"
+          >
+            <picture>
+              <!-- All pinned cards intersect the viewport. Keep the real sources
                  available to normal-flow blocks, including no-script visits. -->
-            <source
-              data-placeholder
-              media="(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)"
-              srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-            />
-            <source
-              media="(width >= 48rem)"
-              srcset={still.srcSet.attribute}
-              sizes="auto, min(1000px, 100vw - 48px)"
-              type="image/avif"
-            />
-            <source srcset={phone.src} type="image/avif" />
-            <img
-              src={fan.image.src}
-              width="1520"
-              height="768"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-          <video muted playsinline preload="none" aria-hidden="true">
-            <source data-src={media.src} type="video/mp4" />
-          </video>
-        </loop-video>
-      </a>
-    </article>
-  ))}
+              <source
+                data-placeholder
+                media="(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)"
+                srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              />
+              <source
+                media="(width >= 48rem) and (orientation: landscape)"
+                srcset={still.srcSet.attribute}
+                sizes="auto, min(1000px, 100vw - 48px)"
+                type="image/avif"
+              />
+              <source
+                media="(width >= 40rem) and (orientation: portrait)"
+                srcset={still.srcSet.attribute}
+                sizes="90vw"
+                type="image/avif"
+              />
+              <source
+                media="(width >= 40rem) and (orientation: portrait)"
+                srcset={portraitFallback.srcSet.attribute}
+                sizes="90vw"
+                type="image/jpeg"
+              />
+              <source srcset={phone.src} type="image/avif" />
+              <img
+                src={fan.image.src}
+                width="1520"
+                height="768"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <video muted playsinline preload="none" aria-hidden="true">
+              <source data-src={media.src} type="video/mp4" />
+            </video>
+          </loop-video>
+        </a>
+      </article>
+    ),
+  )}
   <nav aria-label="作品索引">
     {works.map(({ id, fan }) => (
       <a class="label" href={`#work-${id}`}>
@@ -259,13 +278,50 @@ const works = await Promise.all(
     display: none;
   }
 
-  @media (width >= 48rem) {
+  @media (width >= 40rem) and (orientation: portrait) {
+    article {
+      --portrait-unit: calc(max(100svh, 125vw) / 1180);
+
+      padding-block: max(96px, 110 * var(--portrait-unit))
+        calc(48 * var(--portrait-unit));
+      padding-inline: var(--layout-page-gutter);
+    }
+
+    h2 {
+      font-size: min(270 * var(--portrait-unit), 100cqi / var(--advance));
+    }
+
+    .media {
+      width: 90vw;
+      margin-block: calc(48 * var(--portrait-unit))
+        calc(56 * var(--portrait-unit));
+      border-radius: calc(20 * var(--portrait-unit));
+    }
+
+    .name {
+      font-size: calc(36 * var(--portrait-unit));
+      margin-block-end: calc(14 * var(--portrait-unit));
+    }
+
+    .description,
+    .action {
+      font-size: max(16px, 22 * var(--portrait-unit));
+    }
+
+    .action {
+      margin-block-start: calc(36 * var(--portrait-unit));
+      padding-inline: calc(34 * var(--portrait-unit));
+      height: max(48px, 64 * var(--portrait-unit));
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) {
     h2 {
       font-size: min(300px, 100cqi / var(--advance));
     }
   }
 
-  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     #work {
       --side: calc(96 * var(--s));
       --bottom: calc(84 * var(--s));

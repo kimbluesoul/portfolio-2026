@@ -47,12 +47,13 @@ function wave(
 
 class WorkStage extends HTMLElement {
   private enabled = matchMedia(
-    '(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
+    '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
   );
+  private portrait = matchMedia('(width >= 40rem) and (orientation: portrait)');
   private fine = matchMedia('(hover:hover) and (pointer:fine)');
   private fan = this.querySelector<WorkFan>('work-fan')!;
   private fanStill = this.fan.querySelector<HTMLSourceElement>(
-    'source[media*=">"][type="image/avif"]',
+    'source[media="(width >= 48rem) and (orientation: landscape)"][type="image/avif"]',
   )!;
   private pin = this.querySelector<HTMLElement>('.pin')!;
   private about = this.querySelector<HTMLElement>('.about-wave')!;
@@ -70,6 +71,11 @@ class WorkStage extends HTMLElement {
     )!,
   }));
   private header = document.querySelector<HTMLElement>('.site-header')!;
+  private aboutSection = document.querySelector<HTMLElement>('#about')!;
+  private footer = document.querySelector<HTMLElement>('#contact')!;
+  private wasPinned?: boolean;
+  private wasPortrait = false;
+  private section = '';
   private logoY = 0;
   private logoX = 0;
   private travel: { from: number; to: number; since: number } | null = null;
@@ -101,6 +107,7 @@ class WorkStage extends HTMLElement {
     this.listeners = new AbortController();
     const { signal } = this.listeners;
     this.enabled.addEventListener('change', this.layout, { signal });
+    this.portrait.addEventListener('change', this.layout, { signal });
     this.fine.addEventListener('change', this.layout, { signal });
     window.addEventListener('resize', this.layout, { signal });
     window.addEventListener(
@@ -162,6 +169,29 @@ class WorkStage extends HTMLElement {
       return top <= this.logoY && bottom > this.logoY;
     });
     this.tone(work?.article.dataset.stageTone);
+    this.section =
+      work?.article.id ??
+      (this.aboutSection.parentElement!.getBoundingClientRect().top <=
+      this.logoY
+        ? 'about'
+        : '');
+    this.rememberFooter();
+  }
+
+  private rememberFooter() {
+    if (this.section !== 'about') return;
+    const { top, bottom } = this.footer.getBoundingClientRect();
+    if (bottom <= innerHeight + 1 && top < innerHeight)
+      this.section = 'contact';
+  }
+
+  private sectionTop(id: string) {
+    const section = document.getElementById(id)!;
+    return (
+      scrollY +
+      section.getBoundingClientRect().top -
+      parseFloat(getComputedStyle(section).scrollMarginTop)
+    );
   }
 
   private destination(hash: string) {
@@ -233,14 +263,7 @@ class WorkStage extends HTMLElement {
     this.cancel();
     this.remember();
     if (location.hash !== hash) history.pushState(null, '', hash || '/');
-    const to =
-      k >= 0
-        ? this.hold(k)
-        : top
-          ? 0
-          : scrollY +
-            section!.getBoundingClientRect().top -
-            parseFloat(getComputedStyle(section!).scrollMarginTop);
+    const to = k >= 0 ? this.hold(k) : top ? 0 : this.sectionTop(section!.id);
     if (
       this.index.contains(anchor) &&
       Math.abs(Math.round(this.pos) - k) === 1
@@ -287,18 +310,43 @@ class WorkStage extends HTMLElement {
     this.logoY = logo.top + logo.height / 2;
     this.logoX = logo.left + logo.width / 2;
 
+    const pinned = this.enabled.matches;
+    const portrait = this.portrait.matches;
+    // CSS has already reflowed at resize. Use the section recorded in
+    // the previous layout, before reading any of the new geometry.
+    const switching =
+      this.wasPinned !== undefined && this.wasPortrait !== portrait;
+    const section = this.section;
+    this.wasPinned = pinned;
+    this.wasPortrait = portrait;
+    if (switching && !pinned && history.state?.stageScroll != null) {
+      const state = { ...history.state };
+      delete state.stageScroll;
+      delete state.stageWork;
+      history.replaceState(state, '');
+    }
+
     const previousHeight = this.height;
     this.height = this.pin.getBoundingClientRect().height;
     this.width = this.pin.clientWidth;
     this.unit = Math.min(innerWidth / 1920, this.height / 1000);
     this.tx = this.ty = this.mx = this.my = 0;
-    if (this.enabled.matches) {
+    if (pinned) {
       const width = getComputedStyle(this.works[0]!.card).width;
       this.cardWidth = parseFloat(width);
       for (const { still } of this.works) still.sizes = width;
       if (this.fanStill.srcset === this.works[0]!.still.srcset)
         this.fanStill.sizes = width;
-      if (!previousHeight) this.restore();
+      if (switching) {
+        const index = this.destination('#' + section);
+        this.place(
+          index >= 0
+            ? this.hold(index)
+            : section
+              ? this.sectionTop(section)
+              : 0,
+        );
+      } else if (!previousHeight) this.restore();
       else if (
         previousHeight !== this.height &&
         this.progress > 0.04 &&
@@ -308,7 +356,6 @@ class WorkStage extends HTMLElement {
       else this.draw(performance.now(), true);
     } else {
       this.progress = 0;
-      this.blocks();
       for (const { article, panel, letters, card, item, still } of this.works) {
         still.sizes = 'auto, min(1000px, 100vw - 48px)';
         if (this.ready) card.setStageMode(this.still ? 'idle' : 'block');
@@ -321,7 +368,15 @@ class WorkStage extends HTMLElement {
         item.className = 'label';
       }
       this.index.style.visibility = this.about.style.visibility = '';
+      this.index.inert = false;
+      delete this.index.dataset.stageTone;
       this.about.style.clipPath = '';
+      if (switching)
+        window.scrollTo({
+          top: section ? this.sectionTop(section) : 0,
+          behavior: 'instant',
+        });
+      this.blocks();
     }
   };
 
@@ -343,6 +398,11 @@ class WorkStage extends HTMLElement {
 
   private tick = (now: number) => {
     this.frame = 0;
+    if (
+      this.wasPinned !== this.enabled.matches ||
+      this.wasPortrait !== this.portrait.matches
+    )
+      return this.layout();
     if (!this.enabled.matches) return this.blocks();
     if (this.travel) {
       const { from, to, since } = this.travel;
@@ -443,6 +503,9 @@ class WorkStage extends HTMLElement {
           : (this.works[behind]?.article.dataset.stageTone ?? ''),
     );
     const current = Math.round(this.pos);
+    this.section =
+      cover >= 0 ? 'about' : (this.works[current]?.article.id ?? '');
+    this.rememberFooter();
     this.index.inert = cover > 0;
     this.index.style.visibility = current >= 0 && visible ? 'visible' : '';
     this.index.dataset.stageTone =

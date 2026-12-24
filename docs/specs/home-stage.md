@@ -18,6 +18,7 @@ There is no Figma frame. The approved prototype is the visual source: maths in [
 3. **Phone and portrait tablet:** a jump to About shows the light header at once. Below 64rem About gets extra white space above it (28 px on phones, 48 px from 48rem) so its eyebrow clears the header.
 4. **HUIFA → About:** the wave is white (`--color-bg-surface`), one surface with About.
 5. **Hero tilt:** the hero's centre card tilts with the pointer, as in the prototype. This was missing from the first version of this sheet.
+6. **Portrait tablet:** a tablet held upright uses the phone layout, enlarged: phone hero and colour blocks, no stage. See ?Portrait tablet?.
 
 ## Scope
 - **In:** Home between the hero and About; the way the desktop fan leaves the hero; the header's look over the stage; the work order; where the case pages' 「← 所有作品」 links land.
@@ -30,8 +31,8 @@ There is no Figma frame. The approved prototype is the visual source: maths in [
 
 | Presentation | When |
 |---|---|
-| **Blocks** (base CSS) | Below 48rem; and at any width without JavaScript or with reduced motion |
-| **Stage** (enhancement) | 48rem and up, JavaScript on, no reduced motion |
+| **Blocks** (base CSS) | Phones and portrait tablets; and at any width without JavaScript or with reduced motion |
+| **Stage** (enhancement) | 48rem and up in landscape, JavaScript on, no reduced motion |
 
 ### Copy (`card.stageSummary`, verbatim from the approved prototype)
 | Slug | Text |
@@ -117,6 +118,59 @@ Each article is one colour block, at least `100svh` high, full width, no gap bet
 | Header | Over a block: background = that block's colour at 85 % with today's 12 px blur, logo in its `on` colour, 250 ms |
 
 No index on phones. The same block layout serves wider screens without JavaScript or with reduced motion: content column at most 1000 px, centred, name at most 300 px.
+
+## Portrait tablet
+
+| Layout | When | Home shows |
+|---|---|---|
+| Portrait tablet (new) | `(width >= 40rem) and (orientation: portrait)` | Phone hero and blocks, sizes from sections 2 and 3 |
+| Wide | `(width >= 48rem) and (orientation: landscape)` | As now: desktop hero, and the stage (blocks without JavaScript or with reduced motion) |
+| Phone | everything else | As now |
+
+### Hero
+
+Units: `H = max(100svh, 125vw)`, `u = H / 1180`. Page left edge = `var(--layout-page-gutter)` (5vw). All y values are from the top of the screen, header included. The hero ends at y = `H`.
+
+| Element | Rule | At 820 × 1180 |
+|---|---|---|
+| 「UI/UX designer,」 | text box top `128 u`, size `70 u`, left = page edge | 128, 70 px, x 41 |
+| 「SYUAN CI」 | text box top `202 u`, size `118 u`, left = page edge − `5 u` (optical, as on phones) | 202, 118 px, x 36 |
+| 周泫淇 | top `352 u`, size `34 u`, left = page edge | 352, 34 px |
+| Focus line | top `408 u`, size `21 u`, left = page edge | 408, 21 px |
+| Centre card | left = page edge, width `90vw`, ratio 1520 : 768, top `480 u`, radius `18 u` | x 41, y 480, 738 × 373 |
+| Caption | left = page edge, text box top = card bottom + `29 u`; title `32 u`, label `21 u`, gap `16 u` | 882 |
+| Arrows | hit area 64 × 64 px, circle 56 px, icon 22 px; top = card bottom + `99 u`; centres 128 px left and right of the screen's centre | 952 |
+| Dots | vertical centre = the arrows' centre; 9 px, active 32 × 9 px, gap 12 px | |
+| 「Selected Work ↓」 | centred, top = card bottom + `233 u`, size 21 px | 1086 |
+
+Fan poses: card centre relative to the resting centre card, in `u`. Angles, opacities and layer order are those of the phone table.
+
+| Slot | x | y |
+|---|---|---|
+| −3 | 224 | −735 |
+| −2 | 122 | −452 |
+| −1 | 21 | −170 |
+| 0 | 0 | 0 |
+| 1 | 11 | 256 |
+| 2 | 43 | 469 |
+| 3 | 75 | 682 |
+
+### Blocks
+
+Same `H` and `u`. Each block is at least `100svh` high, content centred vertically, left and right padding = `var(--layout-page-gutter)`.
+
+| Element | Rule | At 820 × 1180 |
+|---|---|---|
+| Padding top / bottom | `max(96px, 110 u)` / `48 u` | 110 / 48 |
+| Name | fills the column, at most `270 u`; otherwise as on phones | 88WIN 242 px, SSS 270 px |
+| Name → card | `48 u` | 48 |
+| Card | `90vw`, 1520 : 768, radius `20 u` | 738 × 373 |
+| Card → Chinese name | `56 u` | 56 |
+| Chinese name | `36 u`, line-height 1.35 | 36 px |
+| Chinese name → short text | `14 u` | 14 |
+| Short text | `max(16px, 22 u)`, line-height 1.75 | 22 px |
+| Short text → button | `36 u` | 36 |
+| Button | height `max(48px, 64 u)`, text `max(16px, 22 u)`, side padding `34 u` | 64 high, 22 px |
 
 ## Work order
 `order`: `jhanyu` 6, `huifa` 7. Hero eyebrows: JHANYU `CASE STUDY 06 · 企業網站`, HUIFA `CASE STUDY 07 · 企業網站`. The Next chain becomes AMD → JHANYU → HUIFA → 88Win, and the hero fan order follows. JHANYU 2024 / HUIFA 2024–2025 stay.

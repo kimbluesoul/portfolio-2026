@@ -66,7 +66,7 @@ const first = cards[0]!;
     type="font/woff2"
     href={bodyFont}
     crossorigin
-    media="(width < 48rem)"
+    media="(width < 48rem), (width >= 40rem) and (orientation: portrait)"
   />
 )}
 <section class="hero" aria-labelledby="home-heading">
@@ -189,7 +189,7 @@ const first = cards[0]!;
                 rel="preload"
                 as="image"
                 type="image/avif"
-                media="(width < 48rem)"
+                media="(width < 40rem), (width < 48rem) and (orientation: landscape)"
                 imagesrcset={card.sources[0]!.phone}
                 imagesizes="300px"
                 fetchpriority="low"
@@ -200,23 +200,35 @@ const first = cards[0]!;
                 {card.sources.map(({ format, phone, desktop }) => (
                   <>
                     <source
-                      media="(width < 48rem)"
+                      media="(width < 40rem), (width < 48rem) and (orientation: landscape)"
                       srcset={phone}
                       sizes="300px"
                       type={`image/${format}`}
                     />
                     <source
-                      media="(width >= 48rem)"
+                      media="(width >= 48rem) and (orientation: landscape)"
                       srcset={desktop}
                       sizes="39.58333vw"
+                      type={`image/${format}`}
+                    />
+                    <source
+                      media="(width >= 40rem) and (orientation: portrait)"
+                      srcset={desktop}
+                      sizes="90vw"
                       type={`image/${format}`}
                     />
                   </>
                 ))}
                 <source
-                  media="(width >= 48rem)"
+                  media="(width >= 48rem) and (orientation: landscape)"
                   srcset={card.desktopFallback.srcSet.attribute}
                   sizes="39.58333vw"
+                  type="image/jpeg"
+                />
+                <source
+                  media="(width >= 40rem) and (orientation: portrait)"
+                  srcset={card.desktopFallback.srcSet.attribute}
+                  sizes="90vw"
                   type="image/jpeg"
                 />
                 <img
@@ -623,7 +635,7 @@ const first = cards[0]!;
     display: none;
   }
 
-  @media (width < 48rem) {
+  @media (width < 48rem), (orientation: portrait) {
     .hero {
       /* Mobile nav line, link padding, pill inset and border, header padding. */
       --phone-header: calc(
@@ -922,6 +934,170 @@ const first = cards[0]!;
     }
   }
 
+  @media (width >= 40rem) and (orientation: portrait) {
+    .hero {
+      --portrait-height: max(100svh, 125vw);
+      --portrait-unit: calc(var(--portrait-height) / 1180);
+      --card-top: calc(480 * var(--portrait-unit) - var(--phone-header));
+      --card-height: calc(90vw * 768 / 1520);
+      --card-bottom: calc(var(--card-top) + var(--card-height));
+
+      height: calc(var(--portrait-height) - var(--phone-header));
+
+      @media (width >= 48rem) {
+        --phone-header: calc(
+          var(--header-height) + 2 * var(--header-border-width)
+        );
+      }
+    }
+
+    .phone-copy h1 {
+      top: calc(128 * var(--portrait-unit) - var(--phone-header));
+      height: calc(200 * var(--portrait-unit));
+    }
+
+    .phone-intro,
+    .phone-display,
+    .phone-name,
+    .phone-focus {
+      left: var(--layout-page-gutter);
+    }
+
+    .phone-intro {
+      font-size: calc(70 * var(--portrait-unit));
+      line-height: 1;
+    }
+
+    .phone-display {
+      top: calc(74 * var(--portrait-unit));
+      left: calc(var(--layout-page-gutter) - 5 * var(--portrait-unit));
+      font-size: calc(118 * var(--portrait-unit));
+      line-height: 1;
+    }
+
+    .phone-name {
+      top: calc(352 * var(--portrait-unit) - var(--phone-header));
+      font-size: calc(34 * var(--portrait-unit));
+    }
+
+    .phone-focus {
+      top: calc(408 * var(--portrait-unit) - var(--phone-header));
+      font-size: calc(21 * var(--portrait-unit));
+    }
+
+    .fan-card {
+      top: var(--card-top);
+      left: var(--layout-page-gutter);
+      width: 90vw;
+      height: var(--card-height);
+      border-radius: calc(18 * var(--portrait-unit));
+      transform: translate(
+          calc(var(--portrait-x, 0) * var(--portrait-unit)),
+          calc(var(--portrait-y, 0) * var(--portrait-unit))
+        )
+        rotate(var(--fan-angle, 0deg));
+    }
+
+    .fan-card:focus-visible {
+      border-radius: calc(18 * var(--portrait-unit));
+    }
+
+    .fan-card:nth-child(2) {
+      --portrait-x: 11;
+      --portrait-y: 256;
+    }
+
+    .fan-card:nth-child(3) {
+      --portrait-x: 43;
+      --portrait-y: 469;
+    }
+
+    .fan-card:nth-child(4) {
+      --portrait-x: 75;
+      --portrait-y: 682;
+    }
+
+    .fan-card:nth-child(5) {
+      --portrait-x: 224;
+      --portrait-y: -735;
+    }
+
+    .fan-card:nth-child(6) {
+      --portrait-x: 122;
+      --portrait-y: -452;
+    }
+
+    .fan-card:nth-child(7) {
+      --portrait-x: 21;
+      --portrait-y: -170;
+    }
+
+    .fan-caption {
+      top: calc(var(--card-bottom) + 29 * var(--portrait-unit));
+      left: var(--layout-page-gutter);
+      gap: calc(16 * var(--portrait-unit));
+      width: 90vw;
+      transform: none;
+    }
+
+    .fan-title {
+      font-size: calc(32 * var(--portrait-unit));
+    }
+
+    [data-fan-label] {
+      font-size: calc(21 * var(--portrait-unit));
+    }
+
+    .fan-arrow {
+      top: calc(var(--card-bottom) + 99 * var(--portrait-unit));
+      width: 64px;
+      height: 64px;
+    }
+
+    .fan-arrow--prev {
+      --fan-arrow-offset: -128px;
+    }
+
+    .fan-arrow--next {
+      --fan-arrow-offset: 128px;
+    }
+
+    .fan-arrow-circle {
+      width: 56px;
+      height: 56px;
+    }
+
+    .fan-arrow svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .fan-dots {
+      top: calc(var(--card-bottom) + 99 * var(--portrait-unit) + 32px);
+      gap: var(--space-3);
+      transform: translate(-50%, -50%);
+    }
+
+    [data-fan-dot] {
+      width: 9px;
+      height: 9px;
+      border-radius: 4.5px;
+    }
+
+    [data-fan-dot][data-active] {
+      width: 32px;
+    }
+
+    .fan-cue {
+      top: calc(var(--card-bottom) + 233 * var(--portrait-unit));
+      font-size: 21px;
+    }
+
+    .fan-cue-arrow::after {
+      font-size: 21px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .fan-caption,
     .desktop-caption span,
@@ -931,7 +1107,7 @@ const first = cards[0]!;
     }
   }
 
-  @media (width >= 48rem) {
+  @media (width >= 48rem) and (orientation: landscape) {
     .hero {
       --unit: calc(100vw / 1920);
       --borders: calc(2 * var(--header-border-width));
@@ -1195,7 +1371,7 @@ const first = cards[0]!;
     }
   }
 
-  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .phone-hero {
       height: 100svh;
       z-index: auto;
@@ -1214,7 +1390,7 @@ const first = cards[0]!;
 </style>
 
 <style is:global>
-  @media (width < 48rem) {
+  @media (width < 48rem), (orientation: portrait) {
     .phone-hero .fan-card .media-frame {
       width: 100%;
       height: 100%;

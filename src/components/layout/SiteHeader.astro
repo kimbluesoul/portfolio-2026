@@ -83,7 +83,7 @@ const currentPath = Astro.url.pathname;
     transition: background-color 250ms ease-out;
   }
 
-  @media (width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .site-header[data-stage-tone] {
       background-color: transparent;
       backdrop-filter: none;

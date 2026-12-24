@@ -19,6 +19,17 @@ const KEYFRAMES = [
   [35, 764, -15, 0],
 ] as const;
 
+// Offsets from the resting card centre, in portrait hero units.
+const PORTRAIT = [
+  [224, -735],
+  [122, -452],
+  [21, -170],
+  [0, 0],
+  [11, 256],
+  [43, 469],
+  [75, 682],
+] as const;
+
 // Absolute centres in the 1920px design. Higher slots paint last.
 const DESKTOP = [
   [1520, -130, 39, 0],
@@ -64,7 +75,8 @@ export class WorkFan extends HTMLElement {
   private caption: HTMLAnchorElement | null = null;
   private listeners?: AbortController;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
-  private desktop = matchMedia('(width >= 48rem)');
+  private desktop = matchMedia('(width >= 48rem) and (orientation: landscape)');
+  private portrait = matchMedia('(width >= 40rem) and (orientation: portrait)');
   private hero: HTMLElement | null = null;
   private copy: HTMLElement | null = null;
   private live: HTMLElement | null = null;
@@ -131,6 +143,7 @@ export class WorkFan extends HTMLElement {
     this.motion.addEventListener('change', this.onMotionChange, { signal });
 
     this.desktop.addEventListener('change', this.onLayout, { signal });
+    this.portrait.addEventListener('change', this.onLayout, { signal });
     this.onLayout();
   }
 
@@ -284,6 +297,18 @@ export class WorkFan extends HTMLElement {
       const to = KEYFRAMES[Math.ceil(key)]!;
       const mix = (axis: 0 | 1 | 2 | 3) =>
         from[axis] + (to[axis] - from[axis]) * (key % 1);
+      if (this.portrait.matches) {
+        const start = PORTRAIT[Math.floor(key)]!;
+        const end = PORTRAIT[Math.ceil(key)]!;
+        card.style.setProperty(
+          '--portrait-x',
+          String(start[0] + (end[0] - start[0]) * (key % 1)),
+        );
+        card.style.setProperty(
+          '--portrait-y',
+          String(start[1] + (end[1] - start[1]) * (key % 1)),
+        );
+      }
       card.style.setProperty('--fan-x', `${mix(0)}px`);
       card.style.setProperty('--fan-y', `${mix(1)}px`);
       card.style.setProperty('--fan-angle', `${mix(2)}deg`);
