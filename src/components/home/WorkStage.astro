@@ -37,7 +37,7 @@ const works = await Promise.all(
     <article id={`work-${id}`} data-stage-tone={id} data-vt-slug={id}>
       <a href={`/work/${id}/`} aria-label={`看作品：${fan.title} ${nameZh}`}>
         <div class="panel">
-          <h2 lang="en">
+          <h2 class="fan-title" lang="en">
             <span class="visually-hidden">{fan.title}</span>
             <span aria-hidden="true">
               {Array.from(fan.title, (letter) => (
@@ -46,10 +46,10 @@ const works = await Promise.all(
             </span>
           </h2>
           <div class="description">
-            <p class="name">{nameZh}</p>
+            <b class="name">{nameZh}</b>
             <p>{card.stageSummary}</p>
           </div>
-          <span class="action">看作品</span>
+          <b class="action">看作品</b>
         </div>
         <loop-video
           class="media"
@@ -83,7 +83,9 @@ const works = await Promise.all(
   ))}
   <nav aria-label="作品索引">
     {works.map(({ id, fan }) => (
-      <a href={`#work-${id}`}>{fan.title}</a>
+      <a class="label" href={`#work-${id}`}>
+        {fan.title}
+      </a>
     ))}
   </nav>
 </section>
@@ -164,8 +166,13 @@ const works = await Promise.all(
     font-size: min(170px, 100cqi / var(--advance));
     line-height: 1;
     letter-spacing: -0.045em;
-    font-weight: 700;
     white-space: nowrap;
+  }
+
+  /* Keep the two Chinese labels in the 700 subset built for b. */
+  b,
+  .fan-title {
+    font-weight: 700;
   }
 
   .letter {
@@ -204,13 +211,16 @@ const works = await Promise.all(
   }
 
   .description {
-    font: 400 16px/1.75 var(--font-family-body);
+    font-family: var(--font-family-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.75;
   }
 
   .name {
+    display: block;
     font-size: 22px;
     line-height: 1.35;
-    font-weight: 700;
     margin-block-end: var(--space-2-5);
   }
 
@@ -224,7 +234,9 @@ const works = await Promise.all(
     border-radius: var(--radius-pill);
     color: var(--stage-bg);
     background: var(--stage-on);
-    font: 700 16px/1 var(--font-family-body);
+    font-family: var(--font-family-body);
+    font-size: 16px;
+    line-height: 1;
   }
 
   a:focus-visible {
@@ -349,9 +361,12 @@ const works = await Promise.all(
       text-align: right;
     }
 
+    .label {
+      font-weight: 600;
+    }
+
     nav a {
       font-size: max(13px, 18 * var(--s));
-      font-weight: 600;
       opacity: 0.88;
       line-height: max(28px, 40 * var(--s));
     }
@@ -359,7 +374,6 @@ const works = await Promise.all(
     nav a[aria-current] {
       font-size: max(15px, 24 * var(--s));
       opacity: 1;
-      font-weight: 700;
     }
   }
 </style>

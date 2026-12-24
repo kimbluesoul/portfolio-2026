@@ -272,6 +272,7 @@ class WorkStage extends HTMLElement {
         card.style.transform = card.style.visibility = '';
         letters.forEach((letter) => (letter.style.transform = ''));
         item.removeAttribute('aria-current');
+        item.className = 'label';
       }
       this.index.style.visibility = this.about.style.visibility = '';
       this.about.style.clipPath = '';
@@ -399,8 +400,11 @@ class WorkStage extends HTMLElement {
       const show = visible && (k === i || (k === i + 1 && f > 0));
       article.style.visibility = show ? 'visible' : '';
       article.inert = !show || f !== 0 || cover > 0;
-      if (current === k) item.setAttribute('aria-current', 'true');
-      else item.removeAttribute('aria-current');
+      if ((current === k) !== item.hasAttribute('aria-current')) {
+        item.className = current === k ? 'fan-title' : 'label';
+        if (current === k) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+      }
       if (!show) {
         panel.style.clipPath = '';
         return;
