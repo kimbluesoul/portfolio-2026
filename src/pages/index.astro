@@ -2,17 +2,13 @@
 import { getEntry } from 'astro:content';
 import AboutSection from '../components/home/AboutSection.astro';
 import HomeHero from '../components/home/HomeHero.astro';
-import ProjectCard from '../components/home/ProjectCard.astro';
+import WorkStage from '../components/home/WorkStage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getOrderedProjects } from '../lib/project-content';
 import { createHomeStructuredData } from '../lib/structured-data';
 
 const siteEntry = await getEntry('site', 'site');
 if (!siteEntry) throw new Error('Missing site content entry.');
 const site = siteEntry.data;
-const projects = await getOrderedProjects();
-const [featuredProject, ...secondaryProjects] = projects;
-if (!featuredProject) throw new Error('At least one project is required.');
 const siteUrl = Astro.site;
 if (!siteUrl) throw new Error('Astro.site must be configured.');
 const structuredData = createHomeStructuredData({
@@ -29,67 +25,16 @@ const structuredData = createHomeStructuredData({
   structuredData={structuredData}
 >
   <HomeHero mobile={site.hero.mobile} />
-  <section id="work" class="work" aria-label="SELECTED WORK">
-    <ProjectCard project={featuredProject} featured />
-    <div class="project-grid">
-      {secondaryProjects.map((project) => (
-        <reveal-on-view data-home-card>
-          <ProjectCard project={project} />
-        </reveal-on-view>
-      ))}
-    </div>
-  </section>
+  <WorkStage />
   <reveal-on-view class="about-reveal">
     <AboutSection {...site.about} />
   </reveal-on-view>
 </BaseLayout>
 
 <style>
-  .work {
-    width: min(
-      calc(100% - (2 * var(--layout-page-gutter))),
-      var(--layout-home-max)
-    );
-    margin-inline: auto;
-    padding-block: var(--space-2) var(--space-18);
-  }
-
-  .project-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-12);
-    margin-block-start: var(--space-12);
-  }
-
   @media (width >= 48rem) {
-    .work {
-      padding-block-end: var(--space-35);
-    }
-
-    /* Keep the anchor stationary while About fades in on a first visit. */
     .about-reveal {
       --motion-distance-reveal: 0px;
-    }
-
-    .work[data-pending] {
-      pointer-events: none;
-    }
-
-    .project-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--layout-card-gap);
-      margin-block-start: var(--layout-card-gap);
-    }
-  }
-</style>
-
-<style is:global>
-  @media (width >= 48rem) {
-    /* The desktop crossfade owns the reveal, including offscreen cells. */
-    #work .project-grid reveal-on-view[data-home-card] > .project-card {
-      opacity: 1;
-      transform: none;
-      transition: none;
     }
   }
 </style>

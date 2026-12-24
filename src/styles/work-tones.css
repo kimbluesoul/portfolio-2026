@@ -74,3 +74,38 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+[data-stage-tone='88win'] {
+  --stage-bg: var(--tone-88win-fill);
+  --stage-on: var(--tone-88win-on);
+}
+
+[data-stage-tone='hwa-fong'] {
+  --stage-bg: var(--tone-hwa-fong-fill);
+  --stage-on: var(--tone-hwa-fong-on);
+}
+
+[data-stage-tone='fitzone'] {
+  --stage-bg: var(--tone-fitzone-fill);
+  --stage-on: var(--tone-fitzone-on);
+}
+
+[data-stage-tone='sss'] {
+  --stage-bg: var(--tone-sss-fill);
+  --stage-on: var(--tone-sss-on);
+}
+
+[data-stage-tone='amd'] {
+  --stage-bg: var(--tone-amd-fill);
+  --stage-on: var(--tone-amd-on);
+}
+
+[data-stage-tone='jhanyu'] {
+  --stage-bg: var(--tone-jhanyu-fill);
+  --stage-on: var(--tone-jhanyu-on);
+}
+
+[data-stage-tone='huifa'] {
+  --stage-bg: var(--tone-huifa-fill);
+  --stage-on: var(--tone-huifa-on);
+}

@@ -6,6 +6,7 @@ fan:
   label: 匯發營造・企業網站
   image: ../../assets/projects/huifa/fan-card.jpg
 card:
+  stageSummary: 從品牌 Logo 的開場開始，設計全站的捲動與轉場。
   summary: &summary 客戶覺得一般網站太普通。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線幾乎與設計相同。
   tags: [已上線, UI設計, Motion, 企業網站, 2024–2025]
   media:

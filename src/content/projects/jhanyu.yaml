@@ -6,6 +6,7 @@ fan:
   label: 展裕建設・企業網站
   image: ../../assets/projects/jhanyu/fan-card.jpg
 card:
+  stageSummary: 把 Logo 的斜角與品牌橘做成大面積色塊，連接線帶著視線走。
   summary: &summary 展裕 Logo 很適合延伸，我把斜角與品牌橘做成大面積色塊，三條流程用連接線帶著視線走。
   tags: [已上線, UI設計, 品牌延伸, 企業網站, '2024']
   media:

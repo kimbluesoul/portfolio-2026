@@ -6,6 +6,7 @@ fan:
   label: 健身房・品牌網站
   image: ../../assets/projects/fitzone/fan-card.jpg
 card:
+  stageSummary: 從介面設計到 Motion 都一起處理，最後也真的落地到正式網站。
   summary: &summary 從介面設計到 Motion 都一起處理，最後也真的落地到正式網站，不是只停在 Figma 裡
   tags: [已上線, UI設計, Motion, 品牌網站, 2024–2025]
   media:
