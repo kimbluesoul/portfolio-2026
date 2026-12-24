@@ -4,11 +4,11 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：R3「換場」方向定案（PO 12-24 選 A），規格和 Codex 指令寫好了
-- 在等：PO（合併規格 PR，再跑一行工作台指令）
+- 現在：R3「換場」已合併（#181）；下一件是進案例頁的「水退下去」小原型
+- 在等：PO（用 iPad 看正式站；開新對話做「水退下去」原型）
 
 ## Status (2026-12-24)
-- **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Not implemented yet.
+- **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei).
 - **Work colour tone** (PO 2026-12-17, spec [`specs/work-tone.md`](specs/work-tone.md) #177, implementation #178 via the workbench, merged 2026-12-17): each case page uses its work's colour as the accent (header logo, active Work, eyebrows, accent words, Next arrow, link-card hover); FITZONE accent words get a yellow highlighter stroke; Home, About, Resume, 404 and every footer stay `#1F3BD6`. Tone hex values are primitives in `tokens.css`, mapped in `work-tones.css` under `data-work-tone`. Next arrows on hover / focus stay dark circle + white arrow on every work (PO, #178 fix round).
 - **Build-cache incident 2026-12-17**: branch previews and staging served a truncated SSS hero AVIF (`hero-showcase…Z1yWv4J.avif`, 9.7 KB instead of 77 KB) from a stale Cloudflare build cache; production was fine. The PO cleared the build cache (Workers & Pages → portfolio-2026 → Settings → Build → Build cache) and a clean build fixed it. A clean build takes about 15 minutes. If an image shows as a grey box on a preview only, compare its size with production before suspecting the code.
 - **Home fan** (PO 2026-12-15 → 12-16, specs [`specs/home-vfan.md`](specs/home-vfan.md) / [`specs/home-dfan.md`](specs/home-dfan.md), PR #156 with #168): phone vertical fan (swipe, no scroll effect) and desktop fan that straightens into the Home work list on scroll. Merged to `main` 2026-12-16. Pre-fan backup: tag `v-before-fan-2026-12-16`, branch preview `backup-before-fan`.
@@ -38,7 +38,15 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-**Update 2026-12-24 (latest, read first): R3 = 「換場」.** The PO found the site still too plain and sent seven effect libraries (React Bits, Skillry, Aceternity, Motion Primitives, Cult UI, Animate UI, Libraries.dev). Claude's reading: below the hero every screen is the same grey card grid. Two mood prototypes in https://claude.ai/artifact/PcvbndLdYSU6pCuQYxLUdQ (source `specs/home-stage/prototype.src.html`, copy with images in `%LOCALAPPDATA%/Temp/pf-backup/r3-mood/`): **the PO picked A 「換場」**; B 「一筆畫」 (one line from the logo down the page) was not chosen. The effects are rebuilt natively, no React and no library. PO answers the same day: phone = full-screen colour blocks with normal scrolling (no wave); cards play today's video while a work stands still; JHANYU and HUIFA swap (06 / 07); **About, contact and resume stay exactly as they are**. Claude's defaults the PO has not judged yet, to check on the preview: index text less faded than the prototype (contrast), 「← 所有作品」 returns to the same work, header jumps crossfade instead of scrolling past every colour, tags leave Home. **Brief:** `workbench/briefs/portfolio-2026/home-stage.md` (GPT-6.3 Astra, 高). **Next:** the PO merges the spec PR (`docs/home-stage-spec`), then runs the workbench command with `-Extra`; then the PO checks the preview at 1920, 390 and on an iPad. After the merge: the Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
+**Update 2026-12-25 (latest, read first): #181 「換場」 is merged** (merge `cbdab3f`). Next = a small prototype of 「水退下去」, in a new conversation.
+- **PO request (2026-12-25):** when a visitor clicks a work and enters its case page, that work's colour should feel like liquid draining away.
+- **Claude's proposal, shown to the PO:** the full-screen work colour drains downwards with a wavy edge, taking the large name and the text with it, and uncovers the case page. The card does not drain: it keeps today's morph into the case hero (`case-media`, 800 ms) and floats above the water. Total about 0.8–1 s.
+- **Defaults the PO has seen but not explicitly confirmed:** 「← 所有作品」 plays it in reverse (the water rises again); phones get it too, with a smaller and shorter wave.
+- **Limits:** builds on the existing cross-document View Transitions (`BaseLayout.astro`, `global.css`), no new library expected. Firefox and reduced motion keep switching instantly. Smoothness on a phone and iPad must be checked on the device.
+- **Order:** clickable prototype with speed and wave controls → the PO tunes it → spec with those numbers → Codex brief for a separate small PR. No spec and no brief exist yet.
+- **Still open from #181:** the PO could not open the preview on the iPad and checks production instead: portrait hero (no cut line in the pale cards), About jump (light header, eyebrow visible), rotation keeps the same work, first entry into 88WIN and BACK TO TOP in landscape. No result reported yet.
+
+**Update 2026-12-24: R3 = 「換場」.** The PO found the site still too plain and sent seven effect libraries (React Bits, Skillry, Aceternity, Motion Primitives, Cult UI, Animate UI, Libraries.dev). Claude's reading: below the hero every screen is the same grey card grid. Two mood prototypes in https://claude.ai/artifact/PcvbndLdYSU6pCuQYxLUdQ (source `specs/home-stage/prototype.src.html`, copy with images in `%LOCALAPPDATA%/Temp/pf-backup/r3-mood/`): **the PO picked A 「換場」**; B 「一筆畫」 (one line from the logo down the page) was not chosen. The effects are rebuilt natively, no React and no library. PO answers the same day: phone = full-screen colour blocks with normal scrolling (no wave); cards play today's video while a work stands still; JHANYU and HUIFA swap (06 / 07); **About, contact and resume stay exactly as they are**. Claude's defaults the PO has not judged yet, to check on the preview: index text less faded than the prototype (contrast), 「← 所有作品」 returns to the same work, header jumps crossfade instead of scrolling past every colour, tags leave Home. **Brief:** `workbench/briefs/portfolio-2026/home-stage.md` (GPT-6.3 Astra, 高). **Next:** the PO merges the spec PR (`docs/home-stage-spec`), then runs the workbench command with `-Extra`; then the PO checks the preview at 1920, 390 and on an iPad. After the merge: the Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
 
 **Update 2026-12-17 evening (latest, read first): R2 work colour tone is merged (#178)** and production was rebuilt from a clean cache. Check once that `/work/sss/` at 1920 shows its hero on production and that `hero-showcase.CxQT_Jri_Z1yWv4J.avif` is 77,491 bytes. Next: the PO decides on R3 (更有個性 / 更有動態) or treats the redesign as done; the image-integrity build check (Backlog) is the one engineering follow-up worth doing.
 
@@ -88,6 +96,18 @@ How to start: Figma exploration first, then a quick Artifact prototype for the m
 ## Backlog (non-blocking review findings)
 | Source | Item |
 |---|---|
+| #181 P2 | About jump on Home: clicking About while Chromium is still scrolling smoothly to HUIFA can overshoot by a few px. Stop the running scroll first and add a test |
+| #181 P2 | E2E cases that passed only on retry: WebKit long jump (Contact → BACK TO TOP) and first entry into 88Win, WebKit 360 px `/404/` overflow, Chromium landscape 88Win size. Find the cause if they recur; the WebKit ones could be a real iPad problem |
+| #181 P2 | Reloading at About or the footer may flash the hero first |
+| #181 P2 | Rotating the iPad inside a case page, then browser Back, may land on another work |
+| #181 P2 | Landscape: the wave appears at full height within one frame when About starts to rise |
+| #181 P2 | A tilted card may snap upright on page load or window resize |
+| #181 P2 | CI does not keep the Home LCP value (Lighthouse reports are not uploaded) |
+| #181 P3 | iPad Safari may change its height in several steps while rotating, leaving a block off the top edge; a phone crossing 768 px on rotation does not keep its work |
+| #181 P3 | Landscape browsers without AVIF fall back to the phone image on the stage; `data-stage-jump` is removed too early on rapid jumps; the header fade relies on the global reduced-motion rule |
+| #181 P3 | Hand-entered `--advance` widths and the 16.25rem footer height; no tests for "touch never tilts" and "the pointer loop stops" |
+| #181 P3 | Retake the outdated screenshots `hero-tablet.jpg`, `about-desktop.jpg`, `about-mobile.jpg` |
+| #181 P3 | Docs (Claude): `home-stage.md` answer 3 still says 48 px from 48rem (now 40rem portrait), and the portrait hero cards reaching the screen top is not recorded; ARCHITECTURE lacks the Home inline script, `rel="expect"`, the landscape condition and the portrait tablet layout |
 | 2026-12-17 incident P2 | Build check: after `astro build`, fail if any generated image in `dist/_astro` does not decode completely (a truncated AVIF from a stale Cloudflare build cache reached the previews and staging unnoticed) |
 | #178 P2 | `tokens.css` DURO / JHANYU `hover` (`#D46300`, `#D25700`) reach only ~4.25 / ~3.9 : 1 against their dark `on`. No effect today (`--color-bg-brand-hover` is used only by `.resume-link:hover`, which is not on case pages); fix before any case-page button uses it |
 | #178 P3 | `global.css`: `.accent` moved into the `tokens` layer so the FITZONE highlighter wins; add a comment, or later a `components` layer before `base` |
