@@ -306,6 +306,13 @@ test.describe('desktop stage', () => {
     const session = await page.context().newCDPSession(page);
     await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto('/work/sss/');
+    // The outgoing case must have a composited frame to start a transition.
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
     await page.addInitScript(() => {
       const sample = () => {
         const root = document.documentElement;
@@ -316,17 +323,18 @@ test.describe('desktop stage', () => {
           getComputedStyle(hero).opacity !== '0'
         )
           root.dataset.heroFlash = '';
+        const media = document.querySelector('#work-sss .media');
+        if (media) {
+          const style = getComputedStyle(media);
+          if (
+            style.visibility === 'visible' &&
+            style.viewTransitionName === 'case-media'
+          )
+            root.dataset.returnName = style.viewTransitionName;
+        }
         if (!customElements.get('work-stage')) requestAnimationFrame(sample);
       };
       requestAnimationFrame(sample);
-      addEventListener('pagereveal', () => {
-        requestAnimationFrame(() => {
-          const media = document.querySelector('#work-sss .media');
-          if (media && getComputedStyle(media).visibility === 'visible')
-            document.documentElement.dataset.returnName =
-              getComputedStyle(media).viewTransitionName;
-        });
-      });
     });
     const { promise, resolve } = Promise.withResolvers<void>();
     await page.route('**/*.js', async (route) => {

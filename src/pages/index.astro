@@ -29,18 +29,23 @@ const structuredData = createHomeStructuredData({
     <!-- Keep pagereveal behind the complete set of shared media targets. -->
     <link
       rel="expect"
-      href="#work"
+      href="#about"
       blocking="render"
       media="(width >= 48rem) and (prefers-reduced-motion: no-preference)"
     />
     <script is:inline>
       (() => {
-        if (
-          !matchMedia(
-            '(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
-          ).matches
-        )
-          return;
+        const stage = matchMedia(
+          '(width >= 48rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
+        );
+        // Let only the stage restore pinned entries. A later native scroll
+        // restoration can otherwise undo the initial placement on reload.
+        const sync = () => {
+          history.scrollRestoration = stage.matches ? 'manual' : 'auto';
+        };
+        stage.addEventListener('change', sync);
+        sync();
+        if (!stage.matches) return;
         const id = history.state?.stageWork ?? location.hash.slice(1);
         if (id !== 'work' && !id.startsWith('work-')) return;
         const root = document.documentElement;
