@@ -91,6 +91,12 @@ const structuredData = createHomeStructuredData({
       scroll-behavior: auto;
     }
 
+    /* About already has room for the header. Land beyond the last wave
+       so a direct jump from another work never exposes a strip of HUIFA. */
+    work-stage + .about-reveal #about {
+      scroll-margin-top: 0;
+    }
+
     html[data-stage-jump]::view-transition-old(root),
     html[data-stage-jump]::view-transition-new(root) {
       animation-duration: 280ms;

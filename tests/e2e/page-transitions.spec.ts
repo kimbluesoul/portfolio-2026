@@ -58,6 +58,8 @@ test('Home card morphs into its case hero and cleans up the shared name', async 
   await waitForTransitionEligibility(page);
 
   await page.locator('.site-header a[href="/#work"]').click();
+  await expect(page.locator('#work-88win')).not.toHaveAttribute('inert');
+  await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
   await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
   await expect(page.locator('html')).toHaveAttribute(
@@ -82,6 +84,8 @@ test('Back names only the matching Home card', async ({ page }) => {
   await page.goto('/');
   await waitForTransitionEligibility(page);
   await page.locator('.site-header a[href="/#work"]').click();
+  await expect(page.locator('#work-88win')).not.toHaveAttribute('inert');
+  await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
   await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
   await expectNoNamedMedia(page);

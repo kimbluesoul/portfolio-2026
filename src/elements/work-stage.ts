@@ -354,8 +354,9 @@ class WorkStage extends HTMLElement {
     if (snap || before < 0 || this.pos < 0)
       this.fan.renderDesktop(h, this.pose);
     const cover = scrollY - (this.works.length + HOLD) * this.step;
-    const covering = cover > 0 && cover < this.height;
-    const visible = cover < this.height;
+    // scrollY may round the fractional end of the pin to a whole pixel.
+    const visible = cover < this.height - 0.5;
+    const covering = cover > 0 && visible;
     const amplitude =
       Math.sin(Math.PI * f) * s * (26 + Math.min(80, 2600 * this.velocity));
     const edge = this.height * (1 - f) + 1.6 * amplitude * (1 - 2 * f);

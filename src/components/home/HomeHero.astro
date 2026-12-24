@@ -1203,11 +1203,13 @@ const first = cards[0]!;
       z-index: auto;
     }
 
-    .fan-cards {
+    .fan-cards,
+    .phone-hero::after {
       z-index: 3;
     }
 
-    .hero[data-ambient-paused] {
+    .hero[data-ambient-paused] work-fan,
+    .hero[data-ambient-paused] .home-ambient {
       visibility: hidden;
     }
   }

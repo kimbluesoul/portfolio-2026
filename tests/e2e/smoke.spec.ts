@@ -379,7 +379,14 @@ test('home header About jumps directly over the stage', async ({
         document.querySelectorAll<HTMLImageElement>(
           '.fan-card:not([data-fan-offstage]) img',
         ),
-        (img) => img.decode(),
+        // WebKit can switch picture sources during the initial layout.
+        async (img) => {
+          try {
+            await img.decode();
+          } catch {
+            await img.decode();
+          }
+        },
       ),
     );
   });
@@ -1080,7 +1087,10 @@ test('Save-Data prevents playback on entry', async ({ page }) => {
   const player = card.locator('loop-video');
   await page.goto('/#work-huifa');
   await expect(player).toBeInViewport();
-  await expect(player.locator('source')).not.toHaveAttribute('src', /.+/u);
+  await expect(player.locator('video source')).not.toHaveAttribute(
+    'src',
+    /.+/u,
+  );
   await expect(player).toHaveAttribute('data-state', 'idle');
   await expect(player.locator('video')).not.toHaveAttribute(
     'data-test-play-count',

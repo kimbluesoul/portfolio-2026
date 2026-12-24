@@ -35,22 +35,24 @@ const works = await Promise.all(
 <section id="work" aria-label="SELECTED WORK">
   {works.map(({ id, fan, nameZh, card, media, still, phone }) => (
     <article id={`work-${id}`} data-stage-tone={id} data-vt-slug={id}>
-      <a href={`/work/${id}/`} aria-label={`看作品：${fan.title} ${nameZh}`}>
-        <div class="panel">
-          <h2 class="fan-title" lang="en">
-            <span class="visually-hidden">{fan.title}</span>
-            <span aria-hidden="true">
-              {Array.from(fan.title, (letter) => (
-                <span class="letter">{letter}</span>
-              ))}
-            </span>
-          </h2>
-          <div class="description">
-            <b class="name">{nameZh}</b>
-            <p>{card.stageSummary}</p>
-          </div>
-          <b class="action">看作品</b>
+      <div class="panel">
+        <h2 class="fan-title" lang="en">
+          <span class="visually-hidden">{fan.title}</span>
+          <span aria-hidden="true">
+            {Array.from(fan.title, (letter) => (
+              <span class="letter">{letter}</span>
+            ))}
+          </span>
+        </h2>
+        <div class="description">
+          <b class="name">{nameZh}</b>
+          <p>{card.stageSummary}</p>
         </div>
+        <b class="action" aria-hidden="true">
+          看作品
+        </b>
+      </div>
+      <a href={`/work/${id}/`} aria-label={`看作品：${fan.title} ${nameZh}`}>
         <loop-video
           class="media"
           data-playback="stage"
@@ -102,10 +104,12 @@ const works = await Promise.all(
     background: var(--stage-bg);
     color: var(--stage-on);
     padding-block: 96px var(--space-10);
-    padding-inline: var(--space-6);
+    padding-inline: max(var(--space-6), (100% - 1000px) / 2);
     min-height: 100svh;
     display: grid;
-    align-items: center;
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
   }
 
   a {
@@ -114,12 +118,11 @@ const works = await Promise.all(
   }
 
   article > a {
-    width: min(100%, 1000px);
     min-width: 0;
-    justify-self: center;
+    grid-area: 2 / 1 / 5;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    container-type: inline-size;
+    grid-template-rows: subgrid;
+    position: relative;
   }
 
   .panel {
@@ -182,7 +185,6 @@ const works = await Promise.all(
   .media {
     position: relative;
     display: block;
-    grid-row: 2;
     margin-block: var(--space-8) var(--space-10);
     aspect-ratio: 1520/768;
     width: 100%;
@@ -211,6 +213,7 @@ const works = await Promise.all(
   }
 
   .description {
+    grid-area: 3 / 1;
     font-family: var(--font-family-body);
     font-size: 16px;
     font-weight: 400;
@@ -225,6 +228,7 @@ const works = await Promise.all(
   }
 
   .action {
+    grid-area: 4 / 1;
     justify-self: start;
     display: flex;
     align-items: center;
@@ -313,11 +317,6 @@ const works = await Promise.all(
         0 calc(4 * var(--s)) calc(14 * var(--s)) rgb(10 14 30 / 14%);
     }
 
-    article:not([inert]) :is(.media, .action),
-    nav {
-      pointer-events: auto;
-    }
-
     .description {
       position: absolute;
       left: var(--side);
@@ -331,7 +330,10 @@ const works = await Promise.all(
       margin-block-end: calc(14 * var(--s));
     }
 
-    .action {
+    /* The label is clipped with the panel. The same link as the media
+       covers its three full-width characters and inline padding. */
+    .action,
+    article > a::after {
       position: absolute;
       right: var(--side);
       bottom: var(--bottom);
@@ -340,11 +342,24 @@ const works = await Promise.all(
       height: max(44px, 60 * var(--s));
     }
 
+    article > a::after {
+      content: '';
+      width: calc(3em + 60 * var(--s));
+      z-index: 4;
+      border-radius: var(--radius-pill);
+    }
+
+    article:not([inert]) .media,
+    article:not([inert]) > a::after,
+    nav {
+      pointer-events: auto;
+    }
+
     :where(article > a):focus-visible {
       outline: none;
     }
 
-    a:focus-visible .action {
+    article > a:focus-visible::after {
       outline: var(--focus-ring-width) solid var(--stage-on);
       outline-offset: var(--space-1);
     }

@@ -52,6 +52,7 @@ for (const width of [390, 360, 1920]) {
 test.describe('desktop stage', () => {
   test.use({
     viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 1,
     reducedMotion: 'no-preference',
   });
   test('seven holds, one active link, sizes and colours', async ({ page }) => {
@@ -227,7 +228,11 @@ test.describe('desktop stage', () => {
     await expect(current).toHaveId('work-jhanyu');
     await page.reload();
     await expect(current).toHaveId('work-jhanyu');
-    await current.locator('.action').click();
+    const button = await current.locator('.action').boundingBox();
+    await page.mouse.click(
+      button!.x + button!.width / 2,
+      button!.y + button!.height / 2,
+    );
     await expect(page).toHaveURL('/work/jhanyu/');
     await expect(page.locator('.case-hero .case-eyebrow')).toHaveText(
       'CASE STUDY 06 · 企業網站',
@@ -239,6 +244,7 @@ test.describe('desktop stage', () => {
       page.locator('.next-project a[href="/work/huifa/"]'),
     ).toHaveCount(1);
     await page.locator('.case-hero .back-link').click();
+    await expect(current).toHaveCount(1);
     await expect(current).toHaveId('work-jhanyu');
     for (const [slug, n, next] of [
       ['amd', '05', 'jhanyu'],
@@ -251,6 +257,25 @@ test.describe('desktop stage', () => {
       await expect(
         page.locator('.next-project a[href="/work/' + next + '/"]'),
       ).toHaveCount(1);
+    }
+  });
+
+  test('About covers the final wave on direct jumps from every work', async ({
+    page,
+  }) => {
+    for (const id of slugs) {
+      await page.goto('/#work-' + id);
+      await expect(page.locator('#work article:not([inert])')).toHaveId(
+        'work-' + id,
+      );
+      await page.locator('.site-header a[href="/#about"]').click();
+      await expect(page.locator('#about-heading')).toBeInViewport();
+      await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+      await expect(page.locator('#work article:visible')).toHaveCount(0);
+      await expect(page.locator('.about-wave')).toBeHidden();
+      await expect(page.locator('.site-header')).not.toHaveAttribute(
+        'data-stage-tone',
+      );
     }
   });
 
