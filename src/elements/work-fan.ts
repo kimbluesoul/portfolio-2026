@@ -68,6 +68,8 @@ export class WorkFan extends HTMLElement {
   private hero: HTMLElement | null = null;
   private copy: HTMLElement | null = null;
   private live: HTMLElement | null = null;
+  private tiltX = 0;
+  private tiltY = 0;
   private observer?: IntersectionObserver;
   private position = 0;
   private index = 0;
@@ -164,6 +166,7 @@ export class WorkFan extends HTMLElement {
   private onLayout = () => {
     this.gesture = null;
     this.suppressClick = false;
+    this.tiltX = this.tiltY = 0;
     this.inert = false;
     this.observer?.disconnect();
     const headline = this.copy?.querySelector('h1');
@@ -186,7 +189,9 @@ export class WorkFan extends HTMLElement {
 
   // The stage supplies the exit for this frame. Keep the selected hero slot
   // intact so reversing the scroll returns to the visitor's selection.
-  renderDesktop(h = 0, pose?: StagePose) {
+  renderDesktop(h = 0, pose?: StagePose, tx = this.tiltX, ty = this.tiltY) {
+    this.tiltX = tx;
+    this.tiltY = ty;
     const unit = innerWidth / 1920;
     if (h && this.step) {
       cancelAnimationFrame(this.frame);
@@ -217,7 +222,13 @@ export class WorkFan extends HTMLElement {
       const y = mix(1, target?.y ?? 0, unit) - (CARD_HEIGHT * unit) / 2;
       const scale = 1 + ((target?.width ?? 0) / (CARD_WIDTH * unit) - 1) * h;
       const opacity = mix(3, 1);
-      card.style.transform = `translate(${x}px, ${y}px) rotate(${mix(2, target?.angle ?? 0)}deg) scale(${scale})`;
+      const near = clamp(1 - Math.abs(slot) / 0.6, 0, 1);
+      // Match the stage's perspective after the fan's scale is applied.
+      const tilt =
+        near && (tx || ty)
+          ? ` perspective(${1500 / scale}px) rotateX(${-7 * ty * near}deg) rotateY(${9 * tx * near}deg)`
+          : '';
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${mix(2, target?.angle ?? 0)}deg) scale(${scale})${tilt}`;
       card.style.opacity = String(opacity);
       const layer = String(Math.floor(slot + 3.5) + 1);
       if (card.style.zIndex !== layer) card.style.zIndex = layer;

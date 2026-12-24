@@ -101,6 +101,7 @@ class WorkStage extends HTMLElement {
     this.listeners = new AbortController();
     const { signal } = this.listeners;
     this.enabled.addEventListener('change', this.layout, { signal });
+    this.fine.addEventListener('change', this.layout, { signal });
     window.addEventListener('resize', this.layout, { signal });
     window.addEventListener(
       'load',
@@ -325,7 +326,12 @@ class WorkStage extends HTMLElement {
   };
 
   private pointer = (event: PointerEvent) => {
-    if (!this.enabled.matches || !this.fine.matches || this.pos < 0) return;
+    if (
+      !this.enabled.matches ||
+      !this.fine.matches ||
+      event.pointerType === 'touch'
+    )
+      return;
     this.mx = 2 * clamp(event.clientX / this.width) - 1;
     this.my = 2 * clamp(event.clientY / this.height) - 1;
     this.queue();
@@ -404,7 +410,7 @@ class WorkStage extends HTMLElement {
       this.fanStill.srcset = first.srcset;
     }
     if (snap || before < 0 || this.pos < 0)
-      this.fan.renderDesktop(h, this.pose);
+      this.fan.renderDesktop(h, this.pose, this.tx, this.ty);
     const cover = scrollY - (this.works.length + HOLD) * this.step;
     // scrollY may round the fractional end of the pin to a whole pixel.
     const visible = cover < this.height - 0.5;

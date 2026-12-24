@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const poses = [
   [1330, 630, 0, 1],
@@ -24,6 +24,17 @@ async function fan(page: Page) {
       ];
     }),
   );
+}
+
+async function tilt(card: Locator) {
+  return card.evaluate((element) => {
+    const matrix = new DOMMatrix(getComputedStyle(element).transform);
+    const degrees = 180 / Math.PI;
+    return {
+      x: Math.atan2(matrix.m23, Math.hypot(matrix.m13, matrix.m33)) * degrees,
+      y: Math.atan2(-matrix.m13, matrix.m33) * degrees,
+    };
+  });
 }
 
 async function scroll(page: Page, top: number) {
@@ -166,6 +177,7 @@ test.describe('desktop work fan', () => {
     const next = page.getByRole('button', { name: '下一件作品' });
     const prev = page.getByRole('button', { name: '上一件作品' });
     const settled = async (index: number) => {
+      await page.mouse.move(960, 540);
       await expect(page.locator('work-fan')).toHaveAttribute(
         'data-index',
         String(index),
@@ -174,6 +186,7 @@ test.describe('desktop work fan', () => {
         'data-moving',
         '',
       );
+      await expect(cards.nth(index)).toHaveCSS('transform', /^matrix\(/);
       near((await fan(page))[index]!, poses[0]);
       await expect(caption).toHaveText(
         (await cards.nth(index).getAttribute('data-title'))!,
@@ -201,6 +214,102 @@ test.describe('desktop work fan', () => {
     const href = await cards.last().getAttribute('href');
     await page.mouse.click(1330, 540);
     await expect(page).toHaveURL(new URL(href!, page.url()).href);
+  });
+
+  test('only the centre card follows the window pointer and carries tilt through a step', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const cards = page.locator('[data-fan-card]');
+    const first = cards.first();
+    const stationary = () =>
+      page
+        .locator(
+          '[data-fan-card]:not(:first-child), .phone-copy, .desktop-caption, [data-fan-step]',
+        )
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const { transform, opacity } = getComputedStyle(element);
+            return {
+              box: element.getBoundingClientRect().toJSON(),
+              transform,
+              opacity,
+            };
+          }),
+        );
+    const start = await stationary();
+    for (const [edge, x, expected] of [
+      ['left', 0, -9],
+      ['right', 1919, 8.99],
+    ] as const) {
+      await page.mouse.move(x, 0);
+      await expect
+        .poll(async () => (await tilt(first)).y)
+        .toBeCloseTo(expected, 2);
+      const angle = await tilt(first);
+      expect(angle.x).toBeCloseTo(7, 1);
+      expect(await stationary()).toEqual(start);
+      console.info(
+        `home-dfan ${edge} edge tilt (degrees)`,
+        JSON.stringify(angle),
+      );
+    }
+    await first.press('ArrowRight');
+    await expect(page.locator('work-fan')).toHaveAttribute('data-index', '1');
+    await expect(page.locator('work-fan')).not.toHaveAttribute(
+      'data-moving',
+      '',
+    );
+    await expect(page.locator('.desktop-caption')).toHaveText(
+      (await cards.nth(1).getAttribute('data-title'))!,
+    );
+    const duro = await tilt(cards.nth(1));
+    expect(duro.x).toBeCloseTo(7, 1);
+    expect(duro.y).toBeCloseTo(9, 1);
+    const previous = await tilt(first);
+    expect(previous.x).toBe(0);
+    expect(Math.abs(previous.y)).toBe(0);
+  });
+
+  test('the tilted 88Win card matches the stage at the handover', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const hero = page.locator('.phone-hero');
+    const fanCard = page.locator('[data-fan-card]').first();
+    const stageCard = page.locator('#work-88win .media');
+    const edges = (card: Locator) =>
+      card.evaluate((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        return [left, top, right, bottom];
+      });
+    await page.mouse.move(1890, 60);
+    await expect.poll(async () => (await tilt(fanCard)).y).toBeCloseTo(8.72, 1);
+    await scroll(page, Math.floor(1080 * 1.15 * 0.94));
+    await expect
+      .poll(() =>
+        hero.evaluate((element) =>
+          Number(
+            (element as HTMLElement).style.getPropertyValue('--hero-opacity'),
+          ),
+        ),
+      )
+      .toBeLessThan(0.000001);
+    await expect(fanCard).toBeVisible();
+    await expect(stageCard).toBeHidden();
+    const before = await edges(fanCard);
+    await scroll(page, Math.ceil(1080 * 1.15) + 1);
+    await expect(fanCard).toBeHidden();
+    await expect(stageCard).toBeVisible();
+    const after = await edges(stageCard);
+    const differences = before.map((edge, i) => Math.abs(edge - after[i]!));
+    for (const difference of differences)
+      expect(difference).toBeLessThanOrEqual(2);
+    console.info(
+      'home-dfan tilted handover (left/top/right/bottom CSS px)',
+      JSON.stringify(differences),
+    );
   });
 
   test('one horizontal gesture, reversible handover and site-ordered cells', async ({
@@ -303,6 +412,11 @@ test.describe('desktop work fan', () => {
         poses.forEach((pose, i) => near(start[i]!, pose));
         const next = page.getByRole('button', { name: '下一件作品' });
         if (javaScriptEnabled) {
+          await page.mouse.move(1919, 0);
+          await scroll(page, 0);
+          expect(await fan(page)).toEqual(start);
+          for (const card of await cards.all())
+            await expect(card).toHaveCSS('transform', /^matrix\(/);
           await next.click();
           near((await fan(page))[1]!, poses[0]);
           await expect(page.locator('.desktop-caption')).toHaveText(
