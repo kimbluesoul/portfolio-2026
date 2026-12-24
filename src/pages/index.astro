@@ -187,8 +187,8 @@ const structuredData = createHomeStructuredData({
       scroll-behavior: auto;
     }
 
-    html:has(#about:target) .site-header:not([data-stage-tone]),
-    html:has(#about:target) .site-header:not([data-stage-tone]) .brand {
+    .site-header[data-about],
+    .site-header[data-about] .brand {
       transition: none;
     }
   }

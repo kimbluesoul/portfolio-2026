@@ -67,6 +67,7 @@ test.describe('desktop work fan', () => {
   for (const [width, height] of [
     [1920, 1080],
     [1280, 800],
+    [1180, 820],
     [1024, 768],
   ] as const) {
     test(`initial pose, navigation and image selection at ${width}`, async ({

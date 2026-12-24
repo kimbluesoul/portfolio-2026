@@ -23,7 +23,24 @@ for (const [width, height, reducedMotion] of [
     await page.goto('/#work-huifa');
     const header = page.locator('.site-header');
     await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
-    await header.locator('a[href="/#about"]').click();
+    const aboutLink = header.locator('a[href="/#about"]');
+    if (width >= 640) {
+      await aboutLink.evaluate((link) => {
+        link.addEventListener(
+          'click',
+          () =>
+            requestAnimationFrame(() => {
+              const header = document.querySelector('.site-header')!;
+              document.documentElement.dataset.aboutFirstFrame = String(
+                !header.hasAttribute('data-stage-tone') &&
+                  getComputedStyle(header).transitionDuration === '0s',
+              );
+            }),
+          { once: true },
+        );
+      });
+    }
+    await aboutLink.click();
     await expect(page.locator('#about-heading')).toBeInViewport();
     await expect(header).not.toHaveAttribute('data-stage-tone');
     const eyebrow = page.locator('#about .eyebrow').first();
@@ -39,6 +56,10 @@ for (const [width, height, reducedMotion] of [
       )
       .toBeGreaterThanOrEqual(24);
     if (width >= 640) {
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-about-first-frame',
+        'true',
+      );
       await expect
         .poll(() =>
           page.evaluate(() => {
@@ -235,7 +256,9 @@ test.describe('portrait tablet blocks', () => {
         if (section === 'about')
           await header.locator('a[href="/#about"]').click();
         if (section === 'contact')
-          await header.locator('a[href="/#contact"]').click();
+          await header
+            .getByRole('link', { name: 'Contact', exact: true })
+            .click();
 
         const assertSection = async (pinned: boolean) => {
           if (section === 'hero') {
@@ -271,6 +294,15 @@ test.describe('portrait tablet blocks', () => {
             await expect(header).not.toHaveAttribute('data-stage-tone');
           } else {
             await expect(page.locator('.back-to-top')).toBeInViewport();
+            await expect
+              .poll(() =>
+                page.evaluate(
+                  () =>
+                    document.documentElement.scrollHeight -
+                    (scrollY + innerHeight),
+                ),
+              )
+              .toBeLessThanOrEqual(2);
             await expect(header).not.toHaveAttribute('data-stage-tone');
           }
         };
@@ -304,7 +336,7 @@ test.describe('portrait tablet blocks', () => {
     const video = first.locator('video');
     await expect(video.locator('source')).toHaveAttribute('src', /88win/);
     await expect(video).toHaveJSProperty('loop', false);
-    await header.locator('a[href="/#contact"]').click();
+    await header.getByRole('link', { name: 'Contact', exact: true }).click();
     await expect(page.locator('.back-to-top')).toBeInViewport();
     await page.locator('.back-to-top').click();
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);

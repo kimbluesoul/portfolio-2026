@@ -176,12 +176,22 @@ class WorkStage extends HTMLElement {
         ? 'about'
         : '');
     this.rememberFooter();
+    this.header.toggleAttribute(
+      'data-about',
+      this.portrait.matches && this.section === 'about',
+    );
   }
 
   private rememberFooter() {
     if (this.section !== 'about') return;
     const { top, bottom } = this.footer.getBoundingClientRect();
-    if (bottom <= innerHeight + 1 && top < innerHeight)
+    // A tall viewport can reach the scroll limit at the About anchor.
+    // In that case About remains the destination even with the footer in view.
+    if (
+      bottom <= innerHeight + 1 &&
+      top < innerHeight &&
+      (location.hash !== '#about' || top < innerHeight / 2)
+    )
       this.section = 'contact';
   }
 
@@ -228,7 +238,8 @@ class WorkStage extends HTMLElement {
 
   private place(top: number) {
     window.scrollTo({ top, behavior: 'instant' });
-    this.draw(performance.now(), true);
+    if (this.enabled.matches) this.draw(performance.now(), true);
+    else this.blocks();
   }
 
   private cancel = () => {
@@ -237,7 +248,7 @@ class WorkStage extends HTMLElement {
 
   private handleClick = (event: MouseEvent) => {
     if (
-      !this.enabled.matches ||
+      (!this.enabled.matches && !this.portrait.matches) ||
       event.defaultPrevented ||
       event.button ||
       event.metaKey ||
@@ -255,6 +266,16 @@ class WorkStage extends HTMLElement {
     )
       return;
     const hash = anchor.hash;
+    if (!this.enabled.matches) {
+      if (hash !== '#about') return;
+      event.preventDefault();
+      if (location.hash !== hash) history.pushState(null, '', hash);
+      this.place(this.sectionTop('about'));
+      this.header.dataset.scrolled = '';
+      this.aboutSection.tabIndex = -1;
+      this.aboutSection.focus({ preventScroll: true });
+      return;
+    }
     const k = this.destination(hash);
     const top = !hash || hash === '#top' || hash === '#main-content';
     const section = document.getElementById(hash.slice(1));
@@ -332,6 +353,7 @@ class WorkStage extends HTMLElement {
     this.unit = Math.min(innerWidth / 1920, this.height / 1000);
     this.tx = this.ty = this.mx = this.my = 0;
     if (pinned) {
+      this.header.removeAttribute('data-about');
       const width = getComputedStyle(this.works[0]!.card).width;
       this.cardWidth = parseFloat(width);
       for (const { still } of this.works) still.sizes = width;
@@ -371,12 +393,8 @@ class WorkStage extends HTMLElement {
       this.index.inert = false;
       delete this.index.dataset.stageTone;
       this.about.style.clipPath = '';
-      if (switching)
-        window.scrollTo({
-          top: section ? this.sectionTop(section) : 0,
-          behavior: 'instant',
-        });
-      this.blocks();
+      if (switching) this.place(section ? this.sectionTop(section) : 0);
+      else this.blocks();
     }
   };
 
