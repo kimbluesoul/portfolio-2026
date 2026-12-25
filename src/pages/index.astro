@@ -111,7 +111,7 @@ const structuredData = createHomeStructuredData({
        padding, final margin and three rows (at least 260px in total). */
     @media (orientation: landscape) and (prefers-reduced-motion: reduce) {
       .about-reveal {
-        min-height: calc(100svh - 16.25rem);
+        min-height: calc(var(--stage-paint-height) - 16.25rem);
         align-content: end;
       }
     }
@@ -122,7 +122,7 @@ const structuredData = createHomeStructuredData({
       --about-inset: var(--space-12);
 
       display: block;
-      min-height: calc(100svh - 16.25rem);
+      min-height: calc(var(--stage-paint-height) - 16.25rem);
       padding-block-start: var(--about-inset);
       background: var(--color-bg-surface);
     }
@@ -131,7 +131,7 @@ const structuredData = createHomeStructuredData({
   @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     work-stage {
       --nav-height: calc(var(--header-height) + 2 * var(--header-border-width));
-      --s: min(100vw / 1920, 100svh / 1000);
+      --s: min(100vw / 1920, var(--stage-layout-height) / 1000);
 
       margin-block-start: calc(-1 * var(--nav-height));
       height: var(--stage-height);
@@ -147,14 +147,14 @@ const structuredData = createHomeStructuredData({
       position: sticky;
       top: 0;
       padding-block-start: var(--nav-height);
-      height: 100svh;
+      height: var(--stage-paint-height);
       overflow: clip;
     }
 
     .about-reveal {
       display: block;
       position: relative;
-      margin-block-start: -100svh;
+      margin-block-start: calc(-1 * var(--stage-paint-height));
       flex: 1 0 auto;
       background: var(--color-bg-surface);
     }
@@ -176,6 +176,11 @@ const structuredData = createHomeStructuredData({
 </style>
 
 <style is:global>
+  html:has(work-stage) {
+    --stage-layout-height: 100svh;
+    --stage-paint-height: 100lvh;
+  }
+
   /* Land on the wrapper's top edge so the header clears the last work. */
   work-stage + .about-reveal #about {
     scroll-margin-top: var(--about-inset, 0);
@@ -212,10 +217,12 @@ const structuredData = createHomeStructuredData({
       visibility: hidden;
     }
 
-    /* The pin ends a screen after About starts. Give any spare height
+    /* The pin ends a paint height after About starts. Give any spare height
        above the footer to the bottom of About. */
     body:has(work-stage) {
-      --stage-height: calc(7.34 * 115svh + 200svh);
+      --stage-height: calc(
+        7.34 * 1.15 * var(--stage-layout-height) + 2 * var(--stage-paint-height)
+      );
 
       display: flex;
       flex-direction: column;

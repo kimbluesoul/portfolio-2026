@@ -324,7 +324,10 @@ const works = await Promise.all(
   @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     #work {
       --side: calc(96 * var(--s));
-      --bottom: calc(84 * var(--s));
+      --bottom: calc(
+        var(--stage-paint-height) - var(--stage-layout-height) + 84 * var(--s)
+      );
+      --card-centre: calc(0.585 * var(--stage-layout-height));
 
       /* Reserve the pill, 8px of air and the full pointer lift. From the
          card centre to the highest ink: half a card + 0.61em at 470/1000. */
@@ -333,10 +336,11 @@ const works = await Promise.all(
       );
       --card-width: min(
         1000 * var(--s),
-        (58.5svh - var(--clearance)) / (384 / 1520 + 0.61 * 0.47)
+        (var(--card-centre) - var(--clearance)) / (384 / 1520 + 0.61 * 0.47)
       );
-      --card-top: calc(58.5svh - var(--card-width) * 384 / 1520);
+      --card-top: calc(var(--card-centre) - var(--card-width) * 384 / 1520);
 
+      height: var(--stage-layout-height);
       pointer-events: none;
     }
 
@@ -353,6 +357,7 @@ const works = await Promise.all(
     }
 
     article {
+      height: var(--stage-paint-height);
       background: transparent;
       visibility: hidden;
     }
@@ -370,7 +375,7 @@ const works = await Promise.all(
       --size: min(
         (100vw - 160 * var(--s)) / var(--advance),
         0.47 * var(--card-width),
-        46svh
+        0.46 * var(--stage-layout-height)
       );
 
       position: absolute;
@@ -444,7 +449,7 @@ const works = await Promise.all(
     nav {
       position: absolute;
       display: grid;
-      top: 62svh;
+      top: calc(0.62 * var(--stage-layout-height));
       right: var(--side);
       z-index: 5;
       transform: translateY(-50%);

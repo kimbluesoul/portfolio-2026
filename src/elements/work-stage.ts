@@ -56,6 +56,7 @@ class WorkStage extends HTMLElement {
     'source[media="(width >= 48rem) and (orientation: landscape)"][type="image/avif"]',
   )!;
   private pin = this.querySelector<HTMLElement>('.pin')!;
+  private work = this.querySelector<HTMLElement>('#work')!;
   private about = this.querySelector<HTMLElement>('.about-wave')!;
   private index = this.querySelector('nav')!;
   private works = [...this.querySelectorAll('article')].map((article) => ({
@@ -93,7 +94,8 @@ class WorkStage extends HTMLElement {
   private last = 0;
   private pos = -1;
   private velocity = 0;
-  private height = 0;
+  private layoutHeight = 0;
+  private paintHeight = 0;
   private width = 0;
   private unit = 0;
   private cardWidth = 0;
@@ -109,7 +111,7 @@ class WorkStage extends HTMLElement {
     this.enabled.addEventListener('change', this.layout, { signal });
     this.portrait.addEventListener('change', this.layout, { signal });
     this.fine.addEventListener('change', this.layout, { signal });
-    window.addEventListener('resize', this.layout, { signal });
+    window.addEventListener('resize', this.resize, { signal });
     window.addEventListener(
       'load',
       () => {
@@ -330,6 +332,19 @@ class WorkStage extends HTMLElement {
     this.works[0]!.link.focus({ preventScroll: true });
   };
 
+  private resize = () => {
+    // Safari can resize the visible viewport without changing stage geometry.
+    if (
+      this.wasPinned &&
+      this.enabled.matches &&
+      this.pin.clientWidth === this.width &&
+      this.pin.getBoundingClientRect().height === this.paintHeight &&
+      this.work.getBoundingClientRect().height === this.layoutHeight
+    )
+      return;
+    this.layout();
+  };
+
   private layout = () => {
     this.cancel();
     const logo = this.header
@@ -354,10 +369,11 @@ class WorkStage extends HTMLElement {
       history.replaceState(state, '');
     }
 
-    const previousHeight = this.height;
-    this.height = this.pin.getBoundingClientRect().height;
+    const previousHeight = this.layoutHeight;
+    this.layoutHeight = this.work.getBoundingClientRect().height;
+    this.paintHeight = this.pin.getBoundingClientRect().height;
     this.width = this.pin.clientWidth;
-    this.unit = Math.min(innerWidth / 1920, this.height / 1000);
+    this.unit = Math.min(innerWidth / 1920, this.layoutHeight / 1000);
     this.tx = this.ty = this.mx = this.my = 0;
     if (pinned) {
       this.header.removeAttribute('data-about');
@@ -377,7 +393,7 @@ class WorkStage extends HTMLElement {
         );
       } else if (!previousHeight) this.restore();
       else if (
-        previousHeight !== this.height &&
+        previousHeight !== this.layoutHeight &&
         this.progress > 0.04 &&
         this.progress <= this.works.length + HOLD
       )
@@ -413,7 +429,7 @@ class WorkStage extends HTMLElement {
     )
       return;
     this.mx = 2 * clamp(event.clientX / this.width) - 1;
-    this.my = 2 * clamp(event.clientY / this.height) - 1;
+    this.my = 2 * clamp(event.clientY / this.layoutHeight) - 1;
     this.queue();
   };
 
@@ -441,10 +457,10 @@ class WorkStage extends HTMLElement {
   private pose = (d: number) => {
     const width = this.cardWidth;
     const half = (width * 384) / 1520;
-    const centre = this.height * 0.585;
+    const centre = this.layoutHeight * 0.585;
     const gap =
       d > 0
-        ? half + this.height / 2 + 120 * this.unit
+        ? half + this.layoutHeight / 2 + 120 * this.unit
         : centre + half + 0.16 * width;
     return {
       x: this.width / 2 + (d > 0 ? -24 : 26) * this.unit * Math.abs(d),
@@ -455,7 +471,7 @@ class WorkStage extends HTMLElement {
   };
 
   private get step() {
-    return 1.15 * this.height;
+    return 1.15 * this.layoutHeight;
   }
 
   private draw(now: number, snap = false) {
@@ -498,18 +514,18 @@ class WorkStage extends HTMLElement {
       this.fan.renderDesktop(h, this.pose, this.tx, this.ty);
     const cover = scrollY - (this.works.length + HOLD) * this.step;
     // scrollY may round the fractional end of the pin to a whole pixel.
-    const visible = cover < this.height - 0.5;
+    const visible = cover < this.paintHeight - 0.5;
     const covering = cover > 0 && visible;
     const amplitude =
       Math.sin(Math.PI * f) * s * (26 + Math.min(80, 2600 * this.velocity));
-    const edge = this.height * (1 - f) + 1.6 * amplitude * (1 - 2 * f);
+    const edge = this.paintHeight * (1 - f) + 1.6 * amplitude * (1 - 2 * f);
     const time = now / 1000;
     this.about.style.visibility = covering ? 'visible' : '';
     const aboutWave = covering
       ? wave(
           this.width,
-          this.height,
-          this.height - cover - 1.6 * 26 * s,
+          this.paintHeight,
+          this.paintHeight - cover - 1.6 * 26 * s,
           26 * s,
           time,
           this.logoX,
@@ -517,7 +533,7 @@ class WorkStage extends HTMLElement {
       : null;
     this.about.style.clipPath = aboutWave?.path ?? '';
     const incomingWave = f
-      ? wave(this.width, this.height, edge, amplitude, time, this.logoX)
+      ? wave(this.width, this.paintHeight, edge, amplitude, time, this.logoX)
       : null;
     const behind = incomingWave && incomingWave.logo <= this.logoY ? i + 1 : i;
     this.tone(
@@ -574,7 +590,7 @@ class WorkStage extends HTMLElement {
         });
         card.style.visibility = this.pos < 0 ? 'hidden' : '';
         const pose = this.pose(d);
-        card.style.transform = `translate(${pose.x - this.width / 2}px,${pose.y - this.height * 0.585}px) rotate(${pose.angle}deg) perspective(1500px) rotateX(${-7 * this.ty * near}deg) rotateY(${9 * this.tx * near}deg)`;
+        card.style.transform = `translate(${pose.x - this.width / 2}px,${pose.y - this.layoutHeight * 0.585}px) rotate(${pose.angle}deg) perspective(1500px) rotateX(${-7 * this.ty * near}deg) rotateY(${9 * this.tx * near}deg)`;
       },
     );
     if (

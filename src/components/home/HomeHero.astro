@@ -1378,8 +1378,24 @@ const first = cards[0]!;
 
   @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .phone-hero {
-      height: 100svh;
+      height: var(--stage-paint-height);
       z-index: auto;
+    }
+
+    .home-ambient {
+      --paint-extra: calc(
+        var(--stage-paint-height) - var(--stage-layout-height)
+      );
+
+      inset-block-end: calc(-1 * (var(--space-2) + var(--paint-extra)));
+    }
+
+    .ambient-wash {
+      inset-block-end: var(--paint-extra);
+    }
+
+    .ambient-hero-box {
+      inset-block-end: calc(var(--space-2) + var(--paint-extra));
     }
 
     .fan-cards,

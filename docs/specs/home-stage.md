@@ -51,29 +51,31 @@ Link label: 「看作品」, accessible name 「看作品：<fan.title> <nameZh>
 Background = `--tone-<slug>-fill`, all text on it = `--tone-<slug>-on` (both exist in `tokens.css`). The button is inverted: background `on`, text `fill`. Map them once per work in `work-tones.css` under a `data-stage-tone` attribute as `--stage-bg` / `--stage-on`. No new hex value.
 
 ## Stage geometry (48rem and up)
-Units: `s = min(viewport width / 1920, viewport height / 1000)` in px; `vw`, `vh` = viewport width and height. The column 「at 1920 × 1080」 is what to measure (there `s` = 1).
+`--stage-layout-height` is `100svh`. Use this layout height for `vh` in the geometry below, including `s = min(viewport width / 1920, layout height / 1000)`. `vw` is the viewport width. `--stage-paint-height` is `100lvh`. Use it for the pin, its clip and the panel backgrounds. The column 「at 1920 × 1080」 is what to measure (there `s` = 1).
 
 | Element | Rule | At 1920 × 1080 |
 |---|---|---|
-| Stage | Pinned, 100vw × 100svh, clipped | 1920 × 1080 |
+| Stage | Pinned, 100vw × paint height, clipped | 1920 × 1080 |
 | Name | Instrument Sans 700, line-height 1, letter-spacing −0.045em, centred. Font size = the smallest of: the size at which the name is `vw − 160 s` wide, `470 s`, `0.46 vh`. Text box top = card top − `0.74` × font size | 470 px, top 31.4 (FITZONE 442.2 px, top 52.0) |
 | Card | `1000 s` × `505.3 s` (1520 : 768), centre x `0.5 vw`, centre y `0.585 vh`, radius `20 s`, in front of the name (it covers the name's lower edge) | left 460, top 379.2, 1000 × 505.3 |
 | Card shadow | `0 36s 80s −16s rgb(10 14 30 / 42%)`, `0 4s 14s rgb(10 14 30 / 14%)` | |
 | Chinese name | 700, `max(18px, 28 s)`, line-height 1.35; left edge `96 s` from the screen's left edge, column `340 s` wide | 28 px, left 96 |
-| Short text | 400, `max(14px, 19 s)`, line-height 1.75, `14 s` below the Chinese name; its bottom edge is `84 s` above the screen's bottom edge | 19 px, bottom at y 996 |
-| Button 「看作品」 | 700, `max(15px, 20 s)`; height `max(44px, 60 s)`, side padding `30 s`, fully round; right edge `96 s` from the screen's right edge, bottom edge `84 s` above the screen's bottom edge | 120 × 60, right edge x 1824, bottom y 996 |
+| Short text | 400, `max(14px, 19 s)`, line-height 1.75, `14 s` below the Chinese name; its bottom edge is `84 s` above the layout bottom | 19 px, bottom at y 996 |
+| Button 「看作品」 | 700, `max(15px, 20 s)`; height `max(44px, 60 s)`, side padding `30 s`, fully round; right edge `96 s` from the screen's right edge, bottom edge `84 s` above the layout bottom | 120 × 60, right edge x 1824, bottom y 996 |
 | Index | The seven names in capitals, right-aligned, right edge `96 s` from the screen's right edge, vertical centre at `0.62 vh`; row height `max(28px, 40 s)`. Current work 700, `max(15px, 24 s)`; others 600, `max(13px, 18 s)`, opacity **0.88** (the prototype's 0.5 fails contrast; 0.88 is the lowest value that passes on every colour) | 280 high, y 529.6–809.6 |
 
 Below 1280 px wide or 700 px high, nothing in this table may overlap the header or another text; if it does, reduce the card first and say so in the PR.
 
+On the pinned landscape hero, the fan clip uses the paint height and the ambient clip and fade extend by the difference between the two heights. The fan and ambient elements keep their positions. On tablets, the normal-flow About minimum height uses the paint height so its wrapper can reach the top even with the toolbar collapsed.
+
 ## Stage motion
-All scroll distances use `step = 1.15 × 100svh`. `pos` is the one source of state: −1 = hero, 0 = 88Win … 6 = HUIFA.
+Work scroll distances use `step = 1.15 × layout height`. Card and fan stage poses also use the layout height. `pos` is the one source of state: −1 = hero, 0 = 88Win … 6 = HUIFA. Collapsing the toolbar preserves the layout height and the current scroll position.
 
 | Part | Rule |
 |---|---|
 | Scroll → target | `raw = clamp(scrollY / step − 1, −1, 6)`. With `i = floor(raw)`, `f = raw − i`, hold `H` = 0.34 (0.04 when `i` = −1): target = `i + ease(clamp((f − H) / (1 − H), 0, 1))`, `ease` = in-out cubic. So each work stands still for 34 % of a step |
 | Smoothing | `pos` follows the target: `pos += (target − pos) × (1 − 0.84^(dt / 16.67))`, `dt` in ms (the prototype's 0.16 per frame at 60 Hz, the same speed on a 120 Hz screen). It snaps when the difference is below 0.0004 and the frame loop stops |
-| Colour | Panel `i + 1` lies over panel `i` and is clipped by a wave. With `f` = the fractional part of `pos`: edge height `y = mix(100vh + 1.6 A, −1.6 A, f)` |
+| Colour | Panel `i + 1` lies over panel `i` and is clipped by a wave whose path and travel use the paint height. With `f` = the fractional part of `pos`: edge height `y = mix(paint height + 1.6 A, −1.6 A, f)` |
 | Wave | 13 points across the width, `y(k) = y + A × (sin(0.75 k + 1.7 t) + 0.5 sin(1.35 k − 1.1 t))`, `t` in seconds, joined by smooth cubic curves (`wave()` in the source). `A = sin(π f) × (26 s + min(80 s, 2600 s × v))`, `v` = smoothed change of `pos` per 16.67 ms: a faster scroll makes a higher wave |
 | Text | Stays in place; the wave uncovers it. The incoming name's letters rise `170 s` → 0 one after another: letter `j` uses `ease(clamp((f − 0.25 − 0.035 j) / 0.5, 0, 1))`. The outgoing name moves up `90 s × f` |
 | Cards | With `d` = work index − `pos`: rotation `−13° × d`; centre x = `0.5 vw + (−24 s when d > 0, +26 s when d < 0) × abs(d)`; centre y = `0.585 vh + d × g`, `g` = half card height + `0.5 vh` + `120 s` for `d > 0`, and `0.585 vh` + half card height + `0.16` × card width for `d < 0`. A later card is in front. When a work stands still no other card is visible |
@@ -81,7 +83,7 @@ All scroll distances use `step = 1.15 × 100svh`. `pos` is the one source of sta
 | Pointer (hover-capable, fine pointer only) | The centre card tilts up to 9° sideways and 7° up / down (perspective 1500 px) and the name shifts up to 10 px / 6 px the other way; both follow the pointer with 0.08 per 60 Hz frame. Never while `abs(d) > 0.6`. **Hero too (PO 2026-12-24):** the fan's centre card, whichever work it is, tilts by the same rule from scroll 0 and through the change into 88Win, without a jump at the hand-over. The pointer's place in the whole window counts, not only over the card. The other fan cards, the hero text and the caption do not move. Touch input never tilts |
 | HUIFA → About | After HUIFA's hold the stage stays pinned while **today's About section** scrolls up over it at normal scroll speed. About's top edge is the same wave (`A` = `26 s`, white like About: `--color-bg-surface`), so the light colour returns like every other colour did. Then the page scrolls normally to the footer. No blank screen in between |
 
-Length: the pinned part lasts `7 × step + 0.34 × step`, then one more screen height while About covers it.
+About starts after `7 × step + 0.34 × step`. The pin stays fixed for one more paint height while About's wave covers it. The stage wrapper is `7.34 × step + 2 × paint height` tall, with About overlapping it by one paint height.
 
 ### Jumps
 Full-screen colours must never flash past. **Any jump that would cross more than one work** (header Work / About / Contact, BACK TO TOP, index items, Home links with a `#`) does not scroll smoothly: it switches to the target at once with a 280 ms crossfade (`document.startViewTransition` where it exists, else instantly). An index item next to the current work scrolls there in 800 ms. This replaces smooth anchor scrolling on Home at 48rem and up only.
