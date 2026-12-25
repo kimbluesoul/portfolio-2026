@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水退下去原型</title>
+<meta name="claude:search" content="Motion prototype of a page transition for a designer portfolio. Clicking a work drains its full-screen colour downwards with a wavy edge and uncovers the case page while the picture flies to its place; going back makes the water rise. Sliders tune time, wave height, ripple speed and text carry, with presets, slow motion and a scrubber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--s:1px;--u:1px;--sans:'Instrument Sans','Noto Sans TC','Microsoft JhengHei',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#f3f3f3;color:#1c2333;font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h2,h3,p{margin:0}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#view{position:fixed;inset:0;overflow:clip}
+#page{position:absolute;inset:0;width:100%;border:0;padding:0;background:#f3f3f3;cursor:pointer}
+#page img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+#film,#water{position:absolute;inset:0;background:var(--c);color:var(--on);will-change:clip-path}
+#film{opacity:.32;pointer-events:none}
+#ink{position:absolute;inset:0;will-change:transform}
+#card{position:absolute;left:0;top:0;padding:0;border:0;background:none;overflow:hidden;will-change:transform,width,height}
+#card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+#card img+img{object-position:center}
+#shade{position:absolute;left:0;top:0;pointer-events:none;box-shadow:0 calc(36*var(--s)) calc(80*var(--s)) calc(-16*var(--s)) rgb(10 14 30/42%),0 calc(4*var(--s)) calc(14*var(--s)) rgb(10 14 30/14%)}
+.logo{position:absolute;overflow:visible}
+.nav{position:absolute;display:flex;align-items:center;background:#fff;color:#1c2333;border-radius:99px;white-space:nowrap}
+.nav span{display:grid;place-items:center;height:100%;border-radius:99px}
+.nav span:first-child{background:#e6e6e6}
+#ink h2{position:absolute;font-weight:700;line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.copy{position:absolute}
+.copy h3{font-weight:700;line-height:1.35}
+.copy p{line-height:1.75}
+.go{border:0;border-radius:99px;background:var(--on);color:var(--c);font-weight:700;white-space:nowrap}
+.idx{position:absolute;display:grid;justify-items:end;transform:translateY(-50%)}
+.idx button{padding:0;border:0;background:none;color:inherit;font-weight:600;line-height:1;opacity:.88}
+.idx .on{font-weight:700;opacity:1}
+
+/* 控制面板 */
+#dock{position:fixed;z-index:9;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:99px;background:#111;box-shadow:0 8px 24px rgb(20 23 36/28%)}
+#dock button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:none;color:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+#dock #play{background:#fff;color:#111}
+#panel{position:fixed;z-index:8;right:14px;bottom:82px;width:min(348px,calc(100vw - 28px));max-height:calc(100% - 98px);overflow:auto;padding:20px;border-radius:20px;background:#111;color:#fff;box-shadow:0 12px 40px rgb(20 23 36/34%);font-size:14px}
+#panel[hidden]{display:none}
+#panel h1{margin:0 0 14px;font-size:17px;line-height:1.4}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:#2a2a2d}
+.seg button{min-height:44px;padding:0 4px;border:0;border-radius:10px;background:none;color:#fff;font-size:14px;font-weight:600}
+.seg [aria-pressed=true]{background:#fff;color:#111}
+.row{display:grid;grid-template-columns:1fr auto;margin-top:16px}
+.row output{font-variant-numeric:tabular-nums;font-weight:600}
+.row input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:#fff}
+.lab{margin:18px 0 6px}
+select{width:100%;height:44px;padding:0 12px;border:0;border-radius:12px;background:#2a2a2d;color:#fff;font:600 16px var(--sans)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}
+.chk input{width:20px;height:20px;accent-color:#fff}
+#copy{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:99px;background:#fff;color:#111;font-size:15px;font-weight:700}
+#nums{width:100%;height:120px;margin-top:10px;padding:10px;border:0;border-radius:12px;background:#2a2a2d;color:#fff;font:14px/1.5 var(--sans);resize:none}
+.note{margin-top:12px;color:#c4c4ca;font-size:13px}
+@media(max-width:767px){#panel{right:14px;left:14px;width:auto;max-height:52%}#dock button{padding:0 14px}}
+</style>
+</head>
+<body>
+<div id="view">
+  <button id="page" type="button" aria-label="回到所有作品"><img id="shot" alt=""></button>
+  <div id="film"></div>
+  <div id="water"><div id="ink"></div></div>
+  <div id="shade"></div>
+  <button id="card" type="button" aria-label="看作品"><img id="c1" alt=""><img id="c2" alt=""></button>
+</div>
+
+<section id="panel" hidden aria-label="調整手感">
+  <h1>水退下去：<span id="dev"></span>的手感</h1>
+  <div class="seg" id="presets"></div>
+  <label class="row" for="dur">時間<output id="dur-o"></output><input id="dur" type="range" min="400" max="2000" step="50"></label>
+  <label class="row" for="amp">浪高<output id="amp-o"></output><input id="amp" type="range" min="0" max="180" step="5"></label>
+  <label class="row" for="spd">水面晃動速度<output id="spd-o"></output><input id="spd" type="range" min="0" max="8" step="0.5"></label>
+  <label class="row" for="car">文字被水帶下去<output id="car-o"></output><input id="car" type="range" min="0" max="100" step="5"></label>
+  <p class="lab">退水節奏</p>
+  <div class="seg" id="curves"></div>
+  <label class="chk" for="flm"><input id="flm" type="checkbox">水面後面留一層薄水膜</label>
+  <label class="row" for="scrub">停在某一格看<output id="scrub-o"></output><input id="scrub" type="range" min="0" max="100" step="1" value="0"></label>
+  <label class="chk" for="slow"><input id="slow" type="checkbox">慢動作（1/4 速度）</label>
+  <p class="lab"><label for="work">換作品看顏色</label></p>
+  <select id="work"></select>
+  <button id="copy" type="button">複製這組數字</button>
+  <textarea id="nums" readonly hidden aria-label="目前的數字"></textarea>
+  <p class="note" id="note">大螢幕和手機的數字分開記。案例頁是正式站的截圖，只能看，不能捲動。</p>
+</section>
+<nav id="dock" aria-label="原型控制">
+  <button id="play" type="button">進案例頁</button>
+  <button id="tune" type="button" aria-expanded="false" aria-controls="panel">調整</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* 位置＝正式站量到的案例主圖：[x, y, 寬, 高]；d 1920×1080、t 820×1180、m 390×844 */
+const D=[0,985.98,1920,820],hero=(t,m,h=312)=>({d:D,t:[0,t,820,350.2],m:[0,m,390,h]});
+const W=[
+ {id:'88win',n:'88WIN',zh:'線上娛樂城',c:'#0a6abf',on:'#ffffff',t:'一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。',h:hero(827.64,537.59)},
+ {id:'hwa-fong',n:'DURO',zh:'華豐輪胎',c:'#f07c1e',on:'#1c2333',t:'以「DURO for Durability」為核心，呈現可靠的品牌形象與完整產品線。',h:hero(959.08,599.09)},
+ {id:'fitzone',n:'FITZONE',zh:'健身房',c:'#f5c400',on:'#1c2333',t:'從介面設計到 Motion 都一起處理，最後也真的落地到正式網站。',h:hero(799.64,563.09)},
+ {id:'sss',n:'SSS',zh:'超透明提案',c:'#1e5d61',on:'#ffffff',t:'把一張主視覺拆開讓它動起來，讓建築展變得想看、也想互動。',h:hero(823.64,563.09)},
+ {id:'amd',n:'AMD',zh:'康健生醫',c:'#172a88',on:'#ffffff',t:'客群在海外，以英文開版；重新設計產品區與描線產品圖。',h:hero(823.64,563.09)},
+ {id:'jhanyu',n:'JHANYU',zh:'展裕建設',c:'#ee711d',on:'#1c2333',t:'把 Logo 的斜角與品牌橘做成大面積色塊，連接線帶著視線走。',h:hero(799.64,563.09)},
+ {id:'huifa',n:'HUIFA',zh:'匯發營造',c:'#014099',on:'#ffffff',t:'從品牌 Logo 的開場開始，設計全站的捲動與轉場。',h:hero(799.64,563.09,205)}];
+const REF={d:1920,t:820,m:390};
+const PRE={
+ big:{std:{dur:900,amp:60,spd:3,car:35,curve:'late',flm:true},soft:{dur:1100,amp:30,spd:2,car:20,curve:'even',flm:false},wild:{dur:1200,amp:130,spd:4.5,car:60,curve:'late',flm:true}},
+ small:{std:{dur:750,amp:25,spd:3,car:35,curve:'late',flm:true},soft:{dur:900,amp:15,spd:2,car:20,curve:'even',flm:false},wild:{dur:1000,amp:55,spd:4.5,car:60,curve:'late',flm:true}}};
+const PN={std:'標準',soft:'輕柔',wild:'大浪'},CN={late:'先慢後快',even:'平順',card:'跟圖片同步'};
+const CARD=800;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+/* cubic-bezier(.7,0,.2,1)＝正式站圖片變形用的節奏 */
+const bez=x=>{x=clamp(x);let a=0,b=1,t=x;for(let i=0;i<24;i++){t=(a+b)/2;const q=1-t;(3*q*q*t*.7+3*q*t*t*.2+t*t*t)<x?a=t:b=t}return 3*(1-t)*t*t+t*t*t};
+const curve={late:x=>Math.pow(x,1.9),even:x=>x*x*(3-2*x),card:bez};
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const store={get(){try{return JSON.parse(localStorage.drain||'null')}catch{return null}},set(v){try{localStorage.drain=JSON.stringify(v)}catch{}}};
+const saved=store.get()||{};
+const set={big:{...PRE.big.std,...saved.big},small:{...PRE.small.std,...saved.small}};
+let wi=clamp(saved.w|0,0,6),mode='d',vw=0,vh=0,s=1,from=[0,0,0,0,0],to=[0,0,0,0];
+/* p＝動畫走到第幾毫秒（0＝首頁，total＝案例頁）；回程倒著走 */
+let p=0,dir=0,last=0;
+const key=()=>mode==='m'?'small':'big',P=()=>set[key()];
+const total=()=>Math.max(P().dur+(P().flm?90:0),CARD);
+
+function wave(y,A,t,flip){
+  const n=12,dx=vw/n,Y=k=>y+A*(Math.sin(k*.75+t*1.7+flip)+.5*Math.sin(k*1.35-t*1.1+flip));
+  let d=`M0 ${vh+4}L0 ${Y(0).toFixed(1)}`;
+  for(let i=0;i<n;i++){const a=Y(i),b=Y(i+1),x=i*dx;
+    d+=`C${(x+dx/3).toFixed(1)} ${(a+(b-Y(i-1))/6).toFixed(1)} ${(x+dx*2/3).toFixed(1)} ${(b-(Y(i+2)-a)/6).toFixed(1)} ${(x+dx).toFixed(1)} ${b.toFixed(1)}`}
+  return `path("${d}L${vw} ${vh+4}Z")`;
+}
+function level(ms,flip){
+  const o=P(),x=clamp(ms/o.dur),f=curve[o.curve](x);
+  if(x<=0)return{css:'none',y:0,gone:false};
+  if(x>=1)return{css:'',y:vh,gone:true};
+  const A=o.amp*(mode==='m'?1:s)*Math.pow(Math.sin(Math.PI*x),.6);
+  const y=mix(-1.6*A,vh+1.6*A,f);
+  return{css:wave(y,A,ms/1000*o.spd,flip),y:Math.max(0,y),gone:false};
+}
+function draw(){
+  const a=level(p,0),b=level(p-90,.5),o=P();
+  $('#water').style.clipPath=a.css||'none';
+  $('#water').style.visibility=a.gone?'hidden':'visible';
+  $('#ink').style.transform=`translateY(${(a.y*o.car/100).toFixed(1)}px)`;
+  $('#film').style.clipPath=b.css||'none';
+  $('#film').style.visibility=!o.flm||b.gone?'hidden':'visible';
+  const e=bez(p/CARD),r=from.map((v,i)=>i<4?mix(v,to[i],e):v*(1-e));
+  for(const el of[$('#card'),$('#shade')]){
+    el.style.width=r[2]+'px';el.style.height=r[3]+'px';el.style.borderRadius=r[4]+'px';
+    el.style.transform=`translate(${r[0].toFixed(2)}px,${r[1].toFixed(2)}px)`}
+  $('#shade').style.opacity=1-e;$('#c2').style.opacity=e;
+  const inCase=p>=total();
+  $('#card').style.pointerEvents=p>0?'none':'auto';$('#card').tabIndex=p>0?-1:0;
+  $('#water').inert=p>0;$('#page').disabled=!inCase;
+  $('#play').textContent=(dir?dir>0:inCase)?'← 所有作品':'進案例頁';
+  $('#scrub').value=Math.round(p/total()*100);$('#scrub-o').textContent=$('#scrub').value+'%';
+}
+function go(d){
+  if(calm.matches){p=d>0?total():0;dir=0;draw();return}
+  if(dir)return;
+  if(d>0&&p>=total())p=0;
+  dir=d;last=performance.now();draw();requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!dir)return;
+  p+=dir*Math.min(50,Math.max(0,now-last))*($('#slow').checked?.25:1);last=now;
+  if(dir<0?p<=0:p>=total()){p=clamp(p,0,total());dir=0}
+  draw();if(dir)requestAnimationFrame(tick);
+}
+
+/* ---------- 首頁那一格：照 specs/home-stage.md 的數字 ---------- */
+const LOGO='<path d="M14.52 2.2C-5.28 33.88 5.72 44.88 22.88 31.68C40.04 18.48 46.64 9.68 53.68 14.52C60.72 19.36 38.72 42.24 45.76 40.04C52.8 37.84 67.32 10.97 74.8 16.72C80.52 21.12 48.84 39.6 62.04 40.04C72.6 40.39 81.84 33.44 87.12 36.96" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><circle cx="80.08" cy="8.8" r="2.6" fill="currentColor"/>';
+function build(){
+  const w=W[wi],k=vw/REF[mode],v=$('#view');
+  v.style.setProperty('--c',w.c);v.style.setProperty('--on',w.on);
+  const nav=mode==='m'?[20,12,148,42,13,12]:[mode==='d'?vw*.05:41,20,mode==='d'?278:278,53,16,18];
+  const lg=mode==='m'?[20,17,64]:mode==='d'?[96*vw/1920,25,91]:[41,25,91];
+  const navBox=mode==='m'?`right:20px;top:12px;height:42px;padding:5px;font-size:13px`:`right:${nav[0]}px;top:20px;height:53px;padding:6px;font-size:16px`;
+  $('#ink').innerHTML=`<svg class="logo" aria-hidden="true" viewBox="0 0 90.64 44" style="left:${lg[0]}px;top:${lg[1]}px;width:${lg[2]}px">${LOGO}</svg>
+   <div class="nav" aria-hidden="true" style="${navBox}">${['Work','About','Contact'].map(x=>`<span style="padding:0 ${nav[5]}px">${x}</span>`).join('')}</div>
+   <h2>${w.n}</h2><div class="copy"><h3>${w.zh}</h3><p>${w.t}</p></div>
+   ${mode==='d'?`<div class="idx" style="right:${96*s}px;top:62%">${W.map((x,i)=>`<button type="button" data-w="${i}" class="${i===wi?'on':''}" style="min-height:${Math.max(28,40*s)}px;font-size:${i===wi?Math.max(15,24*s):Math.max(13,18*s)}px">${x.n}</button>`).join('')}</div>`:''}
+   <button class="go" type="button">看作品</button>`;
+  const h=$('#ink h2'),cp=$('#ink .copy'),h3=cp.children[0],tx=cp.children[1],g=$('#ink .go');
+  h.style.fontSize='100px';const nw=h.getBoundingClientRect().width||300;
+  if(mode==='d'){
+    const cw=1000*s,ch=cw*768/1520,cy=vh*.585;
+    const z=Math.min(100*(vw-160*s)/nw,470*s,vh*.46);
+    Object.assign(h.style,{fontSize:z+'px',left:0,right:0,textAlign:'center',top:cy-ch/2-z*.74+'px'});
+    Object.assign(cp.style,{left:96*s+'px',bottom:84*s+'px',width:340*s+'px'});
+    h3.style.fontSize=Math.max(18,28*s)+'px';tx.style.cssText=`margin-top:${14*s}px;font-size:${Math.max(14,19*s)}px`;
+    g.style.cssText=`position:absolute;right:${96*s}px;bottom:${84*s}px;height:${Math.max(44,60*s)}px;padding:0 ${30*s}px;font-size:${Math.max(15,20*s)}px`;
+    from=[vw/2-cw/2,cy-ch/2,cw,ch,20*s];
+  }else{
+    const t=mode==='t',u=Math.max(vh,vw*1.25)/1180,L=t?vw*.05:24,cw=vw-2*L,ch=cw*768/1520;
+    const q=t?{top:Math.max(96,110*u),bot:48*u,max:270*u,a:48*u,r:20*u,b:56*u,z:36*u,c:14*u,p:Math.max(16,22*u),d:36*u,g:Math.max(48,64*u),gp:34*u}:{top:96,bot:40,max:170,a:32,r:12,b:40,z:22,c:10,p:16,d:24,g:48,gp:24};
+    const z=Math.min(100*cw/nw,q.max);
+    h.style.fontSize=z+'px';h.style.left=L+'px';
+    Object.assign(cp.style,{left:L+'px',width:cw+'px'});
+    h3.style.fontSize=q.z+'px';tx.style.cssText=`margin-top:${q.c}px;font-size:${q.p}px`;
+    const H=z+q.a+ch+q.b+cp.offsetHeight+q.d+q.g,y=q.top+Math.max(0,(vh-q.top-q.bot-H)/2);
+    h.style.top=y+'px';const cy=y+z+q.a;
+    cp.style.top=cy+ch+q.b+'px';
+    g.style.cssText=`position:absolute;left:${L}px;top:${cy+ch+q.b+cp.offsetHeight+q.d}px;height:${q.g}px;padding:0 ${q.gp}px;font-size:${q.p}px`;
+    from=[L,cy,cw,ch,q.r];
+  }
+  to=w.h[mode].map(x=>x*k);
+  const src=(el,f)=>{if(el.getAttribute('src')!==f)el.src=f};
+  src($('#shot'),`img/${w.id}-page-${mode}.webp`);src($('#c1'),`img/${w.id}.webp`);src($('#c2'),`img/${w.id}-hero-${mode}.webp`);
+}
+const UI={dur:v=>(v/1000).toFixed(2)+' 秒',amp:v=>v+' px',spd:v=>'×'+v,car:v=>v+'%'};
+function sync(){
+  const o=P();$('#dev').textContent=mode==='m'?'手機':'大螢幕';
+  for(const i in UI){$('#'+i).value=o[i];$(`#${i}-o`).textContent=UI[i](o[i])}
+  $('#flm').checked=o.flm;$('#work').value=wi;
+  document.querySelectorAll('#curves button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===o.curve));
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',Object.entries(PRE[key()][b.dataset.k]).every(([a,v])=>o[a]===v)));
+  store.set({...set,w:wi});if(!$('#nums').hidden)$('#nums').value=text();
+}
+const line=o=>`時間 ${o.dur}ms、浪高 ${o.amp}px、晃動 ×${o.spd}、文字 ${o.car}%、節奏 ${CN[o.curve]}、水膜 ${o.flm?'開':'關'}`;
+const text=()=>`水退下去\n大螢幕：${line(set.big)}\n手機：${line(set.small)}`;
+const seg=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}">${v}</button>`).join('');
+seg('#presets',PN);seg('#curves',CN);
+$('#work').innerHTML=W.map((w,i)=>`<option value="${i}">${w.n} ${w.zh}</option>`).join('');
+function change(fn){const r=p/total();dir=0;fn();p=r*total();sync();draw()}
+/* 換一組手感後，從首頁重播一次給人看 */
+const demo=fn=>{change(fn);p=0;go(1)};
+$('#presets').onclick=e=>{const k=e.target.dataset.k;if(k)demo(()=>Object.assign(P(),PRE[key()][k]))};
+$('#curves').onclick=e=>{const k=e.target.dataset.k;if(k)demo(()=>P().curve=k)};
+for(const i in UI){$('#'+i).oninput=e=>change(()=>P()[i]=+e.target.value);$('#'+i).onchange=()=>{p=0;go(1)}}
+$('#flm').onchange=e=>demo(()=>P().flm=e.target.checked);
+$('#scrub').oninput=e=>{dir=0;p=e.target.value/100*total();draw()};
+const pick=i=>{dir=0;p=0;wi=i;build();sync();draw()};
+$('#work').onchange=e=>pick(+e.target.value);
+$('#water').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.w?pick(+b.dataset.w):go(1)};
+$('#card').onclick=()=>go(1);$('#page').onclick=()=>go(-1);
+$('#play').onclick=()=>go(p>=total()?-1:1);
+const panel=v=>{$('#panel').hidden=!v;$('#tune').setAttribute('aria-expanded',v);$('#tune').textContent=v?'收起':'調整'};
+$('#tune').onclick=()=>panel($('#panel').hidden);
+$('#copy').onclick=async()=>{const b=$('#copy');let ok=true;try{await navigator.clipboard.writeText(text())}catch{ok=false}
+  if(!ok){$('#nums').hidden=false;$('#nums').value=text();$('#nums').select()}
+  b.textContent=ok?'已複製，貼給 Claude':'請複製下面的文字';setTimeout(()=>b.textContent='複製這組數字',2500)};
+if(calm.matches)$('#note').textContent='你的裝置開了「減少動態效果」，所以會直接切換。要看動畫，請先關掉它，或拖上面的「停在某一格看」。';
+function size(){
+  const r=p/total();vw=$('#view').clientWidth;vh=$('#view').clientHeight;
+  mode=vw>=768&&vw>=vh?'d':vw>=640&&vh>vw?'t':'m';
+  s=mode==='t'?vw/820:Math.min(vw/1920,vh/1000);
+  document.documentElement.style.setProperty('--s',(mode==='m'?.42:s)+'px');
+  build();p=r*total();sync();draw();
+}
+addEventListener('resize',size);
+panel(false);size();
+document.fonts?.ready.then(size);
+/* 其他作品的圖先載好，換作品時不閃 */
+addEventListener('load',()=>W.forEach(w=>['','-page-'+mode,'-hero-'+mode].forEach(x=>{new Image().src=`img/${w.id}${x}.webp`})));
+}
+</script>
+</body>
+</html>
