@@ -51,6 +51,9 @@ class WorkStage extends HTMLElement {
   private enabled = matchMedia(
     '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
   );
+  private snap = matchMedia(
+    '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse)',
+  );
   private portrait = matchMedia('(width >= 40rem) and (orientation: portrait)');
   private fine = matchMedia('(hover:hover) and (pointer:fine)');
   private fan = this.querySelector<WorkFan>('work-fan')!;
@@ -114,6 +117,7 @@ class WorkStage extends HTMLElement {
     this.listeners = new AbortController();
     const { signal } = this.listeners;
     this.enabled.addEventListener('change', this.layout, { signal });
+    this.snap.addEventListener('change', this.cancel, { signal });
     this.portrait.addEventListener('change', this.layout, { signal });
     this.fine.addEventListener('change', this.layout, { signal });
     window.addEventListener('resize', this.resize, { signal });
@@ -288,8 +292,15 @@ class WorkStage extends HTMLElement {
     this.openingWork = true;
   }
 
+  private limit(top: number) {
+    return Math.max(
+      0,
+      Math.min(top, document.documentElement.scrollHeight - innerHeight),
+    );
+  }
+
   private place(top: number) {
-    window.scrollTo({ top, behavior: 'instant' });
+    window.scrollTo({ top: this.limit(top), behavior: 'instant' });
     if (this.enabled.matches) this.draw(performance.now(), true);
     else this.blocks();
   }
@@ -335,13 +346,18 @@ class WorkStage extends HTMLElement {
     this.cancel();
     this.remember();
     if (location.hash !== hash) history.pushState(null, '', hash || '/');
-    const to = k >= 0 ? this.hold(k) : top ? 0 : this.sectionTop(section!.id);
+    const to = this.limit(
+      k >= 0 ? this.hold(k) : top ? 0 : this.sectionTop(section!.id),
+    );
     if (
       this.index.contains(anchor) &&
       Math.abs(Math.round(this.pos) - k) === 1
     ) {
-      this.travel = { from: scrollY, to, since: performance.now() };
-      this.queue();
+      if (this.snap.matches) window.scrollTo({ top: to, behavior: 'smooth' });
+      else {
+        this.travel = { from: scrollY, to, since: performance.now() };
+        this.queue();
+      }
       return;
     }
     const jump = () => {
