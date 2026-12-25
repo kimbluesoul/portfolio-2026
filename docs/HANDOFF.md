@@ -4,8 +4,8 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：R3「換場」（#181）和 iPad 底部白邊修正（#183）已合併；下一件是進案例頁的「水退下去」小原型
-- 在等：PO（用 iPad 看 #181 剩下幾項；開新對話做「水退下去」原型）
+- 現在：R3「換場」已合併；「水退下去」手感已定（輕柔），規格和 Codex 指令寫好了
+- 在等：PO（合併「水退下去」規格 PR，再跑工作台；用 iPad 看 #181 剩下幾項）
 
 ## Status (2026-12-24)
 - **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
@@ -35,10 +35,12 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| — | None | — |
+| `docs/water-drain-spec` | Spec for 「水退下去」 | PO merge, then the workbench run |
 
 ## 下一個對話先做 (next conversation starts here)
-**Update 2026-12-25 (latest, read first): #181 「換場」 is merged** (merge `cbdab3f`), **and so is #183, the iPad toolbar gap** (merge `a2897c5`; the PO checked the preview on the iPad: no problems). Next = a small prototype of 「水退下去」, in a new conversation.
+**Update 2026-12-25 later (latest, read first): 「水退下去」 is specified.** The PO picked preset **「輕柔」** (large screens 1100 ms / 30 px, phones 900 ms / 15 px, no film) in the prototype https://claude.ai/artifact/4hTEbiJg98nmX7RHNa8tum. Spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33. Claude proved the method on the live pages in Edge at three sizes, both directions; Safari is not proven yet (CI WebKit and the PO's devices). **Brief:** `workbench/briefs/portfolio-2026/water-drain.md` (GPT-6.2 Sol, 高). **Next:** the PO merges the spec PR, runs the workbench, then checks the preview on an iPhone and the iPad. The going-back motion and the phone version were in the prototype the PO tuned; the rule that the hero fan keeps today's crossfade is Claude's default, to confirm on the preview.
+
+**Update 2026-12-25: #181 「換場」 is merged** (merge `cbdab3f`), **and so is #183, the iPad toolbar gap** (merge `a2897c5`; the PO checked the preview on the iPad: no problems). Next = a small prototype of 「水退下去」, in a new conversation.
 - **PO request (2026-12-25):** when a visitor clicks a work and enters its case page, that work's colour should feel like liquid draining away.
 - **Claude's proposal, shown to the PO:** the full-screen work colour drains downwards with a wavy edge, taking the large name and the text with it, and uncovers the case page. The card does not drain: it keeps today's morph into the case hero (`case-media`, 800 ms) and floats above the water. Total about 0.8–1 s.
 - **Defaults the PO has seen but not explicitly confirmed:** 「← 所有作品」 plays it in reverse (the water rises again); phones get it too, with a smaller and shorter wave.

@@ -1,5 +1,7 @@
 # Page transitions (home premium pass B)
 
+**Extended 2026-12-25:** when Home shows a work colour, the whole-page crossfade of rows 1 and 2 is replaced by [`water-drain.md`](water-drain.md). The media morph below is unchanged.
+
 Product Owner decisions 2026-11-30, after the prototype https://claude.ai/artifact/11VcAMeJ3tVmSpbBBAHga6 (toggle 「點擊轉場」). No Figma frame: motion is specified here, and the prototype is the visual reference.
 
 ## What the visitor sees
