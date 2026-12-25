@@ -211,9 +211,10 @@ async function expectWaterFrame(
       ctx.drawImage(img, 0, 0);
       const rgba = (x: number, y: number) =>
         [...ctx.getImageData(x, y, 1, 1).data].join(',');
+      const rightEdge = img.width - 4;
       const top = rgba(4, Math.round(img.height / 8));
       const bottom = rgba(4, img.height - 2);
-      const rightBottom = rgba(img.width - 18, img.height - 2);
+      const rightBottom = rgba(rightEdge, img.height - 2);
       const tone = (color: string) => {
         ctx.fillStyle = color;
         ctx.fillRect(0, 0, 1, 1);
@@ -242,7 +243,7 @@ async function expectWaterFrame(
         water,
         background,
         left: waveY(4),
-        right: waveY(img.width - 18),
+        right: waveY(rightEdge),
       };
     },
     { png: shot.toString('base64'), colors },
@@ -324,6 +325,9 @@ for (const [width, height, duration] of [
       await waitForTransitionEligibility(page);
       const top = () =>
         work.evaluate((element) => element.getBoundingClientRect().top);
+      await expect
+        .poll(async () => Math.abs(await top()))
+        .toBeLessThanOrEqual(1);
       const colors = await work.evaluate((element) => ({
         water: getComputedStyle(element).getPropertyValue('--stage-bg').trim(),
         canvas: getComputedStyle(document.documentElement).backgroundColor,
@@ -338,13 +342,18 @@ for (const [width, height, duration] of [
         await expect(page).toHaveURL(waterCase);
         const drain = await expectWaterFrame(page, 'drain', duration, colors);
         await finishWater(page);
+        await page.waitForLoadState('load');
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await waitForTransitionEligibility(page);
         if (back) await page.evaluate(() => history.back());
         else await page.locator('.case-hero .back-link').click();
         await expect(page).toHaveURL('/#work-hwa-fong');
         const rise = await expectWaterFrame(page, 'rise', duration, colors);
         expect(Math.abs((await top()) - returnTop)).toBeLessThanOrEqual(1);
+        await page.waitForLoadState('load');
+        await waitForTransitionEligibility(page);
         await finishWater(page);
+        await waitForTransitionEligibility(page);
         await expect
           .poll(async () => Math.abs((await top()) - returnTop))
           .toBeLessThanOrEqual(1);
@@ -391,7 +400,7 @@ test('Fan, About, next project and resume retain their existing transitions', as
 
   await page.goto('/');
   await waitForTransitionEligibility(page);
-  await page.locator('[data-fan-caption]').click();
+  await page.locator('[data-fan-card][href="/work/88win/"]').click();
   await expectDry('/work/88win/');
   await waitForTransitionEligibility(page);
   await page.locator('.next-project > a').click();

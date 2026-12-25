@@ -39,6 +39,12 @@ html[data-water]::view-transition-group(case-media) {
   z-index: 1;
 }
 
+/* Keep the still case snapshot composited under the rising water in WebKit. */
+html[data-water='rise']::view-transition-old(root) {
+  transform: translateZ(0);
+  opacity: 1;
+}
+
 @layer reset {
   *,
   *::before,
