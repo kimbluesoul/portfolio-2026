@@ -85,6 +85,22 @@ Work scroll distances use `step = 1.15 × layout height`. Card and fan stage pos
 
 About starts after `7 × step + 0.34 × step`. The pin stays fixed for one more paint height while About's wave covers it. The stage wrapper is `7.34 × step + 2 × paint height` tall, with About overlapping it by one paint height.
 
+### Taps while the stage moves (PO 2026-12-25, 「看得到就點得到」)
+**Why:** the first version switched a work off for touch and mouse as soon as the stage left its hold. Measured on production at 1180 × 820 and 1024 × 768: a tap worked in only 34 % of each step, and a card 8 px from its resting place looked ready but did nothing. The scroll, the hold and the motion stay exactly as they are; only what can be tapped changes. There is no snapping.
+
+| Part | Rule |
+|---|---|
+| Card | Every visible card opens **its own** work, at every scroll position, also while the stage is still catching up with the scroll. Where two cards overlap, the one in front wins |
+| Button 「看作品」 | One button area is active at a time. It opens the work whose colour is behind the button's centre point: the incoming work once the wave has passed that point, else the outgoing one. The text on the screen and the target always match |
+| Hero → 88Win (`0 < h < 1`) | Every visible fan card opens its own work with one tap. It no longer turns to the centre first; at `h` = 0 today's behaviour stays (a side card turns to the centre). Arrows, keys and sideways wheel stay off while `h > 0` |
+| HUIFA → About | HUIFA's card and button stay active until About covers them. A tap on About's surface never reaches the stage |
+| Index | Unchanged. It lies in front of the cards |
+| Keyboard | Unchanged: only a work in its hold, or the hero at `h` = 0, has a tab stop. While moving, no card is in the tab order and none keeps focus |
+| Page transition | The tapped card is the one that morphs into the case hero, also from the fan. Whether the water drains follows [`water-drain.md`](water-drain.md) unchanged |
+| Browser Back | After a work was opened while the stage was moving, Back lands on **that work standing still** (middle of its hold). Opened from a hold or from the hero at `h` = 0: the exact earlier position, as today. Opening in a new tab changes nothing in the current page |
+
+Known limit: while iPad Safari is still coasting after a swipe, the first touch only stops the scrolling. That is the system's behaviour; the next tap opens the work.
+
 ### Jumps
 Full-screen colours must never flash past. **Any jump that would cross more than one work** (header Work / About / Contact, BACK TO TOP, index items, Home links with a `#`) does not scroll smoothly: it switches to the target at once with a 280 ms crossfade (`document.startViewTransition` where it exists, else instantly). An index item next to the current work scrolls there in 800 ms. This replaces smooth anchor scrolling on Home at 48rem and up only.
 
@@ -179,7 +195,7 @@ Same `H` and `u`. Each block is at least `100svh` high, content centred vertical
 
 ## Accessibility and performance
 - One `h1`; the seven names are `h2`. Letters that are split for motion are hidden from screen readers and the heading keeps its full text.
-- Only the standing work's links can take focus. Tab order in the stage: card and button are **one** link target (the card is not a second tab stop), then the index. Focus on an index item never scrolls by itself.
+- Only the standing work's links can take keyboard focus (touch and mouse: see 「Taps while the stage moves」). Tab order in the stage: card and button are **one** link target (the card is not a second tab stop), then the index. Focus on an index item never scrolls by itself.
 - Every text on every tone ≥ 4.5 : 1, inactive index items included.
 - `clip-path` is allowed on **one** panel per frame (ARCHITECTURE §8, v1.32); everything else moves with `transform` and `opacity`. At most two panels and two cards are painted while moving; the rest are `visibility: hidden`.
 - No library, no `<canvas>`. Home stays within 15 KB gzip JavaScript and all Lighthouse budgets; LCP not worse than `main`.
@@ -201,3 +217,6 @@ Paste the measured table in the PR (1920 × 1080 and 390 × 844).
 13. axe: no violations on Home at rest in the hero, in one dark and one light work, and in About.
 14. Screenshots in `docs/screenshots/home-stage/`: 1920 (hero, seven works, one mid-change, About) and 390 (hero, two blocks, About).
 15. The PO checks on the preview: the feel of the scroll, the video crop, and an iPad.
+16. Taps, with touch at 1180 × 820 and 1024 × 768: at `scrollY / step` = 0.5 and at every 0.05 from 1.00 to 3.00, plus 7.10 and 7.60, a tap on the centre of each visible card (when that point is on the screen and nothing covers it) and on the visible button opens the matching work. No position has a visible card or button that does nothing.
+17. A work opened at `scrollY / step` = 1.90 (DURO incoming): Back shows DURO standing still, with no jump afterwards.
+18. Keyboard, in the middle of a change: Tab reaches no card.
