@@ -358,15 +358,34 @@ for (const [width, height, duration] of [
         const drain = await expectWaterFrame(page, 'drain', duration, colors);
         await finishWater(page);
         await page.waitForLoadState('load');
+        await waitForTransitionEligibility(page);
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         const showcase = page.locator('.hero-showcase');
-        await showcase.evaluate((element) => {
+        await showcase
+          .locator('img')
+          .evaluate((image: HTMLImageElement) => image.decode())
+          .catch(() => undefined);
+        await showcase.evaluate((element, canHideBackLink) => {
           const { top } = element.getBoundingClientRect();
-          scrollBy({
-            top: Math.max(0, top - innerHeight + 40),
-            behavior: 'instant',
-          });
-        });
+          const want = Math.max(
+            0,
+            top - innerHeight + (canHideBackLink ? 240 : 120),
+          );
+          if (want === 0) return;
+          if (canHideBackLink) {
+            scrollBy({ top: want, behavior: 'instant' });
+            return;
+          }
+          const headerBottom =
+            document.querySelector('.site-header')?.getBoundingClientRect()
+              .bottom ?? 0;
+          const backTop =
+            document
+              .querySelector('.case-hero .back-link')
+              ?.getBoundingClientRect().top ?? want;
+          const maxClear = Math.max(0, backTop - headerBottom - 8);
+          scrollBy({ top: Math.min(want, maxClear), behavior: 'instant' });
+        }, back);
         await expect(showcase).toBeInViewport();
         await waitForTransitionEligibility(page);
         if (back) await page.evaluate(() => history.back());
