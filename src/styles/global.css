@@ -28,6 +28,23 @@
   animation-timing-function: var(--motion-ease-standard);
 }
 
+html[data-water]::view-transition-old(root),
+html[data-water]::view-transition-new(root) {
+  animation-name: none;
+  mix-blend-mode: normal;
+}
+
+html[data-water='drain']::view-transition-old(root),
+html[data-water]::view-transition-group(case-media) {
+  z-index: 1;
+}
+
+/* Keep the still case snapshot composited under the rising water in WebKit. */
+html[data-water='rise']::view-transition-old(root) {
+  transform: translateZ(0);
+  opacity: 1;
+}
+
 @layer reset {
   *,
   *::before,

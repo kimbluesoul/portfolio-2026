@@ -51,6 +51,8 @@ const bodyFontHref = preloadBodyFont
   ? bodyFontPreloadHref(generatedFontCss)
   : undefined;
 const pageKey = pageKeyFromPath(Astro.url.pathname);
+const hasSharedMedia =
+  Astro.url.pathname === '/' || /^\/work\/[^/]+\/$/.test(Astro.url.pathname);
 const pageFonts = (
   generatedPageFontCss as unknown as Record<string, PageFonts>
 )[pageKey];
@@ -127,8 +129,56 @@ const serializedStructuredData = structuredData
       />
     )}
     <slot name="head" />
+    <!-- Compact to fit the inline script budget. The Home slot registers its stage preview first. -->
     <!-- prettier-ignore -->
-    <script is:inline>(()=>{const N=globalThis.navigation;if(!N)return;const s=u=>u.pathname.match(/^\/work\/([^/]+)\/$/)?.[1],n=(f,t,v)=>{const a=s(f),b=s(t);if(!v||f.origin!==t.origin||!(f.pathname==='/'&&b||a&&t.pathname==='/'))return;const e=document.querySelector(location.pathname==='/'?`[data-vt-slug="${CSS.escape(a||b)}"] [data-vt-media]`:'[data-vt-media]');if(e){e.style.viewTransitionName='case-media';const c=()=>e.style.removeProperty('view-transition-name');v.finished.then(c,c)}};addEventListener('pageswap',e=>{const a=e.activation;if(a)n(new URL(location.href),new URL(a.entry.url),e.viewTransition)});addEventListener('pagereveal',e=>{const a=N.activation;if(a?.from)n(new URL(a.from.url),new URL(location.href),e.viewTransition)})})()</script>
+    {hasSharedMedia && <script is:inline>(()=>{
+const d=document,r=d.documentElement,p0=location.pathname,H=p0==='/',L=addEventListener,R=removeEventListener,M=Math,S=M.sin;
+const mq=matchMedia('(width>=48rem) and (orientation:landscape)'),gr=e=>e.getBoundingClientRect(),go=top=>scrollTo({behavior:'instant',top}),sr=v=>history.scrollRestoration=v;
+const on=()=>mq.matches?d.querySelector('header[data-stage-tone]')?.dataset.stageTone:[...d.querySelectorAll('[data-vt-slug]')].some(e=>{const b=gr(e),y=innerHeight/2;return b.top<=y&&y<b.bottom});
+function fv(){
+const ps='::view-transition-'+(H?'new':'old')+'(root)',b=getComputedStyle(r,ps),f=parseFloat,w=f(b.width),h=f(b.height);
+const l=mq.matches,lg=l||matchMedia('(width>=40rem) and (orientation:portrait)').matches,D=lg?1100:900,s=w/12,iw=innerWidth;
+const a0=l?30*M.min(iw/1920,innerHeight/1e3):lg?30*iw/820:15,K=[];
+for(let i=0;i<33;i++){
+const x=i/32,a=a0*S(M.PI*x)**.6,t=x*D/500,y=-1.6*a+(h+3.2*a)*x*x*(3-2*x),c=.2*M.max(0,y-1.5*a);
+const at=k=>y-c+a*(S(.75*k+1.7*t)+.5*S(1.35*k-1.1*t));
+let m=`M0 ${h+4}L0 ${at(0)}`;
+for(let k=0;k<12;k++){const p=at(k),q=at(k+1);m+=`C${(k+1/3)*s} ${p+(q-at(k-1))/6} ${(k+2/3)*s} ${q-(at(k+2)-p)/6} ${(k+1)*s} ${q}`}
+K.push({clipPath:`path("${m}L${w} ${h+4}Z")`,transform:`translateY(${c}px)`});
+}
+r.animate(H?K.reverse():K,{pseudoElement:ps,duration:D});
+}
+let ok;
+function rn(e,to){
+const v=e.viewTransition,a=self.navigation&&(to?navigation.activation:e.activation);
+const u=new URL((to?a?.from:a?.entry)?.url||'about:blank'),p=u.origin===origin?u.pathname:'';
+const g=(H?p:p==='/'?p0:'').match(/^\/work\/([^/]+)\/$/)?.[1],el=d.getElementById('work-'+g);
+let w,k;
+try{
+const ss=sessionStorage;
+if(H&&!to){if(v&&g&&on())ss.water=g+'/'+scrollY;else delete ss.water}
+else if(to&&v&&g){
+const [id,y]=ss.water?.split('/')||[];
+if(el&&!ok&&!mq.matches){
+const b=a.navigationType==='traverse'||performance.getEntriesByType('navigation')[0]?.type[0]==='b';
+if(b?id===g&&y>=0:location.hash==='#'+el.id){
+const t=b?+y:scrollY+gr(el).top;
+if(b){sr('manual');k=()=>M.abs(scrollY-t)>1&&go(t);L('scroll',k);L('load',k)}
+go(t);
+}
+}
+w=H?el&&on():id===g;
+}
+}catch{w=false}
+if(!v||!g)return;
+const c=d.querySelector((H?`[data-vt-slug="${CSS.escape(g)}"] `:'')+'[data-vt-media]')?.style||{},V='viewTransitionName';
+c[V]='case-media';
+if(w)r.dataset.water=H?'rise':'drain';
+const end=()=>{c[V]='';if(w)delete r.dataset.water;if(k){R('scroll',k);R('load',k);k=0;sr('auto')}};
+v.ready.then(w?fv:null).catch(()=>w&&end());
+v.finished.then(end,end);
+}
+L('pageswap',rn);L('pagereveal',e=>{rn(e,1);ok=1});})()</script>}
   </head>
   <body id="top">
     <a class="skip-link" href="#main-content">
