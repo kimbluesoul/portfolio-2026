@@ -1406,14 +1406,14 @@ async function askStagePosition(page: Page, top: number) {
 }
 
 function stageScrollSnapshot() {
-  const stage = document.querySelector<HTMLElement & { restored?: number }>(
-    'work-stage',
-  );
+  const stage = document.querySelector<
+    HTMLElement & { reloadPosition?: number }
+  >('work-stage');
   return {
     stageScroll: history.state?.stageScroll ?? null,
     scrollY,
     maxScroll: document.documentElement.scrollHeight - innerHeight,
-    restored: stage?.restored ?? null,
+    reloadPosition: stage?.reloadPosition ?? null,
   };
 }
 
@@ -1617,7 +1617,7 @@ test.describe('landscape touch scroll snapping', () => {
         Object.assign(window, { stageReloadTrace: trace });
         const record = (at: string, requested?: number) => {
           const stage = document.querySelector<
-            HTMLElement & { restored?: number }
+            HTMLElement & { reloadPosition?: number }
           >('work-stage');
           trace.push({
             at,
@@ -1628,7 +1628,7 @@ test.describe('landscape touch scroll snapping', () => {
             maxScroll: document.documentElement
               ? document.documentElement.scrollHeight - innerHeight
               : null,
-            restored: stage?.restored ?? null,
+            reloadPosition: stage?.reloadPosition ?? null,
           });
         };
         record('init');

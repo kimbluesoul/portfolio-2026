@@ -87,7 +87,7 @@ class WorkStage extends HTMLElement {
   private actionX = 0;
   private actionY = 0;
   private openingWork = false;
-  private restored: number | null = null;
+  private reloadPosition: number | null = null;
   private travel: { from: number; to: number; since: number } | null = null;
   private ready = document.readyState === 'complete';
   private reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,8 +135,7 @@ class WorkStage extends HTMLElement {
     window.addEventListener(
       'scrollend',
       () => {
-        if (this.ready && !this.travel && this.restored === null)
-          this.remember();
+        if (this.ready && !this.travel) this.remember();
       },
       { signal },
     );
@@ -166,7 +165,10 @@ class WorkStage extends HTMLElement {
       (event) => {
         if (event.persisted) {
           this.openingWork = false;
+          this.reloadPosition = null;
           this.restore();
+        } else if (this.reloadPosition !== null) {
+          requestAnimationFrame(this.finishReload);
         }
       },
       { signal },
@@ -183,6 +185,7 @@ class WorkStage extends HTMLElement {
 
   disconnectedCallback() {
     this.listeners?.abort();
+    this.reloadPosition = null;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
   }
@@ -254,49 +257,46 @@ class WorkStage extends HTMLElement {
     if (!this.enabled.matches) return;
     const index = this.destination(location.hash);
     const saved = history.state?.stageScroll;
-    if (typeof saved === 'number') {
-      this.restored =
-        this.snap.matches &&
-        saved > (this.works.length + HOLD) * this.step + this.paintHeight
-          ? saved
-          : null;
-      this.place(saved);
-      if (this.restored !== null) this.keepRestored();
-    } else if (index >= 0) this.place(this.hold(index));
+    if (typeof saved === 'number') this.place(saved);
+    else if (index >= 0) this.place(this.hold(index));
     else this.draw(performance.now(), true);
   };
 
-  private keepRestored() {
-    const apply = () => {
-      if (this.restored === null || !this.snap.matches) return;
-      const target = this.limit(this.restored);
-      if (Math.abs(scrollY - target) > 1) this.place(target);
-    };
-    const settle = () => {
-      apply();
-      requestAnimationFrame(() => {
-        apply();
-        void document.fonts.ready.then(() => {
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              apply();
-              this.restored = null;
-            }),
-          );
-        });
-      });
-    };
-    requestAnimationFrame(apply);
-    if (document.readyState === 'complete') settle();
-    else
-      window.addEventListener('load', settle, {
-        once: true,
-        signal: this.listeners!.signal,
-      });
+  private restoreInitial() {
+    const saved = history.state?.stageScroll;
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      PerformanceNavigationTiming | undefined;
+    if (
+      navigation?.type === 'reload' &&
+      this.snap.matches &&
+      typeof saved === 'number' &&
+      saved > (this.works.length + HOLD) * this.step + this.paintHeight
+    ) {
+      this.reloadPosition = saved;
+    }
+    this.restore();
   }
 
+  private finishReload = () => {
+    // WebKit can snap back to the About edge between the initial placement
+    // and load. Correct it once after pageshow, unless input has cancelled it.
+    const top = this.reloadPosition;
+    this.reloadPosition = null;
+    if (
+      top !== null &&
+      this.snap.matches &&
+      Math.abs(scrollY - this.limit(top)) > 1
+    )
+      this.place(top);
+  };
+
   private remember = () => {
-    if (!this.enabled.matches || this.openingWork) return;
+    if (
+      !this.enabled.matches ||
+      this.openingWork ||
+      this.reloadPosition !== null
+    )
+      return;
     const raw = scrollY / this.step - 1;
     const work = this.works[Math.round(settle(raw))];
     this.savePosition(scrollY, work?.article.id ?? '');
@@ -349,7 +349,7 @@ class WorkStage extends HTMLElement {
 
   private cancel = () => {
     this.travel = null;
-    this.restored = null;
+    this.reloadPosition = null;
   };
 
   private handleClick = (event: MouseEvent) => {
@@ -447,7 +447,7 @@ class WorkStage extends HTMLElement {
   };
 
   private layout = () => {
-    this.cancel();
+    this.travel = null;
     const logo = this.header
       .querySelector('.brand svg')!
       .getBoundingClientRect();
@@ -499,7 +499,7 @@ class WorkStage extends HTMLElement {
               ? this.sectionTop(section)
               : 0,
         );
-      } else if (!previousHeight) this.restore();
+      } else if (!previousHeight) this.restoreInitial();
       else if (
         previousHeight !== this.layoutHeight &&
         this.progress > 0.04 &&
