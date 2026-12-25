@@ -86,7 +86,7 @@ Work scroll distances use `step = 1.15 × layout height`. Card and fan stage pos
 About starts after `7 × step + 0.34 × step`. The pin stays fixed for one more paint height while About's wave covers it. The stage wrapper is `7.34 × step + 2 × paint height` tall, with About overlapping it by one paint height.
 
 ### Taps while the stage moves (PO 2026-12-25, 「看得到就點得到」)
-**Why:** the first version switched a work off for touch and mouse as soon as the stage left its hold. Measured on production at 1180 × 820 and 1024 × 768: a tap worked in only 34 % of each step, and a card 8 px from its resting place looked ready but did nothing. The scroll, the hold and the motion stay exactly as they are; only what can be tapped changes. There is no snapping.
+**Why:** the first version switched a work off for touch and mouse as soon as the stage left its hold. Measured on production at 1180 × 820 and 1024 × 768: a tap worked in only 34 % of each step, and a card 8 px from its resting place looked ready but did nothing. The scroll, the hold and the motion stay exactly as they are; only what can be tapped changes. (Where the scroll comes to rest on touch devices: next section.)
 
 | Part | Rule |
 |---|---|
@@ -101,8 +101,22 @@ About starts after `7 × step + 0.34 × step`. The pin stays fixed for one more 
 
 Known limit: while iPad Safari is still coasting after a swipe, the first touch only stops the scrolling. That is the system's behaviour; the next tap opens the work.
 
+### Where the scroll stops on touch devices (PO 2026-12-25, 「順著停」)
+**Why:** the PO's iPad recording shows a work standing still, then the last swipe momentum carrying it out of its hold; the stage stops between two colours. The PO tried three versions in the prototype https://claude.ai/artifact/CfZeAwLu1yHqrt3xGxmprw and chose **「順著停」, touch devices only**. The other version, moving to the nearest work after the scroll has ended, still skipped works and was rejected.
+
+| Part | Rule |
+|---|---|
+| When | The stage media query **and** `(hover: none) and (pointer: coarse)`. Mouse, trackpad, blocks, phones, portrait tablets, reduced motion and no JavaScript: no snapping, exactly as before |
+| How | Native CSS on the root: `scroll-snap-type: y mandatory`. No script moves the page after a swipe, and no `scroll-snap-stop`: a hard swipe may pass several works |
+| Stops | Nine, all `scroll-snap-align: start`, measured from the top of the page: the hero at 0; the middle of each work's hold at `(k + 1.17) × step`, `k` = 0 … 6; About where it fully covers the stage, at `7.34 × step + paint height` |
+| About and footer | The last stop is **one snap area that reaches from there to the end of the page**. Inside it the page scrolls and stops freely, to the last pixel. A stop on the footer itself is wrong: measured, it makes the space between About and the footer unreachable |
+| Index item next to the current work | Under this condition it uses the browser's own smooth scrolling (`behavior: 'smooth'`) to the hold instead of the 800 ms frame loop, which mandatory snapping turns into a sudden jump. Elsewhere the 800 ms stay |
+| Other jumps | Same targets as today, but never beyond the last scroll position. Measured at 1024 × 768: Contact, tapped inside About, asked for a position past the end and was pulled back to About's top |
+
+Everything else (step, hold, easing, smoothing, wave, poses, taps) is unchanged. Measured with these rules injected into staging, emulated touch in Edge, 1180 × 820 and 1024 × 768. Real iPad momentum is the PO's check.
+
 ### Jumps
-Full-screen colours must never flash past. **Any jump that would cross more than one work** (header Work / About / Contact, BACK TO TOP, index items, Home links with a `#`) does not scroll smoothly: it switches to the target at once with a 280 ms crossfade (`document.startViewTransition` where it exists, else instantly). An index item next to the current work scrolls there in 800 ms. This replaces smooth anchor scrolling on Home at 48rem and up only.
+Full-screen colours must never flash past. **Any jump that would cross more than one work** (header Work / About / Contact, BACK TO TOP, index items, Home links with a `#`) does not scroll smoothly: it switches to the target at once with a 280 ms crossfade (`document.startViewTransition` where it exists, else instantly). An index item next to the current work scrolls there in 800 ms (touch devices: see 「Where the scroll stops on touch devices」). This replaces smooth anchor scrolling on Home at 48rem and up only.
 
 - `#work` = 88Win standing still. `#work-<slug>` = that work standing still (middle of its hold).
 - Index items are links to `#work-<slug>`; the current one has `aria-current="true"`.
@@ -220,3 +234,7 @@ Paste the measured table in the PR (1920 × 1080 and 390 × 844).
 16. Taps, with touch at 1180 × 820 and 1024 × 768: at `scrollY / step` = 0.5 and at every 0.05 from 1.00 to 3.00, plus 7.10 and 7.60, a tap on the centre of each visible card (when that point is on the screen and nothing covers it) and on the visible button opens the matching work. No position has a visible card or button that does nothing.
 17. A work opened at `scrollY / step` = 1.90 (DURO incoming): Back shows DURO standing still, with no jump afterwards.
 18. Keyboard, in the middle of a change: Tab reaches no card.
+19. Touch, 1180 × 820 and 1024 × 768: asked to rest at `scrollY / step` = 0.70, 1.60, 1.70 and 3.90, the page rests on a stop (± 1 px) and that work has `data-standing` (the hero at 0). From HUIFA's stop a position halfway to About ends on HUIFA or About, never between.
+20. Touch, 1024 × 768: inside About, positions 40, 120 and 200 px below its stop are kept (± 1 px) and the last scroll position is reachable. Header Contact from the hero, from About's top and from the middle of About always ends at the same position as on `main`.
+21. Touch: tapping the index item next to the current work passes through positions between the two and ends standing still, forwards and backwards. A reload in About keeps its position; Back from a case shows its work standing still.
+22. Without touch at the same sizes, and with touch in portrait or with reduced motion: computed `scroll-snap-type` of the root is `none`.
