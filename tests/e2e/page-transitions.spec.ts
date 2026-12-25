@@ -2,17 +2,72 @@ import { expect, test, type Page } from '@playwright/test';
 
 const installTransitionProbe = async (page: Page) => {
   await page.addInitScript(() => {
+    let sawWater = '';
+    const recordWater = () => {
+      const root = document.documentElement;
+      if (!root) return;
+      const value = root.getAttribute('data-water');
+      if (value !== null) {
+        sawWater = value || 'yes';
+        root.dataset.transitionWater = sawWater;
+      }
+    };
+    new MutationObserver(recordWater).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-water'],
+    });
     setTimeout(() => {
       addEventListener('pageswap', (event) => {
         sessionStorage.setItem(
           'transition-pageswap',
           'viewTransition' in event && event.viewTransition ? 'yes' : 'no',
         );
+        const named = [
+          ...document.querySelectorAll(
+            '[data-vt-media], [style*="view-transition-name"]',
+          ),
+        ]
+          .filter(
+            (element) =>
+              getComputedStyle(element).viewTransitionName === 'case-media',
+          )
+          .map((element) => {
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            const visible =
+              (typeof element.checkVisibility === 'function'
+                ? element.checkVisibility({
+                    opacityProperty: true,
+                    visibilityProperty: true,
+                  })
+                : style.display !== 'none' &&
+                  style.visibility === 'visible' &&
+                  Number(style.opacity) > 0) &&
+              rect.width > 0 &&
+              rect.height > 0;
+            return {
+              inFan: Boolean(element.closest('work-fan')),
+              visible,
+            };
+          });
+        sessionStorage.setItem(
+          'transition-pageswap-media',
+          JSON.stringify(named),
+        );
       });
     }, 0);
     addEventListener('pagereveal', (event) => {
-      document.documentElement.dataset.transitionPagereveal =
+      const root = document.documentElement;
+      const current = root.getAttribute('data-water');
+      sawWater = current !== null ? current || 'yes' : '';
+      delete root.dataset.transitionWater;
+      root.dataset.transitionPagereveal =
         'viewTransition' in event && event.viewTransition ? 'yes' : 'no';
+      setTimeout(() => {
+        recordWater();
+        root.dataset.transitionWater = sawWater || 'no';
+      }, 0);
     });
   });
 };
@@ -437,14 +492,25 @@ test('Fan, About, next project and resume retain their existing transitions', as
   async function expectDry(url: string) {
     await expect(page).toHaveURL(url);
     await expect(root).toHaveAttribute('data-transition-pagereveal', 'yes');
-    await expect(root).not.toHaveAttribute('data-water');
     await expectNoNamedMedia(page);
+    await expect(root).toHaveAttribute('data-transition-water', 'no');
   }
 
   await page.goto('/');
+  await expect(page.locator('.site-header')).toHaveAttribute(
+    'data-stage-tone',
+    '',
+  );
   await waitForTransitionEligibility(page);
   await page.locator('[data-fan-card][href="/work/88win/"]').click();
   await expectDry('/work/88win/');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem('transition-pageswap-media') ?? '[]'),
+      ),
+    )
+    .toEqual([{ inFan: true, visible: true }]);
   await waitForTransitionEligibility(page);
   await page.locator(`.next-project a[href="${waterCase}"]`).click();
   await expectDry(waterCase);
@@ -459,6 +525,10 @@ test('Fan, About, next project and resume retain their existing transitions', as
   await expectDry(waterCase);
 
   await page.goto('/');
+  await expect(page.locator('.site-header')).toHaveAttribute(
+    'data-stage-tone',
+    '',
+  );
   await waitForTransitionEligibility(page);
   await page.getByRole('link', { name: 'VIEW RESUME', exact: true }).click();
   await expectDry('/resume/');
@@ -521,5 +591,8 @@ test('Reduced motion disables cross-document transitions', async ({ page }) => {
     )
     .toBe('no');
   await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
-  await expect(page.locator('html')).not.toHaveAttribute('data-water');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-transition-water',
+    'no',
+  );
 });

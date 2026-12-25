@@ -134,7 +134,7 @@ const serializedStructuredData = structuredData
     {hasSharedMedia && <script is:inline>(()=>{
 const d=document,r=d.documentElement,p0=location.pathname,H=p0==='/',L=addEventListener,R=removeEventListener,M=Math,S=M.sin;
 const mq=matchMedia('(width>=48rem) and (orientation:landscape)'),gr=e=>e.getBoundingClientRect(),go=top=>scrollTo({behavior:'instant',top}),sr=v=>history.scrollRestoration=v;
-const on=()=>mq.matches?d.querySelector('header[data-stage-tone]'):[...d.querySelectorAll('[data-vt-slug]')].some(e=>{const b=gr(e),y=innerHeight/2;return b.top<=y&&y<b.bottom});
+const on=()=>mq.matches?d.querySelector('header[data-stage-tone]')?.dataset.stageTone:[...d.querySelectorAll('[data-vt-slug]')].some(e=>{const b=gr(e),y=innerHeight/2;return b.top<=y&&y<b.bottom});
 function fv(){
 const ps='::view-transition-'+(H?'new':'old')+'(root)',b=getComputedStyle(r,ps),f=parseFloat,w=f(b.width),h=f(b.height);
 const l=mq.matches,lg=l||matchMedia('(width>=40rem) and (orientation:portrait)').matches,D=lg?1100:900,s=w/12,iw=innerWidth;
@@ -171,7 +171,7 @@ w=H?el&&on():id===g;
 }
 }catch{w=false}
 if(!v||!g)return;
-const c=(H?el:d)?.querySelector('[data-vt-media]')?.style||{},V='viewTransitionName';
+const c=d.querySelector((H?`[data-vt-slug="${CSS.escape(g)}"] `:'')+'[data-vt-media]')?.style||{},V='viewTransitionName';
 c[V]='case-media';
 if(w)r.dataset.water=H?'rise':'drain';
 const end=()=>{c[V]='';if(w)delete r.dataset.water;if(k){R('scroll',k);R('load',k);k=0;sr('auto')}};
