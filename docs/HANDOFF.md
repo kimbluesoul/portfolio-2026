@@ -4,11 +4,11 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：R3「換場」已合併（#181）；下一件是進案例頁的「水退下去」小原型
-- 在等：PO（用 iPad 看正式站；開新對話做「水退下去」原型）
+- 現在：R3「換場」（#181）和 iPad 底部白邊修正（#183）已合併；下一件是進案例頁的「水退下去」小原型
+- 在等：PO（用 iPad 看 #181 剩下幾項；開新對話做「水退下去」原型）
 
 ## Status (2026-12-24)
-- **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei).
+- **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
 - **Work colour tone** (PO 2026-12-17, spec [`specs/work-tone.md`](specs/work-tone.md) #177, implementation #178 via the workbench, merged 2026-12-17): each case page uses its work's colour as the accent (header logo, active Work, eyebrows, accent words, Next arrow, link-card hover); FITZONE accent words get a yellow highlighter stroke; Home, About, Resume, 404 and every footer stay `#1F3BD6`. Tone hex values are primitives in `tokens.css`, mapped in `work-tones.css` under `data-work-tone`. Next arrows on hover / focus stay dark circle + white arrow on every work (PO, #178 fix round).
 - **Build-cache incident 2026-12-17**: branch previews and staging served a truncated SSS hero AVIF (`hero-showcase…Z1yWv4J.avif`, 9.7 KB instead of 77 KB) from a stale Cloudflare build cache; production was fine. The PO cleared the build cache (Workers & Pages → portfolio-2026 → Settings → Build → Build cache) and a clean build fixed it. A clean build takes about 15 minutes. If an image shows as a grey box on a preview only, compare its size with production before suspecting the code.
 - **Home fan** (PO 2026-12-15 → 12-16, specs [`specs/home-vfan.md`](specs/home-vfan.md) / [`specs/home-dfan.md`](specs/home-dfan.md), PR #156 with #168): phone vertical fan (swipe, no scroll effect) and desktop fan that straightens into the Home work list on scroll. Merged to `main` 2026-12-16. Pre-fan backup: tag `v-before-fan-2026-12-16`, branch preview `backup-before-fan`.
@@ -38,13 +38,13 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-**Update 2026-12-25 (latest, read first): #181 「換場」 is merged** (merge `cbdab3f`). Next = a small prototype of 「水退下去」, in a new conversation.
+**Update 2026-12-25 (latest, read first): #181 「換場」 is merged** (merge `cbdab3f`), **and so is #183, the iPad toolbar gap** (merge `a2897c5`; the PO checked the preview on the iPad: no problems). Next = a small prototype of 「水退下去」, in a new conversation.
 - **PO request (2026-12-25):** when a visitor clicks a work and enters its case page, that work's colour should feel like liquid draining away.
 - **Claude's proposal, shown to the PO:** the full-screen work colour drains downwards with a wavy edge, taking the large name and the text with it, and uncovers the case page. The card does not drain: it keeps today's morph into the case hero (`case-media`, 800 ms) and floats above the water. Total about 0.8–1 s.
 - **Defaults the PO has seen but not explicitly confirmed:** 「← 所有作品」 plays it in reverse (the water rises again); phones get it too, with a smaller and shorter wave.
 - **Limits:** builds on the existing cross-document View Transitions (`BaseLayout.astro`, `global.css`), no new library expected. Firefox and reduced motion keep switching instantly. Smoothness on a phone and iPad must be checked on the device.
 - **Order:** clickable prototype with speed and wave controls → the PO tunes it → spec with those numbers → Codex brief for a separate small PR. No spec and no brief exist yet.
-- **Still open from #181:** the PO could not open the preview on the iPad and checks production instead: portrait hero (no cut line in the pale cards), About jump (light header, eyebrow visible), rotation keeps the same work, first entry into 88WIN and BACK TO TOP in landscape. No result reported yet.
+- **Still open from #181** (not part of the #183 check list, except the portrait About jump): the PO checks on the iPad: portrait hero (no cut line in the pale cards), About jump (light header, eyebrow visible), rotation keeps the same work, first entry into 88WIN and BACK TO TOP in landscape. No result reported yet.
 
 **Update 2026-12-24: R3 = 「換場」.** The PO found the site still too plain and sent seven effect libraries (React Bits, Skillry, Aceternity, Motion Primitives, Cult UI, Animate UI, Libraries.dev). Claude's reading: below the hero every screen is the same grey card grid. Two mood prototypes in https://claude.ai/artifact/PcvbndLdYSU6pCuQYxLUdQ (source `specs/home-stage/prototype.src.html`, copy with images in `%LOCALAPPDATA%/Temp/pf-backup/r3-mood/`): **the PO picked A 「換場」**; B 「一筆畫」 (one line from the logo down the page) was not chosen. The effects are rebuilt natively, no React and no library. PO answers the same day: phone = full-screen colour blocks with normal scrolling (no wave); cards play today's video while a work stands still; JHANYU and HUIFA swap (06 / 07); **About, contact and resume stay exactly as they are**. Claude's defaults the PO has not judged yet, to check on the preview: index text less faded than the prototype (contrast), 「← 所有作品」 returns to the same work, header jumps crossfade instead of scrolling past every colour, tags leave Home. **Brief:** `workbench/briefs/portfolio-2026/home-stage.md` (GPT-6.3 Astra, 高). **Next:** the PO merges the spec PR (`docs/home-stage-spec`), then runs the workbench command with `-Extra`; then the PO checks the preview at 1920, 390 and on an iPad. After the merge: the Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
 
@@ -96,6 +96,10 @@ How to start: Figma exploration first, then a quick Artifact prototype for the m
 ## Backlog (non-blocking review findings)
 | Source | Item |
 |---|---|
+| #183 P3 | Toolbar collapsed: the first frame of a work change may show a 2–10 px corner of the next card at the bottom (calculated, not seen by the PO on the iPad). If it shows, start the card below the paint height; resting positions stay |
+| #183 P3 | `--stage-layout-height` / `--stage-paint-height` are set on `html:has(work-stage)`; Firefox 114 has no `:has()`. Define them on the Home `html` instead |
+| #183 P3 | Remove the two `console.info` calls in `tests/e2e/home-stage.spec.ts` |
+| #183 P3 | Docs (Claude): the `<work-stage>` row in ARCHITECTURE does not mention the layout / paint height split |
 | #181 P2 | About jump on Home: clicking About while Chromium is still scrolling smoothly to HUIFA can overshoot by a few px. Stop the running scroll first and add a test |
 | #181 P2 | E2E cases that passed only on retry: WebKit long jump (Contact → BACK TO TOP) and first entry into 88Win, WebKit 360 px `/404/` overflow, Chromium landscape 88Win size. Find the cause if they recur; the WebKit ones could be a real iPad problem |
 | #181 P2 | Reloading at About or the footer may flash the hero first |
