@@ -4,10 +4,11 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：R3「換場」已合併；「水退下去」手感已定（輕柔），規格和 Codex 指令寫好了
-- 在等：PO（合併「水退下去」規格 PR，再跑工作台；用 iPad 看 #181 剩下幾項）
+- 現在：R3「換場」和「水退下去」（#186）都已合併
+- 在等：PO（用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
 
-## Status (2026-12-24)
+## Status (2026-12-25)
+- **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). No device result from the PO is recorded yet.
 - **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
 - **Work colour tone** (PO 2026-12-17, spec [`specs/work-tone.md`](specs/work-tone.md) #177, implementation #178 via the workbench, merged 2026-12-17): each case page uses its work's colour as the accent (header logo, active Work, eyebrows, accent words, Next arrow, link-card hover); FITZONE accent words get a yellow highlighter stroke; Home, About, Resume, 404 and every footer stay `#1F3BD6`. Tone hex values are primitives in `tokens.css`, mapped in `work-tones.css` under `data-work-tone`. Next arrows on hover / focus stay dark circle + white arrow on every work (PO, #178 fix round).
 - **Build-cache incident 2026-12-17**: branch previews and staging served a truncated SSS hero AVIF (`hero-showcase…Z1yWv4J.avif`, 9.7 KB instead of 77 KB) from a stale Cloudflare build cache; production was fine. The PO cleared the build cache (Workers & Pages → portfolio-2026 → Settings → Build → Build cache) and a clean build fixed it. A clean build takes about 15 minutes. If an image shows as a grey box on a preview only, compare its size with production before suspecting the code.
@@ -35,10 +36,16 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| `docs/water-drain-spec` | Spec for 「水退下去」 | PO merge, then the workbench run |
+| — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-**Update 2026-12-25 later (latest, read first): 「水退下去」 is specified.** The PO picked preset **「輕柔」** (large screens 1100 ms / 30 px, phones 900 ms / 15 px, no film) in the prototype https://claude.ai/artifact/4hTEbiJg98nmX7RHNa8tum. Spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33. Claude proved the method on the live pages in Edge at three sizes, both directions; Safari is not proven yet (CI WebKit and the PO's devices). **Brief:** `workbench/briefs/portfolio-2026/water-drain.md` (GPT-6.2 Sol, 高). **Next:** the PO merges the spec PR, runs the workbench, then checks the preview on an iPhone and the iPad. The going-back motion and the phone version were in the prototype the PO tuned; the rule that the hero fan keeps today's crossfade is Claude's default, to confirm on the preview.
+**Update 2026-12-25 after the merge (latest, read first): 「水退下去」 is merged (#186, `78c45ab`).** Claude APPROVED it after one fix round; review findings that did not block are in the Backlog. **Next:**
+1. The PO checks on an iPhone and the iPad (no result reported yet): the wave is smooth both ways; the return lands on the same work, not at its top; no flash of Home in the last moment of the drain. On the desktop: a card in the hero fan opens with today's crossfade and no water (Claude's default, still to be confirmed).
+2. The PO checks the #181 items on the iPad, listed under 「Still open from #181」 below.
+3. If a flash or a jump shows, the first two #186 P2 rows in the Backlog are the likely causes: write a fix brief from them.
+4. If all is fine, the PO decides whether R3 is finished. The Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
+
+**Update 2026-12-25 earlier: 「水退下去」 is specified.** The PO picked preset **「輕柔」** (large screens 1100 ms / 30 px, phones 900 ms / 15 px, no film) in the prototype https://claude.ai/artifact/4hTEbiJg98nmX7RHNa8tum. Spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33. Claude proved the method on the live pages in Edge at three sizes, both directions; Safari is not proven yet (CI WebKit and the PO's devices). **Brief:** `workbench/briefs/portfolio-2026/water-drain.md` (GPT-6.2 Sol, 高). **Next:** the PO merges the spec PR, runs the workbench, then checks the preview on an iPhone and the iPad. The going-back motion and the phone version were in the prototype the PO tuned; the rule that the hero fan keeps today's crossfade is Claude's default, to confirm on the preview.
 
 **Update 2026-12-25: #181 「換場」 is merged** (merge `cbdab3f`), **and so is #183, the iPad toolbar gap** (merge `a2897c5`; the PO checked the preview on the iPad: no problems). Next = a small prototype of 「水退下去」, in a new conversation.
 - **PO request (2026-12-25):** when a visitor clicks a work and enters its case page, that work's colour should feel like liquid draining away.
@@ -98,6 +105,11 @@ How to start: Figma exploration first, then a quick Artifact prototype for the m
 ## Backlog (non-blocking review findings)
 | Source | Item |
 |---|---|
+| #186 P2 | The drain has no end state held (`BaseLayout.astro`): Home could flash in the last frame. Theoretical, not seen; hold the end state if the PO sees it |
+| #186 P2 | The restored scroll position is held only until the transition ends: on a slow phone, Safari may still jump to the top of the work when the page loads later. Hold until load, release when the visitor scrolls |
+| #186 P2 | The 1600 × 900 case in `page-transitions.spec.ts` sometimes passes only on retry. Find the cause |
+| #186 P3 | 「No water」 tests for the fan and About run at desktop width only; add 820 and 390, and browser Back to the hero after opening from the fan |
+| #186 P3 | The inline transition script is hard to read and 19 bytes under its 2,560-byte limit; consider readable source minified at build |
 | #183 P3 | Toolbar collapsed: the first frame of a work change may show a 2–10 px corner of the next card at the bottom (calculated, not seen by the PO on the iPad). If it shows, start the card below the paint height; resting positions stay |
 | #183 P3 | `--stage-layout-height` / `--stage-paint-height` are set on `html:has(work-stage)`; Firefox 114 has no `:has()`. Define them on the Home `html` instead |
 | #183 P3 | Remove the two `console.info` calls in `tests/e2e/home-stage.spec.ts` |
@@ -164,7 +176,7 @@ Redesign 2026-12 (PO 2026-12-17) = R1–R3, from the parking lot above.
 | M5 Launch hardening | Done: 404 and sitemap (M0–M1), share preview #85 / #86, JSON-LD #89; no custom domain (PO) |
 | R1 首頁扇形 | 完成：phone vertical fan + desktop fan → list (#156, #168, merged 2026-12-16) |
 | R2 作品色調 | 完成：spec #177, implementation #178 (merged 2026-12-17) |
-| R3 個性與動態 | 進行中：Home 「換場」 spec [`specs/home-stage.md`](specs/home-stage.md) (PO 2026-12-24); implementation not started |
+| R3 個性與動態 | 進行中：Home 「換場」 (#181, #183) and 「水退下去」 (#186) merged 2026-12-25; the PO's device check is open |
 
 ## Workflow
 Product Owner confirms the spec → Claude writes the task brief (AGENTS.md) → Codex implements, local gates green → PR (template: acceptance, not done, known limits, review focus) → 4 CI checks green → Claude reviews (P0–P3 + category) → one fix round → Claude re-reviews → Product Owner decides product / UI questions and merges.

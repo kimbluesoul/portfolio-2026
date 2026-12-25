@@ -20,7 +20,7 @@ Reference images (real page transitions on the live pages, 1600 × 900 and 390 �
 | Reduced motion, Firefox | instant, as today |
 
 「On a work colour」 means:
-- Landscape from 48rem (stage): the header has `data-stage-tone`.
+- Landscape from 48rem (stage): the header has a non-empty `data-stage-tone` (the hero and About set it to an empty string).
 - Everywhere else (blocks): the vertical centre of the viewport lies inside one of the `#work-<slug>` articles. Two work colours may be on the screen; both drain together.
 
 ## Numbers
