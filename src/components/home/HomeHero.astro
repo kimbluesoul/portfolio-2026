@@ -1362,7 +1362,8 @@ const first = cards[0]!;
       pointer-events: none;
     }
 
-    work-fan[inert] :is(.fan-card, .fan-arrow) {
+    work-fan[inert] .fan-card,
+    work-fan[aria-hidden='true'] .fan-arrow {
       pointer-events: none;
     }
   }

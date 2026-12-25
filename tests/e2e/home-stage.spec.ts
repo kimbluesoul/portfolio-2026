@@ -60,7 +60,7 @@ test.describe('iPad with a larger paint viewport', () => {
     await page.setViewportSize({ width: 1180, height: 746 });
     await page.goto('/#work-hwa-fong');
     await page.evaluate(() => document.fonts.ready);
-    const active = page.locator('#work article:not([inert])');
+    const active = page.locator('#work article[data-standing]');
     const panel = active.locator('.panel');
     const header = page.locator('.site-header');
     const about = page.locator('.about-reveal');
@@ -326,6 +326,284 @@ for (const width of [390, 360, 1920]) {
 const portrait = { width: 820, height: 1180 };
 const landscape = { width: 1180, height: 820 };
 
+async function moveStage(page: Page, position: number) {
+  await page.locator('#work').evaluate(async (work, position) => {
+    const step = 1.15 * work.getBoundingClientRect().height;
+    scrollTo({ top: Math.ceil(position * step), behavior: 'instant' });
+    const cards = [
+      ...document.querySelectorAll<HTMLElement>(
+        '#work .media, [data-fan-card]',
+      ),
+    ];
+    let previous = '';
+    let stillFrames = 0;
+    await new Promise<void>((resolve) => {
+      const sample = () => {
+        const poses = cards.map(({ style }) => style.transform).join(';');
+        stillFrames = poses === previous ? stillFrames + 1 : 0;
+        previous = poses;
+        if (stillFrames === 3) resolve();
+        else requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(sample));
+    });
+  }, position);
+}
+
+async function stageHits(page: Page) {
+  return page.evaluate(() => {
+    const centre = (element: Element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
+    };
+    const cardSelector =
+      '#work .media, [data-fan-card]:not([data-fan-offstage])';
+    const points = [...document.querySelectorAll(cardSelector)]
+      .filter((card) => getComputedStyle(card).visibility === 'visible')
+      .map((card) => ({ kind: 'card', ...centre(card) }))
+      .filter(
+        ({ x, y }) => x >= 0 && x < innerWidth && y >= 0 && y < innerHeight,
+      );
+    points.push({
+      kind: 'button',
+      ...centre(document.querySelector('#work .action')!),
+    });
+    const nav = document.querySelector(
+      '#work nav:not([inert]) a[aria-current]',
+    );
+    if (nav && getComputedStyle(nav).visibility === 'visible')
+      points.push({ kind: 'index', ...centre(nav) });
+    const hit = ({ x, y }: { x: number; y: number }) =>
+      document.elementFromPoint(x, y);
+    const href = (element: Element | null) =>
+      element?.closest('a')?.getAttribute('href') ?? null;
+    const actual = points.map((point) => href(hit(point)));
+
+    // Let the browser hit-test the painted button inside the wave. Expose
+    // painted card surfaces here even if the live hit area is disabled.
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`
+      ${cardSelector}, #work .action { pointer-events: auto !important; }
+      #work article > a::after { pointer-events: none !important; }
+    `);
+    const styles = document.adoptedStyleSheets;
+    const inert = [
+      ...document.querySelectorAll<HTMLElement>(
+        '#work article[inert], work-fan[inert]',
+      ),
+    ];
+    try {
+      document.adoptedStyleSheets = [...styles, sheet];
+      inert.forEach((element) => (element.inert = false));
+      return points.map((point, index) => {
+        const element = hit(point);
+        const action = element?.closest('.action');
+        const expected = action
+          ? href(action.closest('article')!.querySelector('a'))
+          : href(element);
+        return { ...point, expected, actual: actual[index] };
+      });
+    } finally {
+      inert.forEach((element) => (element.inert = true));
+      document.adoptedStyleSheets = styles;
+    }
+  });
+}
+
+async function expectDuroHold(page: Page) {
+  await expect(page.locator('#work article[data-standing]')).toHaveId(
+    'work-hwa-fong',
+  );
+  await expect
+    .poll(() =>
+      page.locator('#work').evaluate(async (work) => {
+        const start = scrollY;
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+        const hold = 2.17 * 1.15 * work.getBoundingClientRect().height;
+        return Math.max(Math.abs(scrollY - hold), Math.abs(scrollY - start));
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => history.state.stageWork)).toBe(
+    'work-hwa-fong',
+  );
+}
+
+test.describe('landscape touch while the Home stage moves', () => {
+  test.use({
+    hasTouch: true,
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+
+  for (const viewport of [landscape, { width: 1024, height: 768 }]) {
+    test(`visible cards and buttons open at ${viewport.width} × ${viewport.height}`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(() => {
+        addEventListener('pageshow', ({ persisted }) => {
+          document.documentElement.dataset.cached = String(persisted);
+        });
+      });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const positions = [
+        0.5,
+        ...Array.from({ length: 41 }, (_, i) => (100 + 5 * i) / 100),
+        7.1,
+        7.6,
+      ];
+      const results = [];
+      for (const position of positions) {
+        await moveStage(page, position);
+        const hits = await stageHits(page);
+        for (const { kind, actual, expected } of hits)
+          expect(actual, `${position.toFixed(2)} ${kind}`).toBe(expected);
+        const button = hits.find(({ kind }) => kind === 'button')!;
+        if (position === 7.6) expect(button.expected).toBeNull();
+        else expect(button.expected).toMatch(/^\/work\/[^/]+\/$/);
+        if (position === 0.5)
+          expect(
+            hits.some(
+              ({ kind, expected }) =>
+                kind === 'card' && expected === '/work/hwa-fong/',
+            ),
+          ).toBe(true);
+        results.push({
+          position,
+          cards: [
+            ...new Set(
+              hits
+                .filter(
+                  ({ kind, expected }) =>
+                    kind === 'card' && expected?.startsWith('/work/'),
+                )
+                .map(({ expected }) => expected),
+            ),
+          ],
+          button: button.expected,
+        });
+      }
+      console.info(
+        'Home stage touch targets',
+        viewport,
+        JSON.stringify(results),
+      );
+
+      for (const [position, kind, slug] of [
+        [0.5, 'card', 'hwa-fong'],
+        [1.45, 'card', '88win'],
+        [1.45, 'button', '88win'],
+        [1.9, 'card', 'hwa-fong'],
+        [7.6, 'card', 'huifa'],
+      ] as const) {
+        await page.goto('/');
+        await moveStage(page, position);
+        const href = `/work/${slug}/`;
+        const target = (await stageHits(page)).find(
+          (hit) => hit.kind === kind && hit.expected === href,
+        );
+        expect(target, `${position.toFixed(2)} ${kind} ${slug}`).toBeDefined();
+        await page.touchscreen.tap(target!.x, target!.y);
+        await expect(page).toHaveURL(href);
+        if (position === 1.9) {
+          await page.goBack();
+          await expectDuroHold(page);
+          if (browserName === 'chromium')
+            await expect(page.locator('html')).toHaveAttribute(
+              'data-cached',
+              'false',
+            );
+        }
+      }
+    });
+  }
+});
+
+test('Back restores the middle of the DURO hold from the back-forward cache', async ({
+  browser,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'This test enables the Chromium back-forward cache.',
+  );
+  const cachedBrowser = await browser.browserType().launch({
+    ignoreDefaultArgs: ['--disable-back-forward-cache'],
+  });
+  try {
+    const page = await cachedBrowser.newPage({
+      baseURL: baseURL!,
+      viewport: landscape,
+      hasTouch: true,
+      reducedMotion: 'no-preference',
+    });
+    await page.addInitScript(() => {
+      addEventListener('pageshow', ({ persisted }) => {
+        if (persisted) document.documentElement.dataset.cached = '';
+      });
+    });
+    await page.goto('/');
+    await moveStage(page, 1.9);
+    const target = (await stageHits(page)).find(
+      ({ kind, expected }) => kind === 'card' && expected === '/work/hwa-fong/',
+    );
+    expect(target).toBeDefined();
+    await page.touchscreen.tap(target!.x, target!.y);
+    await expect(page).toHaveURL('/work/hwa-fong/');
+    await page.goBack();
+    await expect(page.locator('html')).toHaveAttribute('data-cached');
+    await expectDuroHold(page);
+  } finally {
+    await cachedBrowser.close();
+  }
+});
+
+test('moving stage cards leave the tab order and Ctrl-click preserves Home history', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Ctrl-click opens a new tab in desktop Chromium.',
+  );
+  await page.setViewportSize(landscape);
+  await page.goto('/#work');
+  await page.locator('#work-88win > a').focus();
+  await expect(page.locator('#work-88win > a')).toBeFocused();
+  await moveStage(page, 1.45);
+  await expect(
+    page.locator('#work article[data-standing], #work article a:focus'),
+  ).toHaveCount(0);
+  await expect(
+    page.locator('#work article:not([inert]) > a:not([tabindex="-1"])'),
+  ).toHaveCount(0);
+  await page.locator('#work nav a').first().focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(
+    page.locator('#work article a:focus, [data-fan-card]:focus'),
+  ).toHaveCount(0);
+
+  const y = await page.evaluate(() => scrollY);
+  await expect
+    .poll(() => page.evaluate(() => history.state.stageScroll))
+    .toBe(y);
+  const before = await page.evaluate(() => history.state);
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.locator('#work-88win .media').click({ modifiers: ['Control'] }),
+  ]);
+  await expect(popup).toHaveURL('/work/88win/');
+  await popup.close();
+  await expect(page).toHaveURL('/#work');
+  expect(await page.evaluate(() => history.state)).toEqual(before);
+});
+
 test.describe('portrait tablet blocks', () => {
   test.use({ viewport: portrait, hasTouch: true });
 
@@ -450,7 +728,7 @@ test.describe('portrait tablet blocks', () => {
         await page.goto(section === 'sss' ? '/#work-sss' : '/');
         const header = page.locator('.site-header');
         const work = page.locator('#work-sss');
-        const active = page.locator('#work article:not([inert])');
+        const active = page.locator('#work article[data-standing]');
         if (section === 'about')
           await header.locator('a[href="/#about"]').click();
         if (section === 'contact')
@@ -474,7 +752,9 @@ test.describe('portrait tablet blocks', () => {
               await expect
                 .poll(async () => Math.abs((await work.boundingBox())!.y))
                 .toBeLessThanOrEqual(2);
-              await expect(active).toHaveCount(7);
+              await expect(
+                page.locator('#work article:not([inert])'),
+              ).toHaveCount(7);
               await expect(work.locator('.media')).toHaveCSS(
                 'transform',
                 'none',
@@ -587,7 +867,7 @@ test.describe('desktop stage', () => {
         (i) => scrollTo({ top: 1080 * 1.15 * (i + 1.17), behavior: 'instant' }),
         i,
       );
-      const active = page.locator('#work article:not([inert])');
+      const active = page.locator('#work article[data-standing]');
       await expect(active).toHaveId('work-' + id);
       await expect(page.locator('#work nav [aria-current]')).toHaveAttribute(
         'href',
@@ -689,14 +969,14 @@ test.describe('desktop stage', () => {
       /^path\(.*C/,
     );
     await expect(page.locator('#work [data-state="playing"]')).toHaveCount(0);
-    await expect(page.locator('#work article:not([inert])')).toHaveCount(0);
+    await expect(page.locator('#work article[data-standing]')).toHaveCount(0);
   });
 
   test('long jumps only paint the endpoints, adjacent index links animate', async ({
     page,
   }) => {
     await page.goto('/#work-huifa');
-    await expect(page.locator('#work article:not([inert])')).toHaveId(
+    await expect(page.locator('#work article[data-standing]')).toHaveId(
       'work-huifa',
     );
     await page.evaluate(() => {
@@ -715,7 +995,7 @@ test.describe('desktop stage', () => {
       sample();
     });
     await page.locator('.site-header a[href="/#work"]').click();
-    await expect(page.locator('#work article:not([inert])')).toHaveId(
+    await expect(page.locator('#work article[data-standing]')).toHaveId(
       'work-88win',
     );
     await expect(page.locator('html')).toHaveAttribute(
@@ -729,7 +1009,7 @@ test.describe('desktop stage', () => {
     expect(await page.evaluate(() => scrollY)).toBe(start);
     await next.press('Enter');
     await expect(page.locator('#work .media:visible')).toHaveCount(2);
-    await expect(page.locator('#work article:not([inert])')).toHaveId(
+    await expect(page.locator('#work article[data-standing]')).toHaveId(
       'work-hwa-fong',
     );
     await page.locator('.site-header a[href="#contact"]').click();
@@ -752,7 +1032,7 @@ test.describe('desktop stage', () => {
       await route.continue();
     });
     await page.goto('/#work-sss', { waitUntil: 'domcontentloaded' });
-    const active = page.locator('#work article:not([inert])');
+    const active = page.locator('#work article[data-standing]');
     await expect(active).toHaveId('work-sss');
     const stills = await page
       .locator(
@@ -794,7 +1074,7 @@ test.describe('desktop stage', () => {
     page,
   }) => {
     await page.goto('/#work-88win');
-    const active = page.locator('#work article:not([inert])');
+    const active = page.locator('#work article[data-standing]');
     await expect(active).toHaveId('work-88win');
     await page.evaluate(() => scrollTo(0, innerHeight * 1.15 * 4.17));
     await expect(active).toHaveId('work-sss');
@@ -859,7 +1139,7 @@ test.describe('desktop stage', () => {
     await expect(root).toHaveAttribute('data-return-name', 'case-media');
     resolve();
     await page.waitForLoadState('load');
-    await expect(page.locator('#work article:not([inert])')).toHaveId(
+    await expect(page.locator('#work article[data-standing]')).toHaveId(
       'work-sss',
     );
     await expect(root).not.toHaveAttribute('data-hero-flash');
@@ -869,7 +1149,7 @@ test.describe('desktop stage', () => {
     page,
   }) => {
     await page.goto('/#work-jhanyu');
-    const current = page.locator('#work article:not([inert])');
+    const current = page.locator('#work article[data-standing]');
     await expect(current).toHaveId('work-jhanyu');
     await page.reload();
     await expect(current).toHaveId('work-jhanyu');
@@ -910,7 +1190,7 @@ test.describe('desktop stage', () => {
   }) => {
     for (const id of slugs) {
       await page.goto('/#work-' + id);
-      await expect(page.locator('#work article:not([inert])')).toHaveId(
+      await expect(page.locator('#work article[data-standing]')).toHaveId(
         'work-' + id,
       );
       await page.locator('.site-header a[href="/#about"]').click();
@@ -954,7 +1234,7 @@ test.describe('desktop stage', () => {
             }),
           i,
         );
-        const active = page.locator('#work article:not([inert])');
+        const active = page.locator('#work article[data-standing]');
         await expect(active).toHaveId('work-' + slug);
         const result = await active.evaluate((article) => {
           const rect = (s: string) =>
@@ -1028,7 +1308,7 @@ test.describe('desktop stage', () => {
     for (const hash of ['', '#work-88win', '#work-fitzone', '#about']) {
       await page.goto('/' + hash);
       if (hash.startsWith('#work'))
-        await expect(page.locator('#work article:not([inert])')).toHaveId(
+        await expect(page.locator('#work article[data-standing]')).toHaveId(
           hash.slice(1),
         );
       if (hash === '#about')

@@ -432,7 +432,7 @@ const works = await Promise.all(
     }
 
     article:not([inert]) .media,
-    article:not([inert]) > a::after,
+    article[data-action-owner] > a::after,
     nav {
       pointer-events: auto;
     }
