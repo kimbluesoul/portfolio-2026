@@ -1248,6 +1248,34 @@ test.describe('desktop stage', () => {
     }
   });
 
+  test('keyboard jumps focus About and Contact without outlining the sections', async ({
+    page,
+  }) => {
+    for (const [name, id] of [
+      ['About', 'about'],
+      ['Contact', 'contact'],
+    ] as const) {
+      await page.goto('/');
+      await page
+        .locator('.site-header')
+        .getByRole('link', { name, exact: true })
+        .focus();
+      await page.keyboard.press('Enter');
+
+      const section = page.locator(`#${id}`);
+      await expect(section).toBeFocused();
+      await expect(page.locator(`#${id}:focus-visible`)).toBeFocused();
+      await expect(section).toHaveCSS('outline-style', 'none');
+
+      if (id === 'about') {
+        await page.keyboard.press('Tab');
+        const link = section.locator('a:focus');
+        await expect(link).toBeFocused();
+        await expect(link).toHaveCSS('outline-style', 'solid');
+      }
+    }
+  });
+
   for (const [width, height] of [
     [1280, 720],
     [1920, 950],

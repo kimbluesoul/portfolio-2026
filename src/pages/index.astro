@@ -188,6 +188,11 @@ const structuredData = createHomeStructuredData({
     display: none;
   }
 
+  #about:focus,
+  #contact:focus {
+    outline: none;
+  }
+
   /* Land on the wrapper's top edge so the header clears the last work. */
   work-stage + .about-reveal #about {
     scroll-margin-top: var(--about-inset, 0);
