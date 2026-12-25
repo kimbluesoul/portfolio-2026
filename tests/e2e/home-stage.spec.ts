@@ -386,7 +386,7 @@ async function stageHits(page: Page) {
       ${cardSelector}, #work .action { pointer-events: auto !important; }
       #work article > a::after { pointer-events: none !important; }
     `);
-    const styles = document.adoptedStyleSheets;
+    const styles = [...document.adoptedStyleSheets];
     const inert = [
       ...document.querySelectorAll<HTMLElement>(
         '#work article[inert], work-fan[inert]',
@@ -534,6 +534,7 @@ test('Back restores the middle of the DURO hold from the back-forward cache', as
     'This test enables the Chromium back-forward cache.',
   );
   const cachedBrowser = await browser.browserType().launch({
+    channel: 'chromium',
     ignoreDefaultArgs: ['--disable-back-forward-cache'],
   });
   try {
@@ -556,7 +557,8 @@ test('Back restores the middle of the DURO hold from the back-forward cache', as
     expect(target).toBeDefined();
     await page.touchscreen.tap(target!.x, target!.y);
     await expect(page).toHaveURL('/work/hwa-fong/');
-    await page.goBack();
+    await page.evaluate(() => history.back());
+    await expect(page).toHaveURL('/');
     await expect(page.locator('html')).toHaveAttribute('data-cached');
     await expectDuroHold(page);
   } finally {
@@ -594,12 +596,12 @@ test('moving stage cards leave the tab order and Ctrl-click preserves Home histo
     .poll(() => page.evaluate(() => history.state.stageScroll))
     .toBe(y);
   const before = await page.evaluate(() => history.state);
-  const [popup] = await Promise.all([
-    page.waitForEvent('popup'),
+  const [tab] = await Promise.all([
+    page.context().waitForEvent('page', { timeout: 5000 }),
     page.locator('#work-88win .media').click({ modifiers: ['Control'] }),
   ]);
-  await expect(popup).toHaveURL('/work/88win/');
-  await popup.close();
+  await expect(tab).toHaveURL('/work/88win/');
+  await tab.close();
   await expect(page).toHaveURL('/#work');
   expect(await page.evaluate(() => history.state)).toEqual(before);
 });

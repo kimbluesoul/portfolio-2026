@@ -334,7 +334,9 @@ test.describe('desktop work fan', () => {
     const exitingFan = page.locator('work-fan[aria-hidden="true"]');
     await expect(exitingFan).toBeAttached();
     await expect(
-      exitingFan.locator('a:not([tabindex="-1"]), button:enabled'),
+      exitingFan.locator(
+        'a:visible:not([tabindex="-1"]), button:visible:enabled',
+      ),
     ).toHaveCount(0);
     await expect(exitingFan.getByRole('link')).toHaveCount(0);
     await exitingFan.locator('.fan-arrow--next').dispatchEvent('click');

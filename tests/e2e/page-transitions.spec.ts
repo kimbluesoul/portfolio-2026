@@ -163,9 +163,18 @@ test.describe('hero handover', () => {
       'aria-hidden',
       'true',
     );
-    const card = page.locator('work-fan a[href="/work/hwa-fong/"]');
     await waitForTransitionEligibility(page);
-    await card.tap();
+    const hit = await page.waitForFunction(() => {
+      const card = document.querySelector(
+        '[data-fan-card][href="/work/hwa-fong/"]',
+      )!;
+      const { left, top, width, height } = card.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+      return card.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    });
+    const { x, y } = (await hit.jsonValue())!;
+    await page.touchscreen.tap(x, y);
     await expect(page).toHaveURL('/work/hwa-fong/');
     await expect(page.locator('html')).toHaveAttribute(
       'data-transition-pagereveal',
