@@ -1518,13 +1518,13 @@ test.describe('landscape touch scroll snapping', () => {
       expect(Math.abs(firstHold - 1.17 * step)).toBeLessThanOrEqual(1);
 
       await page.evaluate(() => {
-        const samples: number[] = [];
-        (window as Window & { __snapSamples?: number[] }).__snapSamples =
-          samples;
+        (window as Window & { __snapSamples?: number[] }).__snapSamples = [];
         addEventListener(
           'scroll',
           () => {
-            samples.push(scrollY);
+            (
+              window as Window & { __snapSamples?: number[] }
+            ).__snapSamples?.push(scrollY);
           },
           { passive: true },
         );
@@ -1561,15 +1561,14 @@ test.describe('landscape touch scroll snapping', () => {
       ).toBe(true);
 
       // Reload inside About preserves its scroll position.
-      const aboutInterior = await ask(Math.round(aboutStop + 120));
-      expect(Math.abs(aboutInterior - (aboutStop + 120))).toBeLessThanOrEqual(
-        1,
+      await ask(aboutStop);
+      const maxScroll = await page.evaluate(
+        () => document.documentElement.scrollHeight - innerHeight,
       );
-      if (await page.evaluate(() => 'onscrollend' in window)) {
-        await expect
-          .poll(() => page.evaluate(() => history.state?.stageScroll))
-          .toBe(aboutInterior);
-      }
+      expect(maxScroll).toBeGreaterThan(aboutStop + 40);
+      const targetInterior = Math.round((aboutStop + maxScroll) / 2);
+      const aboutInterior = await ask(targetInterior);
+      expect(Math.abs(aboutInterior - targetInterior)).toBeLessThanOrEqual(1);
       await page.reload();
       await page.waitForLoadState('load');
       await waitForStageRest(page);
@@ -1584,8 +1583,8 @@ test.describe('landscape touch scroll snapping', () => {
       await page.locator('#work-sss .media').tap();
       await expect(page).toHaveURL('/work/sss/');
       await page.goBack();
-      await waitForStageRest(page);
       await expect(active).toHaveId('work-sss');
+      await waitForStageRest(page);
       expect(
         Math.abs((await page.evaluate(() => scrollY)) - 4.17 * step),
       ).toBeLessThanOrEqual(1);
@@ -1604,20 +1603,6 @@ test.describe('landscape touch scroll snapping', () => {
 
     const step = 1.15 * 768;
     const aboutStop = 7.34 * step + 768;
-    const { maxScroll, mainContactY } = await page.evaluate(() => {
-      const maxScroll = document.documentElement.scrollHeight - innerHeight;
-      const contact = document.getElementById('contact')!;
-      const rawTop =
-        scrollY +
-        contact.getBoundingClientRect().top -
-        parseFloat(getComputedStyle(contact).scrollMarginTop);
-      return {
-        maxScroll,
-        mainContactY: Math.max(0, Math.min(rawTop, maxScroll)),
-      };
-    });
-    expect(maxScroll).toBeGreaterThan(aboutStop + 200);
-
     const ask = async (top: number) => {
       await page.evaluate(
         (y) => scrollTo({ top: y, behavior: 'instant' }),
@@ -1627,7 +1612,38 @@ test.describe('landscape touch scroll snapping', () => {
       return page.evaluate(() => scrollY);
     };
 
-    const aboutTable = [];
+    const contactLink = page
+      .locator('.site-header')
+      .getByRole('link', { name: 'Contact', exact: true });
+
+    // Check Contact from the hero on a fresh load first, before About has rendered.
+    await contactLink.tap();
+    await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+    await waitForStageRest(page);
+    await expect(page.locator('#contact')).toBeInViewport();
+    const { maxScroll, mainContactY, fromHero } = await page.evaluate(() => {
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      const contact = document.getElementById('contact')!;
+      const rawTop =
+        scrollY +
+        contact.getBoundingClientRect().top -
+        parseFloat(getComputedStyle(contact).scrollMarginTop);
+      return {
+        maxScroll,
+        mainContactY: Math.max(0, Math.min(rawTop, maxScroll)),
+        fromHero: scrollY,
+      };
+    });
+    expect(maxScroll).toBeGreaterThan(aboutStop + 200);
+    expect(Math.abs(fromHero - mainContactY), 'hero').toBeLessThanOrEqual(1);
+
+    const aboutTable = [
+      {
+        asked: 'Contact from hero',
+        askedPx: Number(mainContactY.toFixed(2)),
+        finalPx: Number(fromHero.toFixed(2)),
+      },
+    ];
     for (const offset of [40, 120, 200]) {
       const target = aboutStop + offset;
       const finalPx = await ask(target);
@@ -1650,11 +1666,7 @@ test.describe('landscape touch scroll snapping', () => {
       finalPx: Number(endPx.toFixed(2)),
     });
 
-    const contactLink = page
-      .locator('.site-header')
-      .getByRole('link', { name: 'Contact', exact: true });
     for (const [label, startY] of [
-      ['hero', 0],
       ['About top', aboutStop],
       ['About middle', (aboutStop + maxScroll) / 2],
     ] as const) {
