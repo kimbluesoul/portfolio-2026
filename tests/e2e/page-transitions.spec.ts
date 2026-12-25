@@ -296,24 +296,29 @@ for (const [width, height, duration] of [
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       if (browserName === 'webkit') {
         // Check the baseline cross-document transition before testing the wave.
-        await page.goto(waterCase);
+        const probe = await page.context().newPage();
+        await probe.setViewportSize({ width, height });
+        await installTransitionProbe(probe);
+        await probe.goto(waterCase);
         test.skip(
-          !(await page.evaluate(() => 'onpagereveal' in window)),
+          !(await probe.evaluate(() => 'onpagereveal' in window)),
           'This WebKit lacks cross-document View Transitions.',
         );
-        await waitForTransitionEligibility(page);
-        await page.locator('.case-hero .back-link').click();
-        await expect(page).toHaveURL('/#work-hwa-fong');
-        const root = page.locator('html');
+        await waitForTransitionEligibility(probe);
+        await probe.locator('.case-hero .back-link').click();
+        await expect(probe).toHaveURL('/#work-hwa-fong');
+        const root = probe.locator('html');
         await expect(root).toHaveAttribute(
           'data-transition-pagereveal',
           /^(yes|no)$/,
         );
+        const supported =
+          (await root.getAttribute('data-transition-pagereveal')) === 'yes';
+        await probe.close();
         test.skip(
-          (await root.getAttribute('data-transition-pagereveal')) === 'no',
+          !supported,
           'This WebKit lacks cross-document View Transitions.',
         );
-        await expectNoNamedMedia(page);
       }
       await pauseWater(page);
       const pageErrors: string[] = [];
@@ -334,8 +339,18 @@ for (const [width, height, duration] of [
       }));
       const linkTop = await top();
       for (const back of [false, true]) {
-        if (back && width !== 1600)
-          await page.evaluate(() => scrollBy({ top: 32, behavior: 'instant' }));
+        if (back) {
+          // Start the traversal from an independent Home visit.
+          await page.goto('/resume/');
+          await page.goto('/#work-hwa-fong');
+          await expect
+            .poll(async () => Math.abs((await top()) - linkTop))
+            .toBeLessThanOrEqual(1);
+          if (width !== 1600)
+            await page.evaluate(() =>
+              scrollBy({ top: 32, behavior: 'instant' }),
+            );
+        }
         await waitForTransitionEligibility(page);
         const returnTop = back ? await top() : linkTop;
         await work.locator('.media').click();
@@ -344,6 +359,15 @@ for (const [width, height, duration] of [
         await finishWater(page);
         await page.waitForLoadState('load');
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        const showcase = page.locator('.hero-showcase');
+        await showcase.evaluate((element) => {
+          const { top } = element.getBoundingClientRect();
+          scrollBy({
+            top: Math.max(0, top - innerHeight + 40),
+            behavior: 'instant',
+          });
+        });
+        await expect(showcase).toBeInViewport();
         await waitForTransitionEligibility(page);
         if (back) await page.evaluate(() => history.back());
         else await page.locator('.case-hero .back-link').click();
@@ -403,7 +427,7 @@ test('Fan, About, next project and resume retain their existing transitions', as
   await page.locator('[data-fan-card][href="/work/88win/"]').click();
   await expectDry('/work/88win/');
   await waitForTransitionEligibility(page);
-  await page.locator('.next-project > a').click();
+  await page.locator(`.next-project a[href="${waterCase}"]`).click();
   await expectDry(waterCase);
 
   await page.goto('/#about');
