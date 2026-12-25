@@ -17,7 +17,7 @@ const installTransitionProbe = async (page: Page) => {
       attributes: true,
       attributeFilter: ['data-water'],
     });
-    setTimeout(() => {
+    const registerPageswap = () => {
       addEventListener('pageswap', (event) => {
         sessionStorage.setItem(
           'transition-pageswap',
@@ -56,7 +56,14 @@ const installTransitionProbe = async (page: Page) => {
           JSON.stringify(named),
         );
       });
-    }, 0);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', registerPageswap, {
+        once: true,
+      });
+    } else {
+      registerPageswap();
+    }
     addEventListener('pagereveal', (event) => {
       const root = document.documentElement;
       const current = root.getAttribute('data-water');
