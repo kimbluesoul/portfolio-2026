@@ -87,6 +87,7 @@ class WorkStage extends HTMLElement {
   private actionX = 0;
   private actionY = 0;
   private openingWork = false;
+  private restored: number | null = null;
   private travel: { from: number; to: number; since: number } | null = null;
   private ready = document.readyState === 'complete';
   private reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -134,7 +135,8 @@ class WorkStage extends HTMLElement {
     window.addEventListener(
       'scrollend',
       () => {
-        if (this.ready && !this.travel) this.remember();
+        if (this.ready && !this.travel && this.restored === null)
+          this.remember();
       },
       { signal },
     );
@@ -153,6 +155,10 @@ class WorkStage extends HTMLElement {
     );
     window.addEventListener('keydown', this.key, { signal });
     window.addEventListener('pointerdown', this.cancel, { signal });
+    window.addEventListener('touchstart', this.cancel, {
+      signal,
+      passive: true,
+    });
     window.addEventListener('wheel', this.cancel, { signal, passive: true });
     this.reduce.addEventListener('change', this.layout, { signal });
     window.addEventListener(
@@ -248,10 +254,46 @@ class WorkStage extends HTMLElement {
     if (!this.enabled.matches) return;
     const index = this.destination(location.hash);
     const saved = history.state?.stageScroll;
-    if (typeof saved === 'number') this.place(saved);
-    else if (index >= 0) this.place(this.hold(index));
+    if (typeof saved === 'number') {
+      this.restored =
+        this.snap.matches &&
+        saved > (this.works.length + HOLD) * this.step + this.paintHeight
+          ? saved
+          : null;
+      this.place(saved);
+      if (this.restored !== null) this.keepRestored();
+    } else if (index >= 0) this.place(this.hold(index));
     else this.draw(performance.now(), true);
   };
+
+  private keepRestored() {
+    const apply = () => {
+      if (this.restored === null || !this.snap.matches) return;
+      const target = this.limit(this.restored);
+      if (Math.abs(scrollY - target) > 1) this.place(target);
+    };
+    const settle = () => {
+      apply();
+      requestAnimationFrame(() => {
+        apply();
+        void document.fonts.ready.then(() => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              apply();
+              this.restored = null;
+            }),
+          );
+        });
+      });
+    };
+    requestAnimationFrame(apply);
+    if (document.readyState === 'complete') settle();
+    else
+      window.addEventListener('load', settle, {
+        once: true,
+        signal: this.listeners!.signal,
+      });
+  }
 
   private remember = () => {
     if (!this.enabled.matches || this.openingWork) return;
@@ -307,6 +349,7 @@ class WorkStage extends HTMLElement {
 
   private cancel = () => {
     this.travel = null;
+    this.restored = null;
   };
 
   private handleClick = (event: MouseEvent) => {

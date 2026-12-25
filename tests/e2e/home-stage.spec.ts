@@ -1359,9 +1359,9 @@ test.describe('desktop stage', () => {
   });
 });
 
-async function waitForStageRest(page: Page) {
+async function waitForStageRest(page: Page, expectScrollEnd = false) {
   await page.evaluate(
-    () =>
+    (expectScrollEnd) =>
       new Promise<void>((resolve) => {
         const cards = [
           ...document.querySelectorAll<HTMLElement>(
@@ -1370,11 +1370,12 @@ async function waitForStageRest(page: Page) {
         ];
         let previous = '';
         let stable = 0;
-        let ended = !('onscrollend' in window);
+        let ended = !expectScrollEnd || !('onscrollend' in window);
         const onEnd = () => {
           ended = true;
         };
-        addEventListener('scrollend', onEnd, { once: true });
+        if (!ended) addEventListener('scrollend', onEnd, { once: true });
+        const fallbackFrames = expectScrollEnd ? 45 : 15;
         const check = () => {
           const snapshot = [
             scrollY.toFixed(2),
@@ -1383,13 +1384,14 @@ async function waitForStageRest(page: Page) {
           ].join('|');
           stable = snapshot === previous ? stable + 1 : 0;
           previous = snapshot;
-          if (stable >= 8 && (ended || stable >= 15)) {
+          if (stable >= 8 && (ended || stable >= fallbackFrames)) {
             removeEventListener('scrollend', onEnd);
             resolve();
           } else requestAnimationFrame(check);
         };
         requestAnimationFrame(() => requestAnimationFrame(check));
       }),
+    expectScrollEnd,
   );
 }
 
@@ -1452,11 +1454,12 @@ test.describe('landscape touch scroll snapping', () => {
       }> = [];
 
       const ask = async (top: number) => {
-        await page.evaluate(
-          (y) => scrollTo({ top: y, behavior: 'instant' }),
-          top,
-        );
-        await waitForStageRest(page);
+        const moved = await page.evaluate((y) => {
+          const before = scrollY;
+          scrollTo({ top: y, behavior: 'instant' });
+          return Math.abs(scrollY - before) > 0.5;
+        }, top);
+        await waitForStageRest(page, moved);
         return page.evaluate(() => scrollY);
       };
 
@@ -1571,6 +1574,7 @@ test.describe('landscape touch scroll snapping', () => {
       expect(Math.abs(aboutInterior - targetInterior)).toBeLessThanOrEqual(1);
       await page.reload();
       await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
       await waitForStageRest(page);
       expect(
         Math.abs((await page.evaluate(() => scrollY)) - aboutInterior),
