@@ -153,12 +153,14 @@ test.describe('hero handover', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
-    await page.evaluate(() =>
+    await page.evaluate(() => {
+      // Check a moment during a swipe without letting mandatory snapping move off it.
+      document.documentElement.style.scrollSnapType = 'none';
       scrollTo({
         top: Math.ceil(0.5 * 1.15 * innerHeight),
         behavior: 'instant',
-      }),
-    );
+      });
+    });
     await expect(page.locator('work-fan')).toHaveAttribute(
       'aria-hidden',
       'true',

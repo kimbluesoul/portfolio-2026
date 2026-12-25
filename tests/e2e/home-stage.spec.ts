@@ -107,6 +107,10 @@ test.describe('iPad with a larger paint viewport', () => {
       panelBottoms.push(bottom);
     }
 
+    // Check moments during a swipe without letting mandatory snapping move off them.
+    await page.evaluate(() => {
+      document.documentElement.style.scrollSnapType = 'none';
+    });
     await scroll(1.67 * step);
     const incoming = page.locator('#work-hwa-fong .panel');
     await expect(incoming).toHaveCSS('clip-path', /^path\(/);
@@ -152,6 +156,9 @@ test.describe('iPad with a larger paint viewport', () => {
     expect(await edgePixels(page, [surface], belowHeader)).toEqual(
       Array(16).fill(true),
     );
+    await page.evaluate(() => {
+      document.documentElement.style.removeProperty('scroll-snap-type');
+    });
     await scroll(7.17 * step);
     await expect(active).toHaveId('work-huifa');
     await expect(header).toHaveAttribute('data-stage-tone', 'huifa');
@@ -328,6 +335,8 @@ const landscape = { width: 1180, height: 820 };
 
 async function moveStage(page: Page, position: number) {
   await page.locator('#work').evaluate(async (work, position) => {
+    // Check a moment during a swipe without letting mandatory snapping move off it.
+    document.documentElement.style.scrollSnapType = 'none';
     const step = 1.15 * work.getBoundingClientRect().height;
     scrollTo({ top: Math.ceil(position * step), behavior: 'instant' });
     const cards = [
@@ -445,9 +454,14 @@ test.describe('landscape touch while the Home stage moves', () => {
     }) => {
       await page.setViewportSize(viewport);
       await page.addInitScript(() => {
-        addEventListener('pageshow', ({ persisted }) => {
-          document.documentElement.dataset.cached = String(persisted);
-        });
+        addEventListener(
+          'pageshow',
+          ({ persisted }) => {
+            document.documentElement.style.removeProperty('scroll-snap-type');
+            document.documentElement.dataset.cached = String(persisted);
+          },
+          { capture: true },
+        );
       });
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
@@ -516,6 +530,9 @@ test.describe('landscape touch while the Home stage moves', () => {
         await expect(page).toHaveURL(href);
         if (position === 1.9) {
           await page.goBack();
+          await page.evaluate(() =>
+            document.documentElement.style.removeProperty('scroll-snap-type'),
+          );
           await expectDuroHold(page);
           if (browserName === 'chromium')
             await expect(page.locator('html')).toHaveAttribute(
@@ -549,9 +566,16 @@ test('Back restores the middle of the DURO hold from the back-forward cache', as
       reducedMotion: 'no-preference',
     });
     await page.addInitScript(() => {
-      addEventListener('pageshow', ({ persisted }) => {
-        if (persisted) document.documentElement.dataset.cached = '';
-      });
+      addEventListener(
+        'pageshow',
+        ({ persisted }) => {
+          if (persisted) {
+            document.documentElement.style.removeProperty('scroll-snap-type');
+            document.documentElement.dataset.cached = '';
+          }
+        },
+        { capture: true },
+      );
     });
     await page.goto('/');
     await moveStage(page, 1.9);
@@ -564,6 +588,9 @@ test('Back restores the middle of the DURO hold from the back-forward cache', as
     await page.evaluate(() => history.back());
     await expect(page).toHaveURL('/');
     await expect(page.locator('html')).toHaveAttribute('data-cached');
+    await page.evaluate(() =>
+      document.documentElement.style.removeProperty('scroll-snap-type'),
+    );
     await expectDuroHold(page);
   } finally {
     await cachedBrowser.close();
@@ -859,6 +886,8 @@ test.describe('desktop stage', () => {
   test.use({
     viewport: { width: 1920, height: 1080 },
     deviceScaleFactor: 1,
+    hasTouch: false,
+    isMobile: false,
     reducedMotion: 'no-preference',
   });
   test('seven holds, one active link, sizes and colours', async ({ page }) => {
@@ -1219,6 +1248,34 @@ test.describe('desktop stage', () => {
     }
   });
 
+  test('keyboard jumps focus About and Contact without outlining the sections', async ({
+    page,
+  }) => {
+    for (const [name, id] of [
+      ['About', 'about'],
+      ['Contact', 'contact'],
+    ] as const) {
+      await page.goto('/');
+      await page
+        .locator('.site-header')
+        .getByRole('link', { name, exact: true })
+        .focus();
+      await page.keyboard.press('Enter');
+
+      const section = page.locator(`#${id}`);
+      await expect(section).toBeFocused();
+      await expect(page.locator(`#${id}:focus-visible`)).toBeFocused();
+      await expect(section).toHaveCSS('outline-style', 'none');
+
+      if (id === 'about') {
+        await page.keyboard.press('Tab');
+        const link = section.locator('a:focus');
+        await expect(link).toBeFocused();
+        await expect(link).toHaveCSS('outline-style', 'solid');
+      }
+    }
+  });
+
   for (const [width, height] of [
     [1280, 720],
     [1920, 950],
@@ -1328,4 +1385,477 @@ test.describe('desktop stage', () => {
       ).toEqual([]);
     }
   });
+});
+
+async function waitForStageRest(page: Page, expectScrollEnd = false) {
+  await page.evaluate(
+    (expectScrollEnd) =>
+      new Promise<void>((resolve) => {
+        const cards = [
+          ...document.querySelectorAll<HTMLElement>(
+            '#work .media, [data-fan-card]',
+          ),
+        ];
+        let previous = '';
+        let stable = 0;
+        let ended = !expectScrollEnd || !('onscrollend' in window);
+        const onEnd = () => {
+          ended = true;
+        };
+        if (!ended) addEventListener('scrollend', onEnd, { once: true });
+        const fallbackFrames = expectScrollEnd ? 45 : 15;
+        const check = () => {
+          const snapshot = [
+            scrollY.toFixed(2),
+            document.querySelector('#work article[data-standing]')?.id ?? '',
+            ...cards.map(({ style }) => style.transform),
+          ].join('|');
+          stable = snapshot === previous ? stable + 1 : 0;
+          previous = snapshot;
+          if (stable >= 8 && (ended || stable >= fallbackFrames)) {
+            removeEventListener('scrollend', onEnd);
+            resolve();
+          } else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(() => requestAnimationFrame(check));
+      }),
+    expectScrollEnd,
+  );
+}
+
+async function askStagePosition(page: Page, top: number) {
+  const moved = await page.evaluate((top) => {
+    const before = scrollY;
+    scrollTo({ top, behavior: 'instant' });
+    return Math.abs(scrollY - before) > 0.5;
+  }, top);
+  await waitForStageRest(page, moved);
+  return page.evaluate(() => scrollY);
+}
+
+function stageScrollSnapshot() {
+  const stage = document.querySelector<
+    HTMLElement & { reloadPosition?: number }
+  >('work-stage');
+  return {
+    stageScroll: history.state?.stageScroll ?? null,
+    scrollY,
+    maxScroll: document.documentElement.scrollHeight - innerHeight,
+    reloadPosition: stage?.reloadPosition ?? null,
+  };
+}
+
+test.describe('landscape touch scroll snapping', () => {
+  test.use({
+    hasTouch: true,
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+
+  for (const viewport of [landscape, { width: 1024, height: 768 }]) {
+    const size = `${viewport.width} × ${viewport.height}`;
+    const step = 1.15 * viewport.height;
+    const aboutStop = 7.34 * step + viewport.height;
+
+    test(`rests on stops and animates adjacent index taps at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('html')).toHaveCSS(
+        'scroll-snap-type',
+        'y mandatory',
+      );
+
+      const markerCheck = await page.evaluate(() => {
+        const stops = [
+          ...document.querySelectorAll<HTMLElement>('work-stage > .stage-stop'),
+        ];
+        return {
+          count: stops.length,
+          zeroHeight: stops.every(
+            (stop) => stop.getBoundingClientRect().height === 0,
+          ),
+          noPointer: stops.every(
+            (stop) => getComputedStyle(stop).pointerEvents === 'none',
+          ),
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      expect(markerCheck).toEqual({
+        count: 8,
+        zeroHeight: true,
+        noPointer: true,
+        overflow: 0,
+      });
+
+      const stops = [
+        { y: 0, id: null },
+        ...slugs.map((slug, k) => ({
+          y: (k + 1.17) * step,
+          id: `work-${slug}`,
+        })),
+      ];
+      const active = page.locator('#work article[data-standing]');
+      const table: Array<{
+        asked: string;
+        askedPx: number;
+        finalPx: number;
+        stop: string;
+      }> = [];
+
+      const ask = (top: number) => askStagePosition(page, top);
+
+      for (const ratio of [0.4, 0.7, 1.6, 1.7, 3.9]) {
+        const askedPx = ratio * step;
+        const finalPx = await ask(askedPx);
+        const match = stops.find((stop) => Math.abs(finalPx - stop.y) <= 1);
+        expect(match, `ratio ${ratio} -> ${finalPx}`).toBeDefined();
+        if (match!.id === null) {
+          await expect(active).toHaveCount(0);
+          await expect(page.locator('work-fan')).not.toHaveAttribute(
+            'aria-hidden',
+          );
+        } else {
+          await expect(active).toHaveId(match!.id);
+        }
+        table.push({
+          asked: `${ratio.toFixed(2)} × step`,
+          askedPx: Number(askedPx.toFixed(2)),
+          finalPx: Number(finalPx.toFixed(2)),
+          stop: match!.id ?? 'hero',
+        });
+      }
+
+      const huifaStop = 7.17 * step;
+      expect(Math.abs((await ask(huifaStop)) - huifaStop)).toBeLessThanOrEqual(
+        1,
+      );
+      await expect(active).toHaveId('work-huifa');
+
+      const halfway = (huifaStop + aboutStop) / 2;
+      const halfwayFinal = await ask(halfway);
+      const onHuifa = Math.abs(halfwayFinal - huifaStop) <= 1;
+      const onAbout = Math.abs(halfwayFinal - aboutStop) <= 1;
+      expect(onHuifa || onAbout, `halfway -> ${halfwayFinal}`).toBe(true);
+      await expect(page.locator('.about-wave')).toBeHidden();
+      if (onHuifa) {
+        await expect(active).toHaveId('work-huifa');
+      } else {
+        await expect(active).toHaveCount(0);
+        await expect(page.locator('.site-header')).not.toHaveAttribute(
+          'data-stage-tone',
+        );
+      }
+      table.push({
+        asked: 'halfway HUIFA..About',
+        askedPx: Number(halfway.toFixed(2)),
+        finalPx: Number(halfwayFinal.toFixed(2)),
+        stop: onHuifa ? 'work-huifa' : 'about',
+      });
+
+      // Adjacent index item taps animate smoothly forwards and backwards.
+      await page.goto('/#work-88win');
+      await page.waitForLoadState('load');
+      await waitForStageRest(page);
+      await expect(active).toHaveId('work-88win');
+      const firstHold = await page.evaluate(() => scrollY);
+      expect(Math.abs(firstHold - 1.17 * step)).toBeLessThanOrEqual(1);
+
+      await page.evaluate(() => {
+        (window as Window & { __snapSamples?: number[] }).__snapSamples = [];
+        addEventListener(
+          'scroll',
+          () => {
+            (
+              window as Window & { __snapSamples?: number[] }
+            ).__snapSamples?.push(scrollY);
+          },
+          { passive: true },
+        );
+      });
+      await page.locator('#work nav a[href="#work-hwa-fong"]').tap();
+      await expect(active).toHaveId('work-hwa-fong');
+      await waitForStageRest(page);
+      await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+      const secondHold = await page.evaluate(() => scrollY);
+      expect(Math.abs(secondHold - 2.17 * step)).toBeLessThanOrEqual(1);
+      const forwardSamples = await page.evaluate(
+        () =>
+          (window as Window & { __snapSamples?: number[] }).__snapSamples ?? [],
+      );
+      expect(
+        forwardSamples.some((y) => y > firstHold + 20 && y < secondHold - 20),
+      ).toBe(true);
+
+      await page.evaluate(() => {
+        (window as Window & { __snapSamples?: number[] }).__snapSamples = [];
+      });
+      await page.locator('#work nav a[href="#work-88win"]').tap();
+      await expect(active).toHaveId('work-88win');
+      await waitForStageRest(page);
+      await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+      const returnHold = await page.evaluate(() => scrollY);
+      expect(Math.abs(returnHold - 1.17 * step)).toBeLessThanOrEqual(1);
+      const backwardSamples = await page.evaluate(
+        () =>
+          (window as Window & { __snapSamples?: number[] }).__snapSamples ?? [],
+      );
+      expect(
+        backwardSamples.some((y) => y > returnHold + 20 && y < secondHold - 20),
+      ).toBe(true);
+
+      console.info('Home stage snap', viewport, JSON.stringify(table));
+    });
+
+    test(`keeps its scroll position when reloading inside About at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const huifaStop = 7.17 * step;
+      await askStagePosition(page, huifaStop);
+      await askStagePosition(page, (huifaStop + aboutStop) / 2);
+      await page.goto('/#work-88win');
+      await waitForStageRest(page);
+      const active = page.locator('#work article[data-standing]');
+      await expect(active).toHaveId('work-88win');
+      await page.locator('#work nav a[href="#work-hwa-fong"]').tap();
+      await expect(active).toHaveId('work-hwa-fong');
+      await waitForStageRest(page);
+      await page.locator('#work nav a[href="#work-88win"]').tap();
+      await expect(active).toHaveId('work-88win');
+      await waitForStageRest(page);
+
+      await askStagePosition(page, aboutStop);
+      const maxScroll = await page.evaluate(
+        () => document.documentElement.scrollHeight - innerHeight,
+      );
+      expect(maxScroll).toBeGreaterThan(aboutStop + 40);
+      const targetInterior = Math.round((aboutStop + maxScroll) / 2);
+      const aboutInterior = await askStagePosition(page, targetInterior);
+      expect(Math.abs(aboutInterior - targetInterior)).toBeLessThanOrEqual(1);
+
+      const before = await page.evaluate(stageScrollSnapshot);
+      await page.addInitScript(() => {
+        const trace: unknown[] = [];
+        Object.assign(window, { stageReloadTrace: trace });
+        const record = (at: string, requested?: number) => {
+          const stage = document.querySelector<
+            HTMLElement & { reloadPosition?: number }
+          >('work-stage');
+          trace.push({
+            at,
+            requested,
+            stageScroll: history.state?.stageScroll ?? null,
+            stageWork: history.state?.stageWork ?? null,
+            scrollY,
+            maxScroll: document.documentElement
+              ? document.documentElement.scrollHeight - innerHeight
+              : null,
+            reloadPosition: stage?.reloadPosition ?? null,
+          });
+        };
+        record('init');
+        const scroll = window.scrollTo.bind(window);
+        window.scrollTo = function (
+          options?: ScrollToOptions | number,
+          y?: number,
+        ) {
+          if (typeof options === 'number') scroll(options, y!);
+          else scroll(options);
+          record('scrollTo', typeof options === 'number' ? y : options?.top);
+        };
+        for (const event of [
+          'scroll',
+          'scrollend',
+          'load',
+          'pageshow',
+          'popstate',
+          'hashchange',
+        ]) {
+          window.addEventListener(event, () => record(event), { once: true });
+        }
+      });
+      await page.reload();
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      await waitForStageRest(page);
+      const after = await page.evaluate(stageScrollSnapshot);
+      const during = await page.evaluate(
+        () =>
+          (window as Window & { stageReloadTrace?: unknown[] })
+            .stageReloadTrace,
+      );
+      expect(
+        Math.abs(after.scrollY - aboutInterior),
+        JSON.stringify({ before, during, after }),
+      ).toBeLessThanOrEqual(1);
+    });
+
+    test(`returns to a standing work with Back from a case page at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+
+      const active = page.locator('#work article[data-standing]');
+      const sssHold = await askStagePosition(page, 4.17 * step);
+      expect(Math.abs(sssHold - 4.17 * step)).toBeLessThanOrEqual(1);
+      await expect(active).toHaveId('work-sss');
+      await page.locator('#work-sss .media').tap();
+      await expect(page).toHaveURL('/work/sss/');
+      await page.goBack();
+      await expect(active).toHaveId('work-sss');
+      await waitForStageRest(page);
+      expect(
+        Math.abs((await page.evaluate(() => scrollY)) - 4.17 * step),
+      ).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test('About scrolls freely to the end and Contact lands as on main at 1024 × 768', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready);
+
+    const step = 1.15 * 768;
+    const aboutStop = 7.34 * step + 768;
+    const ask = async (top: number) => {
+      await page.evaluate(
+        (y) => scrollTo({ top: y, behavior: 'instant' }),
+        top,
+      );
+      await waitForStageRest(page);
+      return page.evaluate(() => scrollY);
+    };
+
+    const contactLink = page
+      .locator('.site-header')
+      .getByRole('link', { name: 'Contact', exact: true });
+
+    // Check Contact from the hero on a fresh load first, before About has rendered.
+    await contactLink.tap();
+    await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+    await waitForStageRest(page);
+    await expect(page.locator('#contact')).toBeInViewport();
+    const { maxScroll, mainContactY, fromHero } = await page.evaluate(() => {
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      const contact = document.getElementById('contact')!;
+      const rawTop =
+        scrollY +
+        contact.getBoundingClientRect().top -
+        parseFloat(getComputedStyle(contact).scrollMarginTop);
+      return {
+        maxScroll,
+        mainContactY: Math.max(0, Math.min(rawTop, maxScroll)),
+        fromHero: scrollY,
+      };
+    });
+    expect(maxScroll).toBeGreaterThan(aboutStop + 200);
+    expect(Math.abs(fromHero - mainContactY), 'hero').toBeLessThanOrEqual(1);
+
+    const aboutTable = [
+      {
+        asked: 'Contact from hero',
+        askedPx: Number(mainContactY.toFixed(2)),
+        finalPx: Number(fromHero.toFixed(2)),
+      },
+    ];
+    for (const offset of [40, 120, 200]) {
+      const target = aboutStop + offset;
+      const finalPx = await ask(target);
+      expect(
+        Math.abs(finalPx - target),
+        `About + ${offset}`,
+      ).toBeLessThanOrEqual(1);
+      aboutTable.push({
+        asked: `About + ${offset}`,
+        askedPx: Number(target.toFixed(2)),
+        finalPx: Number(finalPx.toFixed(2)),
+      });
+    }
+
+    const endPx = await ask(maxScroll);
+    expect(Math.abs(endPx - maxScroll)).toBeLessThanOrEqual(1);
+    aboutTable.push({
+      asked: 'maxScroll',
+      askedPx: maxScroll,
+      finalPx: Number(endPx.toFixed(2)),
+    });
+
+    for (const [label, startY] of [
+      ['About top', aboutStop],
+      ['About middle', (aboutStop + maxScroll) / 2],
+    ] as const) {
+      const placed = await ask(startY);
+      expect(Math.abs(placed - startY), label).toBeLessThanOrEqual(1);
+      await contactLink.tap();
+      await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
+      await waitForStageRest(page);
+      const landed = await page.evaluate(() => scrollY);
+      expect(Math.abs(landed - mainContactY), label).toBeLessThanOrEqual(1);
+      await expect(page.locator('#contact')).toBeInViewport();
+      aboutTable.push({
+        asked: `Contact from ${label}`,
+        askedPx: Number(mainContactY.toFixed(2)),
+        finalPx: Number(landed.toFixed(2)),
+      });
+    }
+
+    console.info('Home stage About snap 1024x768', JSON.stringify(aboutTable));
+  });
+
+  test('disables root snapping in portrait, with reduced motion, and on case pages', async ({
+    page,
+  }) => {
+    for (const size of [
+      portrait,
+      { width: 768, height: 1024 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'none');
+    }
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const size of [landscape, { width: 1024, height: 768 }]) {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'none');
+    }
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize(landscape);
+    await page.goto('/work/88win/');
+    await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'none');
+  });
+});
+
+test.describe('non-touch stage has no root scroll snapping', () => {
+  test.use({
+    hasTouch: false,
+    isMobile: false,
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+
+  for (const size of [landscape, { width: 1024, height: 768 }]) {
+    test(`computed scroll-snap-type is none at ${size.width} × ${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'none');
+    });
+  }
 });

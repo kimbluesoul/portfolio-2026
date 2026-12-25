@@ -51,6 +51,9 @@ class WorkStage extends HTMLElement {
   private enabled = matchMedia(
     '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference)',
   );
+  private snap = matchMedia(
+    '(width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse)',
+  );
   private portrait = matchMedia('(width >= 40rem) and (orientation: portrait)');
   private fine = matchMedia('(hover:hover) and (pointer:fine)');
   private fan = this.querySelector<WorkFan>('work-fan')!;
@@ -84,6 +87,7 @@ class WorkStage extends HTMLElement {
   private actionX = 0;
   private actionY = 0;
   private openingWork = false;
+  private reloadPosition: number | null = null;
   private travel: { from: number; to: number; since: number } | null = null;
   private ready = document.readyState === 'complete';
   private reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,6 +118,7 @@ class WorkStage extends HTMLElement {
     this.listeners = new AbortController();
     const { signal } = this.listeners;
     this.enabled.addEventListener('change', this.layout, { signal });
+    this.snap.addEventListener('change', this.cancel, { signal });
     this.portrait.addEventListener('change', this.layout, { signal });
     this.fine.addEventListener('change', this.layout, { signal });
     window.addEventListener('resize', this.resize, { signal });
@@ -149,6 +154,10 @@ class WorkStage extends HTMLElement {
     );
     window.addEventListener('keydown', this.key, { signal });
     window.addEventListener('pointerdown', this.cancel, { signal });
+    window.addEventListener('touchstart', this.cancel, {
+      signal,
+      passive: true,
+    });
     window.addEventListener('wheel', this.cancel, { signal, passive: true });
     this.reduce.addEventListener('change', this.layout, { signal });
     window.addEventListener(
@@ -156,7 +165,10 @@ class WorkStage extends HTMLElement {
       (event) => {
         if (event.persisted) {
           this.openingWork = false;
+          this.reloadPosition = null;
           this.restore();
+        } else if (this.reloadPosition !== null) {
+          requestAnimationFrame(this.finishReload);
         }
       },
       { signal },
@@ -173,6 +185,7 @@ class WorkStage extends HTMLElement {
 
   disconnectedCallback() {
     this.listeners?.abort();
+    this.reloadPosition = null;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
   }
@@ -249,8 +262,41 @@ class WorkStage extends HTMLElement {
     else this.draw(performance.now(), true);
   };
 
+  private restoreInitial() {
+    const saved = history.state?.stageScroll;
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      PerformanceNavigationTiming | undefined;
+    if (
+      navigation?.type === 'reload' &&
+      this.snap.matches &&
+      typeof saved === 'number' &&
+      saved > (this.works.length + HOLD) * this.step + this.paintHeight
+    ) {
+      this.reloadPosition = saved;
+    }
+    this.restore();
+  }
+
+  private finishReload = () => {
+    // WebKit can snap back to the About edge between the initial placement
+    // and load. Correct it once after pageshow, unless input has cancelled it.
+    const top = this.reloadPosition;
+    this.reloadPosition = null;
+    if (
+      top !== null &&
+      this.snap.matches &&
+      Math.abs(scrollY - this.limit(top)) > 1
+    )
+      this.place(top);
+  };
+
   private remember = () => {
-    if (!this.enabled.matches || this.openingWork) return;
+    if (
+      !this.enabled.matches ||
+      this.openingWork ||
+      this.reloadPosition !== null
+    )
+      return;
     const raw = scrollY / this.step - 1;
     const work = this.works[Math.round(settle(raw))];
     this.savePosition(scrollY, work?.article.id ?? '');
@@ -288,14 +334,22 @@ class WorkStage extends HTMLElement {
     this.openingWork = true;
   }
 
+  private limit(top: number) {
+    return Math.max(
+      0,
+      Math.min(top, document.documentElement.scrollHeight - innerHeight),
+    );
+  }
+
   private place(top: number) {
-    window.scrollTo({ top, behavior: 'instant' });
+    window.scrollTo({ top: this.limit(top), behavior: 'instant' });
     if (this.enabled.matches) this.draw(performance.now(), true);
     else this.blocks();
   }
 
   private cancel = () => {
     this.travel = null;
+    this.reloadPosition = null;
   };
 
   private handleClick = (event: MouseEvent) => {
@@ -335,13 +389,18 @@ class WorkStage extends HTMLElement {
     this.cancel();
     this.remember();
     if (location.hash !== hash) history.pushState(null, '', hash || '/');
-    const to = k >= 0 ? this.hold(k) : top ? 0 : this.sectionTop(section!.id);
+    const to = this.limit(
+      k >= 0 ? this.hold(k) : top ? 0 : this.sectionTop(section!.id),
+    );
     if (
       this.index.contains(anchor) &&
       Math.abs(Math.round(this.pos) - k) === 1
     ) {
-      this.travel = { from: scrollY, to, since: performance.now() };
-      this.queue();
+      if (this.snap.matches) window.scrollTo({ top: to, behavior: 'smooth' });
+      else {
+        this.travel = { from: scrollY, to, since: performance.now() };
+        this.queue();
+      }
       return;
     }
     const jump = () => {
@@ -388,7 +447,7 @@ class WorkStage extends HTMLElement {
   };
 
   private layout = () => {
-    this.cancel();
+    this.travel = null;
     const logo = this.header
       .querySelector('.brand svg')!
       .getBoundingClientRect();
@@ -440,7 +499,7 @@ class WorkStage extends HTMLElement {
               ? this.sectionTop(section)
               : 0,
         );
-      } else if (!previousHeight) this.restore();
+      } else if (!previousHeight) this.restoreInitial();
       else if (
         previousHeight !== this.layoutHeight &&
         this.progress > 0.04 &&

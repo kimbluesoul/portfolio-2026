@@ -79,6 +79,9 @@ const structuredData = createHomeStructuredData({
       <WorkStage />
       <div class="about-wave" aria-hidden="true"></div>
     </div>
+    {Array.from({ length: 8 }, () => (
+      <span class="stage-stop" aria-hidden="true" />
+    ))}
   </work-stage>
   <reveal-on-view class="about-reveal">
     <AboutSection {...site.about} />
@@ -181,6 +184,15 @@ const structuredData = createHomeStructuredData({
     --stage-paint-height: 100lvh;
   }
 
+  work-stage > .stage-stop {
+    display: none;
+  }
+
+  #about:focus,
+  #contact:focus {
+    outline: none;
+  }
+
   /* Land on the wrapper's top edge so the header clears the last work. */
   work-stage + .about-reveal #about {
     scroll-margin-top: var(--about-inset, 0);
@@ -238,6 +250,65 @@ const structuredData = createHomeStructuredData({
     html[data-stage-jump]::view-transition-old(root),
     html[data-stage-jump]::view-transition-new(root) {
       animation-duration: 280ms;
+    }
+  }
+
+  @media (width >= 48rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse) {
+    html:has(work-stage) {
+      scroll-snap-type: y mandatory;
+    }
+
+    body:has(work-stage) {
+      position: relative;
+    }
+
+    body:has(work-stage)::after,
+    work-stage > .stage-stop {
+      position: absolute;
+      inset-inline: 0;
+      pointer-events: none;
+      scroll-snap-align: start;
+    }
+
+    body:has(work-stage)::after {
+      inset-block: calc(var(--stage-height) - var(--stage-paint-height)) 0;
+      content: '';
+    }
+
+    work-stage > .stage-stop {
+      display: block;
+      inset-block-start: calc(
+        var(--stop, 0) * 1.15 * var(--stage-layout-height)
+      );
+      height: 0;
+    }
+
+    work-stage > .stage-stop:nth-of-type(2) {
+      --stop: 1.17;
+    }
+
+    work-stage > .stage-stop:nth-of-type(3) {
+      --stop: 2.17;
+    }
+
+    work-stage > .stage-stop:nth-of-type(4) {
+      --stop: 3.17;
+    }
+
+    work-stage > .stage-stop:nth-of-type(5) {
+      --stop: 4.17;
+    }
+
+    work-stage > .stage-stop:nth-of-type(6) {
+      --stop: 5.17;
+    }
+
+    work-stage > .stage-stop:nth-of-type(7) {
+      --stop: 6.17;
+    }
+
+    work-stage > .stage-stop:nth-of-type(8) {
+      --stop: 7.17;
     }
   }
 </style>
