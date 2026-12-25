@@ -4,8 +4,8 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：修「iPad 橫向捲動後很難點進作品」，規格和 Codex 指令寫好了
-- 在等：PO（合併規格 PR，再核准 brief；用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
+- 現在：#189（看得到就點得到）待驗收；「輕輕吸住」原型做好了，等 PO 在 iPad 上試
+- 在等：PO（驗收 #189；選吸住的手感；用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
 
 ## Status (2026-12-25)
 - **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). No device result from the PO is recorded yet.
@@ -36,10 +36,18 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| `docs/stage-tap-spec` | Spec: every visible work card can be tapped while the stage moves | PO merge, then the workbench run |
+| #189 `fix/stage-tap` | Every visible work card can be tapped while the stage moves | PO acceptance, then merge |
 
 ## 下一個對話先做 (next conversation starts here)
-**Update 2026-12-25 night (latest, read first): works were hard to open on the iPad in landscape.** The PO reported it; Claude measured production with emulated touch (Chromium, not a real iPad): cards and buttons worked in only 34 % of each scroll step. The PO chose 「看得到就點得到」: visible cards stay tappable, scroll feel unchanged; automatic snapping was offered and not chosen. Spec: [`specs/home-stage.md`](specs/home-stage.md) 「Taps while the stage moves」, ARCHITECTURE v1.34. **Brief:** `workbench/briefs/portfolio-2026/stage-tap.md` (GPT-6.2 Sol, 高). **Next:** the PO merges the spec PR, approves the brief in Orbit, then checks the preview on the iPad. Claude's defaults to confirm there: Back after opening mid-change lands on that work standing still; during hero → 88WIN a fan card opens with one tap.
+**Update 2026-12-25 late night (latest, read first): #189 helped, but the stage still drifts past a work by itself; a snapping prototype waits for the PO.** #189 (visible cards stay tappable) is open, CI and Claude review passed on `e96f4b4`, waiting for the PO's acceptance; no result reported yet. The PO's iPad recording (landscape) shows three things:
+1. DURO stands still, then the remaining swipe momentum carries the stage out of its hold and it stops between two colours. This changes the earlier answer 「scroll feel unchanged, no snapping」: the PO now chose **「輕輕吸住」**, as a prototype first.
+2. About 0.7 s passes between the tap and the start of the water. Most of it looks like page loading (inferred from the video); prefetching gave no clear gain on the PC and is untested on the iPad.
+3. Once, at the start of a new swipe, the whole page including the header dropped, showed white at the top and recovered in about 0.2 s. Cause unknown.
+
+**Prototype:** https://claude.ai/artifact/CfZeAwLu1yHqrt3xGxmprw (private to the PO; copy with source in `%LOCALAPPDATA%/Temp/pf-backup/stage-snap/`). Modes: 「順著停」 (Claude's recommendation: root `scroll-snap-type: y mandatory`, one stop at the hero, at each work's hold centre and at the end panel, no `scroll-snap-stop`), 「停了再歸位」 (110 ms after scrolling stops, glide to the nearest stop in `clamp(distance × 1.1, 350, 650)` ms, ease-out cubic; touch, wheel or key cancels), 「現在這樣」. In emulated touch the first two always ended on the hero or a work. Not tested: real iPad momentum, small sizes, the real About / footer (the prototype has only an end panel, and mandatory snapping must not trap those sections).
+**Next:** (a) the PO tries it on the iPad and picks a feel; (b) ask the PO whether desktop mouse / trackpad snaps too (Claude recommends touch devices only at first); (c) write the numbers into [`specs/home-stage.md`](specs/home-stage.md) (「Taps while the stage moves」 currently says no snapping) and ARCHITECTURE; (d) one workbench brief that also covers points 2 and 3. No spec and no brief exist yet.
+
+**Update 2026-12-25 night: works were hard to open on the iPad in landscape.** The PO reported it; Claude measured production with emulated touch (Chromium, not a real iPad): cards and buttons worked in only 34 % of each scroll step. The PO chose 「看得到就點得到」: visible cards stay tappable, scroll feel unchanged; automatic snapping was offered and not chosen. Spec: [`specs/home-stage.md`](specs/home-stage.md) 「Taps while the stage moves」, ARCHITECTURE v1.34. **Brief:** `workbench/briefs/portfolio-2026/stage-tap.md` (GPT-6.2 Sol, 高). **Next:** the PO merges the spec PR, approves the brief in Orbit, then checks the preview on the iPad. Claude's defaults to confirm there: Back after opening mid-change lands on that work standing still; during hero → 88WIN a fan card opens with one tap.
 
 **Update 2026-12-25 after the merge: 「水退下去」 is merged (#186, `78c45ab`).** Claude APPROVED it after one fix round; review findings that did not block are in the Backlog. **Next:**
 1. The PO checks on an iPhone and the iPad (no result reported yet): the wave is smooth both ways; the return lands on the same work, not at its top; no flash of Home in the last moment of the drain. On the desktop: a card in the hero fan opens with today's crossfade and no water (Claude's default, still to be confirmed).
