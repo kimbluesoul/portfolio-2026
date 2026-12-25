@@ -1395,6 +1395,28 @@ async function waitForStageRest(page: Page, expectScrollEnd = false) {
   );
 }
 
+async function askStagePosition(page: Page, top: number) {
+  const moved = await page.evaluate((top) => {
+    const before = scrollY;
+    scrollTo({ top, behavior: 'instant' });
+    return Math.abs(scrollY - before) > 0.5;
+  }, top);
+  await waitForStageRest(page, moved);
+  return page.evaluate(() => scrollY);
+}
+
+function stageScrollSnapshot() {
+  const stage = document.querySelector<HTMLElement & { restored?: number }>(
+    'work-stage',
+  );
+  return {
+    stageScroll: history.state?.stageScroll ?? null,
+    scrollY,
+    maxScroll: document.documentElement.scrollHeight - innerHeight,
+    restored: stage?.restored ?? null,
+  };
+}
+
 test.describe('landscape touch scroll snapping', () => {
   test.use({
     hasTouch: true,
@@ -1403,7 +1425,11 @@ test.describe('landscape touch scroll snapping', () => {
   });
 
   for (const viewport of [landscape, { width: 1024, height: 768 }]) {
-    test(`rests on stops, animates adjacent index taps and restores history at ${viewport.width} × ${viewport.height}`, async ({
+    const size = `${viewport.width} × ${viewport.height}`;
+    const step = 1.15 * viewport.height;
+    const aboutStop = 7.34 * step + viewport.height;
+
+    test(`rests on stops and animates adjacent index taps at ${size}`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -1437,7 +1463,6 @@ test.describe('landscape touch scroll snapping', () => {
         overflow: 0,
       });
 
-      const step = 1.15 * viewport.height;
       const stops = [
         { y: 0, id: null },
         ...slugs.map((slug, k) => ({
@@ -1453,15 +1478,7 @@ test.describe('landscape touch scroll snapping', () => {
         stop: string;
       }> = [];
 
-      const ask = async (top: number) => {
-        const moved = await page.evaluate((y) => {
-          const before = scrollY;
-          scrollTo({ top: y, behavior: 'instant' });
-          return Math.abs(scrollY - before) > 0.5;
-        }, top);
-        await waitForStageRest(page, moved);
-        return page.evaluate(() => scrollY);
-      };
+      const ask = (top: number) => askStagePosition(page, top);
 
       for (const ratio of [0.4, 0.7, 1.6, 1.7, 3.9]) {
         const askedPx = ratio * step;
@@ -1485,7 +1502,6 @@ test.describe('landscape touch scroll snapping', () => {
       }
 
       const huifaStop = 7.17 * step;
-      const aboutStop = 7.34 * step + viewport.height;
       expect(Math.abs((await ask(huifaStop)) - huifaStop)).toBeLessThanOrEqual(
         1,
       );
@@ -1563,25 +1579,104 @@ test.describe('landscape touch scroll snapping', () => {
         backwardSamples.some((y) => y > returnHold + 20 && y < secondHold - 20),
       ).toBe(true);
 
-      // Reload inside About preserves its scroll position.
-      await ask(aboutStop);
+      console.info('Home stage snap', viewport, JSON.stringify(table));
+    });
+
+    test(`keeps its scroll position when reloading inside About at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const huifaStop = 7.17 * step;
+      await askStagePosition(page, huifaStop);
+      await askStagePosition(page, (huifaStop + aboutStop) / 2);
+      await page.goto('/#work-88win');
+      await waitForStageRest(page);
+      const active = page.locator('#work article[data-standing]');
+      await expect(active).toHaveId('work-88win');
+      await page.locator('#work nav a[href="#work-hwa-fong"]').tap();
+      await expect(active).toHaveId('work-hwa-fong');
+      await waitForStageRest(page);
+      await page.locator('#work nav a[href="#work-88win"]').tap();
+      await expect(active).toHaveId('work-88win');
+      await waitForStageRest(page);
+
+      await askStagePosition(page, aboutStop);
       const maxScroll = await page.evaluate(
         () => document.documentElement.scrollHeight - innerHeight,
       );
       expect(maxScroll).toBeGreaterThan(aboutStop + 40);
       const targetInterior = Math.round((aboutStop + maxScroll) / 2);
-      const aboutInterior = await ask(targetInterior);
+      const aboutInterior = await askStagePosition(page, targetInterior);
       expect(Math.abs(aboutInterior - targetInterior)).toBeLessThanOrEqual(1);
+
+      const before = await page.evaluate(stageScrollSnapshot);
+      await page.addInitScript(() => {
+        const trace: unknown[] = [];
+        Object.assign(window, { stageReloadTrace: trace });
+        const record = (at: string, requested?: number) => {
+          const stage = document.querySelector<
+            HTMLElement & { restored?: number }
+          >('work-stage');
+          trace.push({
+            at,
+            requested,
+            stageScroll: history.state?.stageScroll ?? null,
+            stageWork: history.state?.stageWork ?? null,
+            scrollY,
+            maxScroll: document.documentElement
+              ? document.documentElement.scrollHeight - innerHeight
+              : null,
+            restored: stage?.restored ?? null,
+          });
+        };
+        record('init');
+        const scroll = window.scrollTo.bind(window);
+        window.scrollTo = function (
+          options?: ScrollToOptions | number,
+          y?: number,
+        ) {
+          if (typeof options === 'number') scroll(options, y!);
+          else scroll(options);
+          record('scrollTo', typeof options === 'number' ? y : options?.top);
+        };
+        for (const event of [
+          'scroll',
+          'scrollend',
+          'load',
+          'pageshow',
+          'popstate',
+          'hashchange',
+        ]) {
+          window.addEventListener(event, () => record(event), { once: true });
+        }
+      });
       await page.reload();
       await page.waitForLoadState('load');
       await page.evaluate(() => document.fonts.ready);
       await waitForStageRest(page);
+      const after = await page.evaluate(stageScrollSnapshot);
+      const during = await page.evaluate(
+        () =>
+          (window as Window & { stageReloadTrace?: unknown[] })
+            .stageReloadTrace,
+      );
       expect(
-        Math.abs((await page.evaluate(() => scrollY)) - aboutInterior),
+        Math.abs(after.scrollY - aboutInterior),
+        JSON.stringify({ before, during, after }),
       ).toBeLessThanOrEqual(1);
+    });
 
-      // Browser Back from a case page returns to its work standing still.
-      const sssHold = await ask(4.17 * step);
+    test(`returns to a standing work with Back from a case page at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+
+      const active = page.locator('#work article[data-standing]');
+      const sssHold = await askStagePosition(page, 4.17 * step);
       expect(Math.abs(sssHold - 4.17 * step)).toBeLessThanOrEqual(1);
       await expect(active).toHaveId('work-sss');
       await page.locator('#work-sss .media').tap();
@@ -1592,8 +1687,6 @@ test.describe('landscape touch scroll snapping', () => {
       expect(
         Math.abs((await page.evaluate(() => scrollY)) - 4.17 * step),
       ).toBeLessThanOrEqual(1);
-
-      console.info('Home stage snap', viewport, JSON.stringify(table));
     });
   }
 
