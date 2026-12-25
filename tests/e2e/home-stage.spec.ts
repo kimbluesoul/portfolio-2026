@@ -452,6 +452,8 @@ test.describe('landscape touch while the Home stage moves', () => {
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
       const positions = [
+        0.41,
+        0.44,
         0.5,
         ...Array.from({ length: 41 }, (_, i) => (100 + 5 * i) / 100),
         7.1,
@@ -495,12 +497,14 @@ test.describe('landscape touch while the Home stage moves', () => {
       );
 
       for (const [position, kind, slug] of [
+        [0.41, 'button', 'fitzone'],
         [0.5, 'card', 'hwa-fong'],
         [1.45, 'card', '88win'],
         [1.45, 'button', '88win'],
         [1.9, 'card', 'hwa-fong'],
         [7.6, 'card', 'huifa'],
       ] as const) {
+        if (position === 0.41 && viewport.width !== landscape.width) continue;
         await page.goto('/');
         await moveStage(page, position);
         const href = `/work/${slug}/`;
