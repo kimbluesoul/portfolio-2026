@@ -4,8 +4,8 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：R3「換場」和「水退下去」（#186）都已合併
-- 在等：PO（用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
+- 現在：修「iPad 橫向捲動後很難點進作品」，規格和 Codex 指令寫好了
+- 在等：PO（合併規格 PR，再核准 brief；用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
 
 ## Status (2026-12-25)
 - **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). No device result from the PO is recorded yet.
@@ -36,10 +36,12 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| — | None | — |
+| `docs/stage-tap-spec` | Spec: every visible work card can be tapped while the stage moves | PO merge, then the workbench run |
 
 ## 下一個對話先做 (next conversation starts here)
-**Update 2026-12-25 after the merge (latest, read first): 「水退下去」 is merged (#186, `78c45ab`).** Claude APPROVED it after one fix round; review findings that did not block are in the Backlog. **Next:**
+**Update 2026-12-25 night (latest, read first): works were hard to open on the iPad in landscape.** The PO reported it; Claude measured production with emulated touch (Chromium, not a real iPad): cards and buttons worked in only 34 % of each scroll step. The PO chose 「看得到就點得到」: visible cards stay tappable, scroll feel unchanged; automatic snapping was offered and not chosen. Spec: [`specs/home-stage.md`](specs/home-stage.md) 「Taps while the stage moves」, ARCHITECTURE v1.34. **Brief:** `workbench/briefs/portfolio-2026/stage-tap.md` (GPT-6.2 Sol, 高). **Next:** the PO merges the spec PR, approves the brief in Orbit, then checks the preview on the iPad. Claude's defaults to confirm there: Back after opening mid-change lands on that work standing still; during hero → 88WIN a fan card opens with one tap.
+
+**Update 2026-12-25 after the merge: 「水退下去」 is merged (#186, `78c45ab`).** Claude APPROVED it after one fix round; review findings that did not block are in the Backlog. **Next:**
 1. The PO checks on an iPhone and the iPad (no result reported yet): the wave is smooth both ways; the return lands on the same work, not at its top; no flash of Home in the last moment of the drain. On the desktop: a card in the hero fan opens with today's crossfade and no water (Claude's default, still to be confirmed).
 2. The PO checks the #181 items on the iPad, listed under 「Still open from #181」 below.
 3. If a flash or a jump shows, the first two #186 P2 rows in the Backlog are the likely causes: write a fix brief from them.
