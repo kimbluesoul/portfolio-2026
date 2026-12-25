@@ -124,7 +124,7 @@ test('Home card morphs into its case hero and cleans up the shared name', async 
   await waitForTransitionEligibility(page);
 
   await page.locator('.site-header a[href="/#work"]').click();
-  await expect(page.locator('#work-88win')).not.toHaveAttribute('inert');
+  await expect(page.locator('#work-88win')).toHaveAttribute('data-standing');
   await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
   await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
@@ -145,12 +145,56 @@ test('Home card morphs into its case hero and cleans up the shared name', async 
   await expectNoNamedMedia(page);
 });
 
+test.describe('hero handover', () => {
+  test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+
+  test('the tapped fan card supplies the shared image mid-handover', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await page.evaluate(() =>
+      scrollTo({
+        top: Math.ceil(0.5 * 1.15 * innerHeight),
+        behavior: 'instant',
+      }),
+    );
+    await expect(page.locator('work-fan')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    await waitForTransitionEligibility(page);
+    const hit = await page.waitForFunction(() => {
+      const card = document.querySelector(
+        '[data-fan-card][href="/work/hwa-fong/"]',
+      )!;
+      const { left, top, width, height } = card.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+      return card.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    });
+    const { x, y } = (await hit.jsonValue())!;
+    await page.touchscreen.tap(x, y);
+    await expect(page).toHaveURL('/work/hwa-fong/');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-transition-pagereveal',
+      'yes',
+    );
+    expect(
+      await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem('transition-pageswap-media')!),
+      ),
+    ).toEqual([{ inFan: true, visible: true }]);
+    await expectNoNamedMedia(page);
+  });
+});
+
 test('Back names only the matching Home card', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await waitForTransitionEligibility(page);
   await page.locator('.site-header a[href="/#work"]').click();
-  await expect(page.locator('#work-88win')).not.toHaveAttribute('inert');
+  await expect(page.locator('#work-88win')).toHaveAttribute('data-standing');
   await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
   await page.locator('#work-88win .media').click();
   await expect(page).toHaveURL('/work/88win/');
@@ -388,7 +432,8 @@ for (const [width, height, duration] of [
       await page.goto('/#work-hwa-fong');
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       const work = page.locator(waterWork);
-      await expect(work).not.toHaveAttribute('inert');
+      if (width === 1600) await expect(work).toHaveAttribute('data-standing');
+      else await expect(work).not.toHaveAttribute('inert');
       await waitForTransitionEligibility(page);
       const top = () =>
         work.evaluate((element) => element.getBoundingClientRect().top);

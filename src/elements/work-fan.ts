@@ -181,14 +181,17 @@ export class WorkFan extends HTMLElement {
     this.suppressClick = false;
     this.tiltX = this.tiltY = 0;
     this.inert = false;
+    this.removeAttribute('aria-hidden');
+    for (const arrow of this.arrows) arrow.disabled = false;
     this.observer?.disconnect();
     const headline = this.copy?.querySelector('h1');
     if (headline && (!this.desktop.matches || this.motion.matches))
       this.observer?.observe(headline);
     this.hero?.style.removeProperty('--hero-opacity');
-    for (const card of this.cards) {
+    this.cards.forEach((card, index) => {
       card.removeAttribute('style');
       card.removeAttribute('aria-hidden');
+      card.tabIndex = index === this.index ? 0 : -1;
       if (this.desktop.matches && this.motion.matches) {
         card.setAttribute('role', 'button');
       } else {
@@ -196,7 +199,7 @@ export class WorkFan extends HTMLElement {
       }
       card.removeAttribute('data-vt-slug');
       card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
-    }
+    });
     this.render();
   };
 
@@ -218,7 +221,13 @@ export class WorkFan extends HTMLElement {
       this.closest('.hero')?.toggleAttribute('data-ambient-paused', h === 1);
     if (h && this.contains(document.activeElement))
       this.hero?.focus({ preventScroll: true });
-    this.inert = h > 0;
+    const exiting = h > 0;
+    if (exiting !== this.hasAttribute('aria-hidden')) {
+      if (exiting) this.setAttribute('aria-hidden', 'true');
+      else this.removeAttribute('aria-hidden');
+      for (const arrow of this.arrows) arrow.disabled = exiting;
+    }
+    this.inert = h === 1;
     this.hero?.style.setProperty('--hero-opacity', String(1 - h));
     const centre = -this.slotFor(0) * (1 - h);
     const half = this.cards.length / 2;
@@ -249,10 +258,12 @@ export class WorkFan extends HTMLElement {
       if (hidden) card.setAttribute('aria-hidden', 'true');
       else card.removeAttribute('aria-hidden');
       card.toggleAttribute('data-fan-offstage', hidden);
-      if (!h && !card.hasAttribute('data-vt-slug')) {
+      const tabIndex = !exiting && index === this.index ? 0 : -1;
+      if (card.tabIndex !== tabIndex) card.tabIndex = tabIndex;
+      if (h < 1 && !card.hasAttribute('data-vt-slug')) {
         card.dataset.vtSlug = card.pathname.split('/')[2]!;
         card.querySelector('.media-frame')?.setAttribute('data-vt-media', '');
-      } else if (h && card.hasAttribute('data-vt-slug')) {
+      } else if (h === 1 && card.hasAttribute('data-vt-slug')) {
         card.removeAttribute('data-vt-slug');
         card.querySelector('.media-frame')?.removeAttribute('data-vt-media');
       }
@@ -479,6 +490,7 @@ export class WorkFan extends HTMLElement {
       event.preventDefault();
       return;
     }
+    if (this.hasAttribute('aria-hidden')) return;
     const card = (event.target as Element).closest<HTMLAnchorElement>(
       '[data-fan-card]',
     );
@@ -498,8 +510,8 @@ export class WorkFan extends HTMLElement {
   };
 
   private onArrowClick = (event: MouseEvent) => {
-    if (this.inert) return;
     const button = event.currentTarget as HTMLButtonElement;
+    if (button.disabled) return;
     const delta = Number(button.dataset.fanStep);
     if (!delta || this.gesture?.axis === 'horizontal') return;
     clearTimeout(this.pressTimers.get(button));
@@ -517,7 +529,7 @@ export class WorkFan extends HTMLElement {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (this.inert) return;
+    if (this.hasAttribute('aria-hidden')) return;
     if (this.desktop.matches) {
       if (
         this.motion.matches &&
@@ -553,7 +565,7 @@ export class WorkFan extends HTMLElement {
 
   private onWheel = (event: WheelEvent) => {
     if (
-      this.inert ||
+      this.hasAttribute('aria-hidden') ||
       event.ctrlKey ||
       Math.abs(event.deltaX) <= Math.abs(event.deltaY)
     )

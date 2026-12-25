@@ -20,7 +20,6 @@ function wave(
   y: number,
   amplitude: number,
   time: number,
-  logoX: number,
 ) {
   const step = width / 12;
   const at = (k: number) =>
@@ -33,16 +32,19 @@ function wave(
       b = at(i + 1);
     path += `C${(i + 1 / 3) * step} ${a + (b - at(i - 1)) / 6} ${(i + 2 / 3) * step} ${b - (at(i + 2) - a) / 6} ${(i + 1) * step} ${b}`;
   }
-  const k = Math.floor(logoX / step);
-  const t = logoX / step - k;
-  const a = at(k),
-    b = at(k + 1);
-  const logo =
-    (1 - t) ** 3 * a +
-    3 * t * (1 - t) ** 2 * (a + (b - at(k - 1)) / 6) +
-    3 * t * t * (1 - t) * (b - (at(k + 2) - a) / 6) +
-    t ** 3 * b;
-  return { logo, path: `path("${path}L${width} ${height + 4}Z")` };
+  const heightAt = (x: number) => {
+    const k = Math.floor(x / step);
+    const t = x / step - k;
+    const a = at(k),
+      b = at(k + 1);
+    return (
+      (1 - t) ** 3 * a +
+      3 * t * (1 - t) ** 2 * (a + (b - at(k - 1)) / 6) +
+      3 * t * t * (1 - t) * (b - (at(k + 2) - a) / 6) +
+      t ** 3 * b
+    );
+  };
+  return { heightAt, path: `path("${path}L${width} ${height + 4}Z")` };
 }
 
 class WorkStage extends HTMLElement {
@@ -79,6 +81,9 @@ class WorkStage extends HTMLElement {
   private section = '';
   private logoY = 0;
   private logoX = 0;
+  private actionX = 0;
+  private actionY = 0;
+  private openingWork = false;
   private travel: { from: number; to: number; since: number } | null = null;
   private ready = document.readyState === 'complete';
   private reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -132,6 +137,16 @@ class WorkStage extends HTMLElement {
     window.addEventListener('popstate', this.restore, { signal });
     window.addEventListener('hashchange', this.restore, { signal });
     window.addEventListener('click', this.handleClick, { signal });
+    this.addEventListener(
+      'mousedown',
+      (event) => {
+        if (event.button || !this.enabled.matches) return;
+        const link = (event.target as Element).closest('a[tabindex="-1"]');
+        if (link?.closest('#work article, work-fan[aria-hidden="true"]'))
+          event.preventDefault();
+      },
+      { signal },
+    );
     window.addEventListener('keydown', this.key, { signal });
     window.addEventListener('pointerdown', this.cancel, { signal });
     window.addEventListener('wheel', this.cancel, { signal, passive: true });
@@ -139,7 +154,10 @@ class WorkStage extends HTMLElement {
     window.addEventListener(
       'pageshow',
       (event) => {
-        if (event.persisted) this.restore();
+        if (event.persisted) {
+          this.openingWork = false;
+          this.restore();
+        }
       },
       { signal },
     );
@@ -232,18 +250,43 @@ class WorkStage extends HTMLElement {
   };
 
   private remember = () => {
-    if (!this.enabled.matches || history.state?.stageScroll === scrollY) return;
+    if (!this.enabled.matches || this.openingWork) return;
     const raw = scrollY / this.step - 1;
     const work = this.works[Math.round(settle(raw))];
+    this.savePosition(scrollY, work?.article.id ?? '');
+  };
+
+  private savePosition(top: number, id: string) {
+    if (history.state?.stageScroll === top && history.state.stageWork === id)
+      return;
     history.replaceState(
-      {
-        ...history.state,
-        stageScroll: scrollY,
-        stageWork: work?.article.id ?? '',
-      },
+      { ...history.state, stageScroll: top, stageWork: id },
       '',
     );
-  };
+  }
+
+  private rememberOpening(anchor: HTMLAnchorElement) {
+    const index = this.works.findIndex(({ link }) => link === anchor);
+    const fanCard =
+      this.fan.contains(anchor) && anchor.hasAttribute('data-fan-card');
+    if (index < 0 && !fanCard) return;
+    if (fanCard && !this.fan.hasAttribute('aria-hidden')) {
+      this.remember();
+      return;
+    }
+    const work =
+      index < 0
+        ? this.works.findIndex(({ link }) => link.pathname === anchor.pathname)
+        : index;
+    if (work < 0) return;
+    const article = this.works[work]!.article;
+    const raw = scrollY / this.step - 1;
+    const standing =
+      article.hasAttribute('data-standing') && settle(raw) === work;
+    this.savePosition(standing ? scrollY : this.hold(work), article.id);
+    // Navigation can deliver scrollend and pagehide before the next page loads.
+    this.openingWork = true;
+  }
 
   private place(top: number) {
     window.scrollTo({ top, behavior: 'instant' });
@@ -267,13 +310,12 @@ class WorkStage extends HTMLElement {
     )
       return;
     const anchor = (event.target as Element).closest('a');
-    if (
-      !anchor ||
-      anchor.origin !== location.origin ||
-      anchor.pathname !== '/' ||
-      anchor.target
-    )
+    if (!anchor || anchor.origin !== location.origin || anchor.target) return;
+    if (anchor.pathname !== '/') {
+      if (this.enabled.matches && anchor.pathname.startsWith('/work/'))
+        this.rememberOpening(anchor);
       return;
+    }
     const hash = anchor.hash;
     if (!this.enabled.matches) {
       if (hash !== '#about') return;
@@ -377,6 +419,13 @@ class WorkStage extends HTMLElement {
     this.tx = this.ty = this.mx = this.my = 0;
     if (pinned) {
       this.header.removeAttribute('data-about');
+      const action =
+        this.works[0]!.article.querySelector(
+          '.action',
+        )!.getBoundingClientRect();
+      const pin = this.pin.getBoundingClientRect();
+      this.actionX = action.left - pin.left + action.width / 2;
+      this.actionY = action.top - pin.top + action.height / 2;
       const width = getComputedStyle(this.works[0]!.card).width;
       this.cardWidth = parseFloat(width);
       for (const { still } of this.works) still.sizes = width;
@@ -401,10 +450,14 @@ class WorkStage extends HTMLElement {
       else this.draw(performance.now(), true);
     } else {
       this.progress = 0;
-      for (const { article, panel, letters, card, item, still } of this.works) {
+      for (const { article, panel, letters, card, item, still, link } of this
+        .works) {
         still.sizes = 'auto, min(1000px, 100vw - 48px)';
         if (this.ready) card.setStageMode(this.still ? 'idle' : 'block');
         article.inert = false;
+        article.removeAttribute('data-standing');
+        article.removeAttribute('data-action-owner');
+        link.removeAttribute('tabindex');
         article.style.visibility = '';
         panel.style.clipPath = '';
         card.style.transform = card.style.visibility = '';
@@ -528,18 +581,24 @@ class WorkStage extends HTMLElement {
           this.paintHeight - cover - 1.6 * 26 * s,
           26 * s,
           time,
-          this.logoX,
         )
       : null;
     this.about.style.clipPath = aboutWave?.path ?? '';
     const incomingWave = f
-      ? wave(this.width, this.paintHeight, edge, amplitude, time, this.logoX)
+      ? wave(this.width, this.paintHeight, edge, amplitude, time)
       : null;
-    const behind = incomingWave && incomingWave.logo <= this.logoY ? i + 1 : i;
+    const behind =
+      incomingWave && incomingWave.heightAt(this.logoX) <= this.logoY
+        ? i + 1
+        : i;
+    const actionOwner =
+      incomingWave && incomingWave.heightAt(this.actionX) <= this.actionY
+        ? i + 1
+        : i;
     this.tone(
       !visible
         ? undefined
-        : aboutWave && aboutWave.logo <= this.logoY
+        : aboutWave && aboutWave.heightAt(this.logoX) <= this.logoY
           ? ''
           : (this.works[behind]?.article.dataset.stageTone ?? ''),
     );
@@ -552,7 +611,7 @@ class WorkStage extends HTMLElement {
     this.index.dataset.stageTone =
       this.works[current]?.article.dataset.stageTone ?? '';
     this.works.forEach(
-      ({ article, panel, card, letters, item, placeholder }, k) => {
+      ({ article, panel, card, letters, item, placeholder, link }, k) => {
         if (this.ready) {
           const play =
             k === target && Math.abs(target - this.pos) < 0.002 && cover <= 0;
@@ -568,7 +627,16 @@ class WorkStage extends HTMLElement {
         )
           placeholder.remove();
         article.style.visibility = show ? 'visible' : '';
-        article.inert = !show || f !== 0 || cover > 0;
+        article.inert = !show;
+        const standing = show && f === 0 && cover <= 0;
+        article.toggleAttribute('data-standing', standing);
+        article.toggleAttribute('data-action-owner', show && k === actionOwner);
+        const moving = show && !standing;
+        if (moving) {
+          if (link.tabIndex !== -1) link.tabIndex = -1;
+          if (document.activeElement === link) link.blur();
+        } else if (link.hasAttribute('tabindex'))
+          link.removeAttribute('tabindex');
         if ((current === k) !== item.hasAttribute('aria-current')) {
           item.className = current === k ? 'fan-title' : 'label';
           if (current === k) item.setAttribute('aria-current', 'true');

@@ -367,7 +367,7 @@ const works = await Promise.all(
     }
 
     .panel {
-      z-index: 2;
+      z-index: 1;
       background: var(--stage-bg);
     }
 
@@ -413,7 +413,8 @@ const works = await Promise.all(
     }
 
     /* The label is clipped with the panel. The same link as the media
-       covers its three full-width characters and inline padding. */
+       covers its three full-width characters and inline padding.
+       Keep that hit area above the panels and below the fan and stage cards. */
     .action,
     article > a::after {
       position: absolute;
@@ -427,12 +428,12 @@ const works = await Promise.all(
     article > a::after {
       content: '';
       width: calc(3em + 60 * var(--s));
-      z-index: 4;
+      z-index: 2;
       border-radius: var(--radius-pill);
     }
 
     article:not([inert]) .media,
-    article:not([inert]) > a::after,
+    article[data-action-owner] > a::after,
     nav {
       pointer-events: auto;
     }

@@ -331,13 +331,23 @@ test.describe('desktop work fan', () => {
     const start = await fan(page);
     await page.locator('[data-fan-card]').nth(1).focus();
     await scroll(page, 646);
-    await expect(page.locator('work-fan')).toHaveAttribute('inert', '');
+    const exitingFan = page.locator('work-fan[aria-hidden="true"]');
+    await expect(exitingFan).toBeAttached();
+    await expect(
+      exitingFan.locator(
+        'a:visible:not([tabindex="-1"]), button:visible:enabled',
+      ),
+    ).toHaveCount(0);
+    await expect(exitingFan.getByRole('link')).toHaveCount(0);
+    await exitingFan.locator('.fan-arrow--next').dispatchEvent('click');
+    await expect(exitingFan).toHaveAttribute('data-index', '1');
+    await expect(exitingFan).not.toHaveAttribute('data-moving', '');
     await expect(page.locator('.fan-card:focus, #work a:focus')).toHaveCount(0);
     await expect(page.locator('#work-88win .panel')).toHaveCSS(
       'clip-path',
       /^path/,
     );
-    await expect(page.locator('#work article:not([inert])')).toHaveCount(0);
+    await expect(page.locator('#work article[data-standing]')).toHaveCount(0);
     expect(
       await page
         .locator('#work video')
@@ -346,7 +356,7 @@ test.describe('desktop work fan', () => {
         ),
     ).toBe(true);
     await scroll(page, 1453);
-    await expect(page.locator('#work article:not([inert])')).toHaveId(
+    await expect(page.locator('#work article[data-standing]')).toHaveId(
       'work-88win',
     );
     await expect(page.locator('work-fan').getByRole('link')).toHaveCount(0);
@@ -359,7 +369,7 @@ test.describe('desktop work fan', () => {
         await page.locator('#work article a').nth(i).getAttribute('href'),
       ).toBe(await page.locator('[data-fan-card]').nth(i).getAttribute('href'));
     await scroll(page, 0);
-    await expect(page.locator('work-fan')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('work-fan')).not.toHaveAttribute('aria-hidden');
     await page.mouse.move(960, 540);
     await expect(duro).toHaveCSS('transform', /^matrix\(/);
     expect(await fan(page)).toEqual(start);
@@ -384,7 +394,7 @@ test.describe('desktop work fan', () => {
     ] as const) {
       await page.setViewportSize({ width, height });
       await scroll(page, Math.round(height * 1.15 * 1.17));
-      await expect(page.locator('#work article:not([inert])')).toHaveId(
+      await expect(page.locator('#work article[data-standing]')).toHaveId(
         'work-88win',
       );
       const boxes = await page.evaluate(() =>
