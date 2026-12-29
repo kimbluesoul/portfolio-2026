@@ -5,11 +5,11 @@
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
 - 現在：#193 全站文案與履歷更新已合併（12-29）；R3 剩 PO 在實機上看
-- 在等：PO（用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
+- 在等：PO（用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
 
 ## Status (2026-12-29)
 - **Site-wide copy and resume update** (PO 2026-12-29, #193, merged 2026-12-29, `d3d6b3d`): replaces 99 copy strings across Home and all 7 case pages, updates `/resume/` (two-paragraph rendering for summary / experience / App entries, adds 「AI 協作 Dashboard（自用工具）」 under personal projects and 「實機驗收」 under skills) and regenerates `public/files/Syuan-Ci-Resume.pdf` (v4). For the changed strings, `src/content/site.yaml`, `src/content/resume.yaml` and `src/content/projects/*.yaml` are newer than `docs/specs/*.md` and `docs/content/home-copy.md`: **for copy, the YAML wins**. Home About shows the same TOOLS / SKILLS tags as the resume (a unit test keeps them equal); the new tag spacing is in [`specs/resume.md`](specs/resume.md) and [`specs/home-stage.md`](specs/home-stage.md). About and the footer now lay out from the start on the stage (ARCHITECTURE v1.36).
-- **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). No device result from the PO is recorded yet.
+- **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). **Accepted by the PO on 2026-12-29** (「水退下去看完了沒問題」).
 - **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
 - **「順著停」 (R3)** (PO 2026-12-25, spec [`specs/home-stage.md`](specs/home-stage.md) 「Where the scroll stops on touch devices」, ARCHITECTURE v1.35): on landscape touch devices the stage comes to rest on a work; desktop scrolling is unchanged. Implementation #191, merged 2026-12-25.
 - **Work colour tone** (PO 2026-12-17, spec [`specs/work-tone.md`](specs/work-tone.md) #177, implementation #178 via the workbench, merged 2026-12-17): each case page uses its work's colour as the accent (header logo, active Work, eyebrows, accent words, Next arrow, link-card hover); FITZONE accent words get a yellow highlighter stroke; Home, About, Resume, 404 and every footer stay `#1F3BD6`. Tone hex values are primitives in `tokens.css`, mapped in `work-tones.css` under `data-work-tone`. Next arrows on hover / focus stay dark circle + white arrow on every work (PO, #178 fix round).
@@ -28,10 +28,10 @@
 ## 下一個對話先做 (next conversation starts here)
 **2026-12-29: #193 (copy and resume) is merged and needs nothing more. R3 is built; what is left is the PO's device check.** #181 「換場」, #183, #186 「水退下去」, #189 and #191 「順著停」 are merged.
 
-1. The PO checks the drain on an iPhone and the iPad: the wave is smooth both ways; the return lands on the same work, not at its top; no flash of Home in the last moment of the drain. On the desktop: a card in the hero fan opens with today's crossfade and no water (Claude's default, still to be confirmed).
+1. **Done 2026-12-29:** the PO checked 「水退下去」 and found no problem. Still to be confirmed: on the desktop, a card in the hero fan opens with today's crossfade and no water (Claude's default).
 2. **Still open from #181** (not part of the #183 check list, except the portrait About jump): the PO checks on the iPad: portrait hero (no cut line in the pale cards), About jump (light header, eyebrow visible), rotation keeps the same work, first entry into 88WIN and BACK TO TOP in landscape. No result reported yet.
 3. Two things from the PO's iPad recording were outside the #191 brief; causes not confirmed, look again on the iPad: about 0.7 s passes between the tap and the start of the water; once, at the start of a new swipe, the whole page dropped, showed white at the top and recovered in about 0.2 s.
-4. If a flash or a jump shows, the first two #186 P2 rows in the Backlog are the likely causes: write a fix brief from them.
+4. If a flash or a jump shows later, the first two #186 P2 rows in the Backlog are the likely causes: write a fix brief from them.
 5. If all is fine, the PO decides whether R3 is finished. The Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
 6. Never confirmed since 2026-12-17: `/work/sss/` at 1920 shows its hero on production, and `hero-showcase.CxQT_Jri_Z1yWv4J.avif` is 77,491 bytes.
 
