@@ -1815,8 +1815,8 @@ const figmaSectionHeights390 = {
     ['Key Screens', 812],
     ['Mobile / RWD', 717],
     ['Interaction & Motion', 792],
-    // site height after copy update 2026-11-08
-    ['Details', 3351, 16],
+    // site height after copy update 2026-11-08; copy update 2026-12-29, was 3351
+    ['Details', 3386, 16],
     ['Visual Extension', 410],
     ['Links', 659],
     ['Next Project', 530],
@@ -1826,10 +1826,11 @@ const figmaSectionHeights390 = {
     ['Hero', 846],
     // Figma 483:1372 = 843, copy update 2026-11-09
     ['Overview', 843],
-    ['Key Screens', 807],
+    // copy update 2026-12-29, was 807
+    ['Key Screens', 759],
     // 比 Figma 矮是因為影片比例較扁（2528 / 1216，PO 2026-11-03）。
-    // Figma 483:1431 = 841, copy update 2026-11-09
-    ['Interaction & Motion', 813],
+    // Figma 483:1431 = 841, copy update 2026-11-09; copy update 2026-12-29, was 813
+    ['Interaction & Motion', 720],
     ['Visual Extension', 410],
     // Figma 483:1475 = 651, copy update 2026-11-09
     ['Links', 651],
@@ -1838,8 +1839,8 @@ const figmaSectionHeights390 = {
   // FITZONE `484:1339`.
   '/work/fitzone/': [
     ['Hero', 810],
-    // Figma 484:1398 = 843, copy update 2026-11-09
-    ['Overview', 843],
+    // Figma 484:1398 = 843, copy update 2026-11-09; copy update 2026-12-29, was 843
+    ['Overview', 866],
     // Flatter 2528 / 1216 key and motion videos (PO 2026-11-03); Key Screens
     // is lower than Figma's 760.
     ['Key Screens', 731],
@@ -1847,7 +1848,8 @@ const figmaSectionHeights390 = {
     ['Interaction & Motion', 837],
     ['Visual Extension', 410],
     ['Links', 627],
-    ['Next Project', 490],
+    // copy update 2026-12-29, was 490
+    ['Next Project', 519],
   ],
   // SSS `484:1580`.
   '/work/sss/': [
@@ -1856,38 +1858,42 @@ const figmaSectionHeights390 = {
     ['Overview', 817],
     // Flatter video; Figma 484:1684 = 781, copy update 2026-11-09.
     ['Key Screens', 751],
-    // Flatter video; Figma 484:1712 = 812, copy update 2026-11-09.
-    ['Interaction & Motion', 784],
+    // Flatter video; Figma 484:1712 = 812, copy update 2026-11-09; copy update 2026-12-29, was 784.
+    ['Interaction & Motion', 763],
     ['Visual Extension', 410],
     ['Links', 627],
-    ['Next Project', 469],
+    // copy update 2026-12-29, was 469
+    ['Next Project', 498],
   ],
   // JHANYU `484:1821`.
   '/work/jhanyu/': [
     ['Hero', 811],
     // Figma 484:1895 = 791, copy update 2026-11-09.
     ['Overview', 791],
-    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 786.
-    ['Key Screens', 756],
+    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 786; copy update 2026-12-29, was 756.
+    ['Key Screens', 730],
     // Two steps and flatter 2528 / 1216 videos (PO 2026-11-03); Figma 713.
     ['Interaction & Motion', 685],
     ['Visual Extension', 410],
     // Demo copy update, cards not equal height (PO 2026-11-17).
     ['Links', 627],
-    ['Next Project', 469],
+    // copy update 2026-12-29, was 469
+    ['Next Project', 498],
   ],
   // AMD `485:1462`.
   '/work/amd/': [
-    ['Hero', 811],
-    // Figma 485:1536 = 843, copy update 2026-11-09.
-    ['Overview', 843],
-    // Figma 485:1566 = 812, copy update 2026-11-09.
-    ['Key Screens', 812],
-    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 705.
-    ['Interaction & Motion', 685],
+    // copy update 2026-12-29, was 811
+    ['Hero', 835],
+    // Figma 485:1536 = 843, copy update 2026-11-09; copy update 2026-12-29, was 843.
+    ['Overview', 892],
+    // Figma 485:1566 = 812, copy update 2026-11-09; copy update 2026-12-29, was 812.
+    ['Key Screens', 784],
+    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 705; copy update 2026-12-29, was 685.
+    ['Interaction & Motion', 725],
     ['Visual Extension', 410],
     ['Links', 627],
-    ['Next Project', 469],
+    // copy update 2026-12-29, was 469
+    ['Next Project', 498],
   ],
   // HUIFA `485:1693`.
   '/work/huifa/': [
