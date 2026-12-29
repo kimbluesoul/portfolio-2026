@@ -166,7 +166,9 @@ motion:
         aspectRatio: 960 / 532
 details:
   eyebrow: COMPONENTS
-  heading: '**改一次顏色**，整套畫面跟著換'
+  heading: |-
+    **改一次顏色**，
+    整套畫面跟著換
   subtitle: 翻新時，我們把 Icon、顏色、按鈕、卡片都做成元件。實際換色時，顏色改好，畫面就換好了；icon 也只要替換元件裡的圖。剩下的時間花在圖片和每個品牌的特色上，例如換掉分類切換和服務區塊的樣式，讓同一套版面看起來不像同一個品牌。
   items:
     - eyebrow: ICON

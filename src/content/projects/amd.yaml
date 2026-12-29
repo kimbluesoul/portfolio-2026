@@ -95,7 +95,9 @@ keyScreens:
         aspectRatio: 458.67 / 300
 motion:
   eyebrow: INTERACTION & MOTION
-  heading: 404 和維護頁，我也做了動態
+  heading: |-
+    404 和維護頁，
+    我也做了動態
   subtitle: 這兩頁客戶沒有要求，是我主動加的，素材來自圖庫。找不到頁面或網站在維護時，畫面才不會太冷清。
   steps:
     - title: 01　404 頁面
