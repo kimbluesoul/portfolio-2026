@@ -1556,6 +1556,8 @@ test('Visual Extension mosaics fill their frames without the placeholder tone', 
       width: isDesktop ? 1536 : 390,
       height: isDesktop ? 730 : 844,
     },
+    // Measure frame coverage without the signature reveal scaling the image.
+    reducedMotion: 'reduce',
     ...(isDesktop && { deviceScaleFactor: 1.25 }),
   });
   const page = await context.newPage();

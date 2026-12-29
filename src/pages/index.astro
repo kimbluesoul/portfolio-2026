@@ -247,6 +247,13 @@ const structuredData = createHomeStructuredData({
       flex: 1 0 auto;
     }
 
+    /* Resolve the Contact anchor and the scroll limit from the real heights
+       even when the user jumps straight there from the hero. */
+    work-stage + .about-reveal #about,
+    body:has(work-stage) #contact {
+      content-visibility: visible;
+    }
+
     html[data-stage-jump]::view-transition-old(root),
     html[data-stage-jump]::view-transition-new(root) {
       animation-duration: 280ms;
