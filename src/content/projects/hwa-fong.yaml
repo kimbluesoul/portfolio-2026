@@ -6,8 +6,8 @@ fan:
   label: 華豐輪胎・品牌網站
   image: ../../assets/projects/hwa-fong/fan-card.jpg
 card:
-  stageSummary: 以「DURO for Durability」為核心，呈現可靠的品牌形象與完整產品線。
-  summary: &summary 以「DURO for Durability」為核心，呈現華豐輪胎可靠的品牌形象與完整產品線，並加入可探索的互動與 Motion。
+  stageSummary: 讓胎紋看得清楚、輪胎好搜尋，再用越野場景和滾動動態帶出耐用可靠的感覺。
+  summary: &summary 華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。
   tags: [已上線, UI設計, 互動設計, 品牌網站, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 華豐輪胎 Hwa Fong Tire｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 以「DURO for Durability」為核心，呈現華豐輪胎可靠的品牌形象與完整產品線，並加入可探索的互動與 Motion。
+  oneLiner: 華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。
   meta: 華豐輪胎　·　品牌網站　·　UI 設計　·　互動設計　·　2024–2025
   media:
     kind: video
@@ -30,7 +30,7 @@ hero:
   title: HWA FONG TIRE
   titleSizeMobile: 56
   headline: 華豐輪胎**品牌網站**設計
-  subtitle: 從「DURO for Durability」出發，把華豐輪胎可靠的品牌形象與二輪到四輪的完整產品線，整理成一個好找、好逛，也有品牌感的網站。
+  subtitle: 華豐的輪胎從二輪做到四輪，種類很多。我從「DURO for Durability」出發，做出耐用可靠的感覺，再把搜尋放在隨時找得到的地方。
   stats:
     - { label: ROLE, value: UI / Interaction }
     - { label: PLATFORM, value: 品牌網站 }
@@ -51,20 +51,20 @@ hero:
       aspectRatio: 390 / 312
 overview:
   heading: |-
-    可靠的品牌，
-    **完整的產品線**
+    輪胎種類很多，
+    **先讓人找得到**
   blocks:
     - title: 背景
       body: 客戶希望參考其他輪胎品牌的網站，要有方便的搜尋功能，盡可能呈現輪胎種類、清楚的胎紋與產品，同時傳達華豐輪胎可靠的品牌形象。搜尋器放在首頁和產品頁，也固定在上方的 Header，隨時都找得到。
     - title: 過程
-      body: 一開始做得有點卡，畫面比較像小型企業，不夠大器。後來把整個畫面做大，就順了。過程中一邊更認識各種輪胎，一邊把能互動探索的 Motion 融入其中，做得很享受。
+      body: 一開始做得有點卡，畫面比較像小型企業，不夠大器。後來把整個畫面做大，就順了。過程中我也越來越認識各種輪胎，邊做邊加進可以互動的 Motion，做得很享受。
     - title: 品牌與產品
-      body: 網站不斷強調「可靠」與豐富的產品線。和其他輪胎品牌一樣要把胎紋展示清楚，但品牌特色不同，聚焦的地方也不同：用越野場景和標語建立品牌感，再用小 icon 區分胎種，讓五大類輪胎一目了然。
+      body: 胎紋要展示清楚，這點和其他輪胎品牌一樣。不一樣的是華豐要強調「可靠」和豐富的產品線，所以我用越野場景和標語帶出品牌感，再用小 icon 把五大類輪胎分開。
   outputs: [品牌網站, 互動設計]
 keyScreens:
   eyebrow: DESKTOP
-  heading: '**可靠**，從第一眼開始'
-  subtitle: 首頁以越野場景和「DURO for Durability」開場，傳達耐用可靠的品牌印象；右側直接帶出主打輪胎，讓品牌與產品同時被看見。
+  heading: 先看到**品牌**，旁邊就是輪胎
+  subtitle: 打開首頁，先看到越野場景和「DURO for Durability」，主打輪胎就放在右側，不用往下找。
   main:
     kind: video
     src: /media/hwa-fong/key-main.mp4
@@ -73,21 +73,21 @@ keyScreens:
     aspectRatio: 16 / 9
   closeups:
     - title: 輪胎指南
-      caption: 大尺寸輪胎特寫，讓胎紋成為畫面的主角，並選用與輪胎搭配的照片加強選對輪胎的重要性。
+      caption: 把輪胎放得很大，胎紋看得清楚，再配上和輪胎搭配的照片，提醒選對輪胎很重要。
       media:
         kind: image
         src: ../../assets/projects/hwa-fong/key-tire-guide.jpg
         alt: 輪胎指南頁面特寫
         aspectRatio: 458.67 / 300
     - title: 五大胎種
-      caption: 從汽車到特殊用途，用小 icon 一眼分辨。
+      caption: 從汽車到特殊用途，每一類都有自己的小 icon。
       media:
         kind: image
         src: ../../assets/projects/hwa-fong/key-tire-types.jpg
         alt: 五大胎種分類特寫
         aspectRatio: 458.67 / 300
     - title: 胎種專區
-      caption: 分類頁延續越野氛圍，產品和品牌感並存。
+      caption: 分類頁也延續首頁的越野風格。
       media:
         kind: image
         src: ../../assets/projects/hwa-fong/key-tire-category.jpg
@@ -96,10 +96,10 @@ keyScreens:
 motion:
   eyebrow: INTERACTION & MOTION
   heading: 滾動，點亮 DURO
-  subtitle: 品牌識別是動態的重點。DURO 的每個字母都有代表的單字，展現方式有很多種，我選擇滾動，因為持續而可靠的滾動正是輪胎的特性；一步步點亮品牌，讓「可靠」不只是一句標語。
+  subtitle: DURO 的每個字母都有代表的單字。呈現的方式有很多種，我選了滾動，因為輪胎本來就是一直在滾的東西。往下捲，字母就一個一個亮起來。
   steps:
     - title: 01　逐字點亮
-      body: 隨著滾動，DURO 的字母依序亮起，並帶出各自代表的單字與意義。
+      body: 每亮一個字母，就帶出它代表的單字和意義。
       media:
         kind: video
         src: /media/hwa-fong/motion-1.mp4
@@ -107,7 +107,7 @@ motion:
         alt: DURO 字母逐字點亮動態
         aspectRatio: 2528 / 1216
     - title: 02　完整品牌
-      body: 每個字母都點亮後，整個 LOGO 一起亮起，呈現完整的品牌形象。
+      body: 四個字母都亮了之後，整個 LOGO 再一起亮起來。
       media:
         kind: video
         src: /media/hwa-fong/motion-2.mp4
@@ -115,7 +115,7 @@ motion:
         alt: DURO 完整品牌點亮動態
         aspectRatio: 2528 / 1216
     - title: 03　探索式互動
-      body: 產品與分類加入 Hover 回饋，讓逛輪胎更像在探索，而不只是查資料。
+      body: 產品和分類滑過去都會有反應，逛起來比較有趣。
       media:
         kind: video
         src: /media/hwa-fong/motion-3.mp4

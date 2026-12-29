@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/huifa/fan-card.jpg
 card:
   stageSummary: 從品牌 Logo 的開場開始，設計全站的捲動與轉場。
-  summary: &summary 客戶覺得一般網站太普通。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線幾乎與設計相同。
+  summary: &summary 客戶覺得一般網站太普通，希望特別一點。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線後和設計稿幾乎一樣。
   tags: [已上線, UI設計, Motion, 企業網站, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 匯發營造 HUIFA｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 客戶覺得一般網站太普通。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線幾乎與設計相同。
+  oneLiner: 客戶覺得一般網站太普通，希望特別一點。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線後和設計稿幾乎一樣。
   meta: 匯發營造　·　企業網站　·　UI 設計　·　Motion　·　2024–2025
   media:
     kind: video
@@ -47,11 +47,11 @@ hero:
         objectPosition: top
 overview:
   heading: |-
-    不像網站，
-    **更像一份會動的簡報**
+    整個網站，
+    **像一份會動的簡報**
   blocks:
     - title: 背景
-      body: 這個案子不以操作效率為優先，而是重視瀏覽時的體驗。代價是門檻變高：有些地方不容易看出能點擊，捲動時也難預期內容從哪裡出現。
+      body: 這個案子把瀏覽的體驗放在操作效率前面。代價是門檻變高：有些地方不容易看出能點擊，捲動時也難預期內容從哪裡出現。
     - title: 過程
       body: 我先找類似網站給客戶參考，再把動態做進原型讓客戶看效果。最後客戶很滿意成果。
     - title: 挑戰
@@ -59,8 +59,8 @@ overview:
   outputs: [企業網站, Motion]
 keyScreens:
   eyebrow: DESKTOP
-  heading: 一進站，先看見**品牌**
-  subtitle: 客戶希望由品牌 Logo 帶出轉場，我找來線稿建築搭配，開場乾淨、有份量；往下滾動後，內容一個區塊一個區塊地展開。
+  heading: 從 **Logo** 開場
+  subtitle: 客戶希望由品牌 Logo 帶出轉場，我找了線稿風格的建築來搭配。往下捲之後，內容一個區塊一個區塊出現。
   main:
     kind: video
     src: /media/huifa/key-main.mp4
@@ -69,21 +69,21 @@ keyScreens:
     aspectRatio: 2528 / 1216
   closeups:
     - title: 執行準則
-      caption: 從文字稿出發，把 PLAN 到 ACTION 五個步驟一字排開說清楚。
+      caption: 依照文字稿，把 PLAN 到 ACTION 五個步驟排成一列。
       media:
         kind: image
         src: ../../assets/projects/huifa/key-guidelines.jpg
         alt: 執行準則區塊特寫
         aspectRatio: 458.67 / 300
     - title: 工程實績
-      caption: 客戶提供的建案照片與工程數據，整理成一目了然的實績區塊。
+      caption: 建案照片和工程數據由客戶提供，我整理成同一個區塊。
       media:
         kind: image
         src: ../../assets/projects/huifa/key-projects.jpg
         alt: 工程實績區塊特寫
         aspectRatio: 458.67 / 300
     - title: 服務項目
-      caption: 側邊圖示導覽，逐項切換各類工程內容。
+      caption: 用側邊的圖示切換各類工程內容。
       media:
         kind: image
         src: ../../assets/projects/huifa/key-services.jpg
@@ -91,7 +91,7 @@ keyScreens:
         aspectRatio: 458.67 / 300
 motion:
   eyebrow: INTERACTION & MOTION
-  heading: 每一次滾動，都是一次換頁
+  heading: 往下捲，就像翻頁
   subtitle: 動態由我設計，並在原型中示範怎麼動，前端再依原型還原。手機版的捲動效果較少，我設計首頁的呈現，其餘由前端調整成適合手機的瀏覽方式。
   steps:
     - title: 01　一頁一畫面
@@ -113,7 +113,7 @@ motion:
 details:
   variant: compare
   eyebrow: DETAILS
-  heading: 從設計稿，到真的**動起來**
+  heading: 分鏡和**上線後**的對照
   subtitle: 上方是我畫給前端的分鏡，下方是上線後的樣貌，兩者幾乎一模一樣。
   items:
     - label: DESIGN DRAFT

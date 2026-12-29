@@ -6,8 +6,8 @@ fan:
   label: 康健生醫・企業網站
   image: ../../assets/projects/amd/fan-card.jpg
 card:
-  stageSummary: 客群在海外，以英文開版；重新設計產品區與描線產品圖。
-  summary: &summary 客群在海外，以英文開版避免換語系跑版；依客戶指定的內容與動態，重新設計產品區與描線產品圖。
+  stageSummary: 客群在海外，所以先設計英文版；首頁產品從線稿變成實物照片。
+  summary: &summary 康健生醫企業網站。客群在海外，所以先設計英文版，避免換語言時跑版；首頁產品從線稿變成實物照片，線稿由我逐張處理。
   tags: [已上線, UI設計, 互動設計, 企業網站, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 康健生醫 AMD｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 客群在海外，以英文開版避免換語系跑版；依客戶指定的內容與動態，重新設計產品區與描線產品圖。
+  oneLiner: 康健生醫企業網站。客群在海外，所以先設計英文版，避免換語言時跑版；首頁產品從線稿變成實物照片，線稿由我逐張處理。
   meta: 康健生醫　·　企業網站　·　UI 設計　·　互動設計　·　2024–2025
   media:
     kind: video
@@ -30,7 +30,7 @@ hero:
   title: AMD
   titleSizeMobile: 76
   headline: 康健生醫**企業網站**設計
-  subtitle: 醫療器材、客群在海外，所以建議以英文開版。經過幾版修改，客戶對內容與動態有了明確要求，我把這些需求一起放進設計，尤其是首頁的產品區域。
+  subtitle: 康健生醫做醫療器材，主要客群在海外，所以我建議先設計英文版。改了幾版之後，客戶對內容和動態有了明確要求，我再把這些需求放進設計，尤其是首頁的產品區。
   stats:
     - { label: ROLE, value: UI / Interaction }
     - { label: PLATFORM, value: 企業網站 }
@@ -51,20 +51,20 @@ hero:
       aspectRatio: 390 / 312
 overview:
   heading: |-
-    先定英文版型，
-    **再把需求一一接住**
+    先設計英文版，
+    **再把需求放進去**
   blocks:
     - title: 背景
-      body: 康健生醫是醫療器材公司，主要客群在國外，網站需要中英兩種語言。我建議開版就用英文：主要客群看的是英文版，版面也比中文好看；而且英文通常比中文長，先用中文開版再換成英文很容易跑版。
+      body: 康健生醫是醫療器材公司，主要客群在國外，網站需要中英兩種語言。我建議一開始就用英文設計：主要客群看的是英文版，版面也比中文好看；而且英文通常比中文長，先用中文排好再換成英文，很容易跑版。
     - title: 過程
       body: 客戶一開始沒有太多想法，改了幾版之後，開始明確要求每個區塊要放哪些內容、期望有哪些動態。客戶曾問我，是不是都照他們的想法在做。我的想法是：內容是客戶最清楚的，我負責把它做出來，並決定怎麼互動。
     - title: 挑戰
-      body: 客戶要求較多，互動內容也多。首頁產品區客戶希望由描線變成實物，所以每一張實物照片，我都要額外處理成描線版本，還要和整體視覺、動態保持一致。
+      body: 客戶要求較多，互動內容也多。首頁產品區，客戶希望產品先以線稿出現，再變成實物照片，所以每一張照片我都要另外處理成線稿，還要和整體視覺、動態搭得起來。
   outputs: [企業網站, 互動設計]
 keyScreens:
   eyebrow: DESKTOP
-  heading: 專業醫療，也要**好讀**
-  subtitle: 首頁用手術場景與「Accelerating Excellence」開場，往下依客戶指定的內容依序展開。文字量不少，我盡量用排版拉開節奏，讓專業的醫療資訊讀起來不那麼枯燥。
+  heading: 字很多，先讓它**好讀**
+  subtitle: 首頁用手術場景和「Accelerating Excellence」開場，往下依序放客戶指定的內容。醫療資訊的文字量不少，我盡量用排版拉開，讀起來才不會那麼枯燥。
   main:
     kind: video
     src: /media/amd/key-main.mp4
@@ -73,21 +73,21 @@ keyScreens:
     aspectRatio: 16 / 9
   closeups:
     - title: 產品區域
-      caption: 依客戶的手術階段分類，搭配我逐張處理的描線產品圖。
+      caption: 依客戶的手術階段分類，線稿產品圖是我一張一張處理的。
       media:
         kind: image
         src: ../../assets/projects/amd/key-products.jpg
         alt: 依手術階段分類的產品區特寫
         aspectRatio: 458.67 / 300
     - title: 產品頁
-      caption: 產品圖、規格與分類標籤集中呈現，資訊清楚。
+      caption: 產品圖、規格和分類標籤放在一起，不用來回找。
       media:
         kind: image
         src: ../../assets/projects/amd/key-product-page.jpg
         alt: 產品頁特寫
         aspectRatio: 458.67 / 300
     - title: 產品內容頁
-      caption: 客戶提供的結構資料，以標註線呈現，四項特色一次看清楚。
+      caption: 結構資料由客戶提供，我用標註線標出四項特色。
       media:
         kind: image
         src: ../../assets/projects/amd/key-product-content.jpg
@@ -95,11 +95,11 @@ keyScreens:
         aspectRatio: 458.67 / 300
 motion:
   eyebrow: INTERACTION & MOTION
-  heading: 連出錯的頁面，也有細節
-  subtitle: 除了客戶指定的互動，客戶沒有要求的 404 與維護頁面，我也主動加上動態（圖庫素材），讓使用者在找不到頁面或網站維護時，依然感受得到品牌的用心。
+  heading: 404 和維護頁，我也做了動態
+  subtitle: 這兩頁客戶沒有要求，是我主動加的，素材來自圖庫。找不到頁面或網站在維護時，畫面才不會太冷清。
   steps:
     - title: 01　404 頁面
-      body: 找不到頁面時，手術燈與「Oops」插圖帶著動態出現，讓出錯的時刻輕鬆一點。
+      body: 找不到頁面時，會出現手術燈和「Oops」的動態插圖，氣氛輕鬆一點。
       media:
         kind: video
         src: /media/amd/motion-1.mp4
@@ -107,7 +107,7 @@ motion:
         alt: 404 頁面動態
         aspectRatio: 2528 / 1216
     - title: 02　維護頁面
-      body: 網站維護時，螢幕與齒輪插圖也有動態，清楚告知狀態，同時延續品牌視覺。
+      body: 網站維護時，用會動的螢幕和齒輪插圖說明狀態，風格和整個網站一致。
       media:
         kind: video
         src: /media/amd/motion-2.mp4

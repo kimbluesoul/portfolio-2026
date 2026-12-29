@@ -6,8 +6,8 @@ fan:
   label: 展裕建設・企業網站
   image: ../../assets/projects/jhanyu/fan-card.jpg
 card:
-  stageSummary: 把 Logo 的斜角與品牌橘做成大面積色塊，連接線帶著視線走。
-  summary: &summary 展裕 Logo 很適合延伸，我把斜角與品牌橘做成大面積色塊，三條流程用連接線帶著視線走。
+  stageSummary: 把 Logo 的斜角和品牌橘放大成色塊，16 個服務步驟用連接線串起來。
+  summary: &summary 展裕建設企業網站。把 Logo 的斜角和品牌橘放大成色塊，三條服務流程、共 16 個步驟用連接線串起來。
   tags: [已上線, UI設計, 品牌延伸, 企業網站, '2024']
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 展裕建設 JHANYU｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 展裕 Logo 很適合延伸，我把斜角與品牌橘做成大面積色塊，三條流程用連接線帶著視線走。
+  oneLiner: 展裕建設企業網站。把 Logo 的斜角和品牌橘放大成色塊，三條服務流程、共 16 個步驟用連接線串起來。
   meta: 展裕建設　·　企業網站　·　UI 設計　·　品牌延伸　·　2024
   media:
     kind: video
@@ -51,20 +51,20 @@ hero:
       aspectRatio: 390 / 312
 overview:
   heading: |-
-    從 Logo 延伸，
-    **讓亮橘撐起品牌**
+    把 Logo 的斜角和橘色，
+    **放大到整個版面**
   blocks:
     - title: 背景
-      body: 建築雖然也能有識別度，但要看是什麼類型的建案；Logo 則各有特色。我判斷展裕的 Logo 非常適合延伸，於是把它當成網站設計的出發點。
+      body: 建築本身有沒有識別度，要看是什麼類型的建案，Logo 則是每家都不一樣。展裕的 Logo 很適合延伸，所以我從它開始設計。
     - title: 品牌延伸
-      body: 亮橘是展裕的品牌色，我嘗試大面積使用。為了不讓橘色太搶，安排色塊時同時考慮視覺焦點與整體，並和白色背景交替，讓畫面有呼吸；手機版的色塊則收斂成一小區。客戶很喜歡這種整塊的重點感。
+      body: 亮橘是展裕的品牌色，我試著大面積使用。怕橘色太搶，排色塊時會先想好重點放哪裡，再和白色背景交替；手機版的色塊則縮成一小區。客戶很喜歡這種整塊的重點感。
     - title: 挑戰
-      body: 服務流程有三條、共 16 個步驟，客戶只提供文字和步驟。照一般方式排列會很枯燥，所以我用連接線拉出明確的順序主軸，讓人順著看下去。
+      body: 服務流程有三條、共 16 個步驟，客戶只提供文字和步驟。照一般方式排列會很枯燥，所以我用連接線把步驟串起來，照著線看就知道順序。
   outputs: [企業網站, 品牌延伸]
 keyScreens:
   eyebrow: DESKTOP
-  heading: 聚建築，也聚**品牌**
-  subtitle: 首頁用建案實景大圖開場，往下以 Logo 延伸的斜角橘色塊串起關於展裕與品牌理念，讓建築和品牌一起被看見。
+  heading: 首頁先看到**建案**
+  subtitle: 最上面放建案實景大圖，往下的「關於展裕」和品牌理念，用 Logo 延伸的斜角橘色塊串起來。
   main:
     kind: video
     src: /media/jhanyu/key-main.mp4
@@ -73,7 +73,7 @@ keyScreens:
     aspectRatio: 2528 / 1216
   closeups:
     - title: 關於展裕
-      caption: 斜角橘色塊延伸自 Logo，讓版面有品牌的節奏。
+      caption: 斜角橘色塊的形狀來自 Logo。
       media:
         kind: image
         src: ../../assets/projects/jhanyu/key-about.jpg
@@ -95,11 +95,11 @@ keyScreens:
         aspectRatio: 458.67 / 300
 motion:
   eyebrow: SERVICE FLOW
-  heading: 服務流程，清楚也不無聊
-  subtitle: 這個案子動態不多，重點放在服務流程的設計。連接線讓先後順序一目了然，圖示則增加趣味與版面美觀；線條圖示取自圖庫，我再逐一調整成一致。
+  heading: 16 個步驟，怎麼排才不無聊
+  subtitle: 這個案子動態不多，我把重點放在服務流程。先後順序看連接線，圖示讓版面活潑一點。線條圖示取自圖庫，我再一個一個調成一致的樣子。
   steps:
     - title: 01　圖示化步驟
-      body: 每個步驟都搭配一致的線條圖示，讓繁瑣的流程不必細讀文字也能看懂。
+      body: 每個步驟都配一個線條圖示，不細讀文字也能看懂大概。
       media:
         kind: video
         src: /media/jhanyu/motion-1.mp4
@@ -107,7 +107,7 @@ motion:
         alt: 圖示化步驟
         aspectRatio: 2528 / 1216
     - title: 02　編號與版面節奏
-      body: 橘色編號標籤與連接線帶出先後順序，流程、色塊與留白交錯安排，讓步驟多的頁面也有閱讀節奏。
+      body: 順序看橘色編號和連接線。流程、色塊和留白交錯排，步驟多也不會擠成一片。
       media:
         kind: video
         src: /media/jhanyu/motion-2.mp4

@@ -557,28 +557,32 @@ test('home uses the approved copy, links, and card assets', async ({
     [
       '88Win',
       '線上娛樂城',
-      '一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。',
+      '和另一位設計師共建元件，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。',
     ],
     [
       'DURO',
       '華豐輪胎',
-      '以「DURO for Durability」為核心，呈現可靠的品牌形象與完整產品線。',
+      '讓胎紋看得清楚、輪胎好搜尋，再用越野場景和滾動動態帶出耐用可靠的感覺。',
     ],
     [
       'FITZONE',
       '健身房',
-      '從介面設計到 Motion 都一起處理，最後也真的落地到正式網站。',
+      '把 Logo 裡的心跳線拆出來，用在圖示、按鈕和動態上，配色延續健身房的黑與黃。',
     ],
     [
       'SSS',
       '超透明提案',
-      '把一張主視覺拆開讓它動起來，讓建築展變得想看、也想互動。',
+      '主視覺只有一張圖，我把元素拆開、各自動起來，讓人想往下看。',
     ],
-    ['AMD', '康健生醫', '客群在海外，以英文開版；重新設計產品區與描線產品圖。'],
+    [
+      'AMD',
+      '康健生醫',
+      '客群在海外，所以先設計英文版；首頁產品從線稿變成實物照片。',
+    ],
     [
       'JHANYU',
       '展裕建設',
-      '把 Logo 的斜角與品牌橘做成大面積色塊，連接線帶著視線走。',
+      '把 Logo 的斜角和品牌橘放大成色塊，16 個服務步驟用連接線串起來。',
     ],
     ['HUIFA', '匯發營造', '從品牌 Logo 的開場開始，設計全站的捲動與轉場。'],
   ];
@@ -876,7 +880,7 @@ test('88Win renders the M2 case template and pending-media contract', async ({
     page.locator('.detail-card source[media="(width < 48rem)"]'),
   ).toHaveCount(4);
   await expect(page.locator('.detail-card-note')).toHaveText(
-    '等比例的遊戲圖面適應各裝置，不用額外重新作圖。',
+    '同一張遊戲圖等比例縮放就能用在各裝置，不用重做。',
   );
   await expect(page.locator('.case-hero .hero-showcase')).toHaveCount(1);
   await expect(
@@ -887,14 +891,14 @@ test('88Win renders the M2 case template and pending-media contract', async ({
   ).toBeVisible();
   await expect(page.getByText('已上線', { exact: true })).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: '資訊很多，重點要先被看見' }),
+    page.getByRole('heading', { name: '首頁東西很多，先排順序' }),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: /H5／App 原型/u }),
   ).toHaveAttribute('href', /node-id=14925-16976/u);
   await expect(
     page.getByText(
-      '以「DURO for Durability」為核心，呈現華豐輪胎可靠的品牌形象與完整產品線，並加入可探索的互動與 Motion。',
+      '華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。',
       { exact: true },
     ),
   ).toBeVisible();
@@ -1335,7 +1339,9 @@ test('88Win CARD split keeps the approved image and text geometry', async ({
       height: width === 1920 ? 1080 : 844,
     });
     await page.goto('/work/88win/');
-    const card = page.locator('.detail-card').filter({ hasText: '遊戲圖面' });
+    const card = page
+      .locator('.detail-card')
+      .filter({ hasText: '同一張遊戲圖' });
     await card.scrollIntoViewIfNeeded();
 
     const geometry = await card.evaluate((element) => {
@@ -2616,7 +2622,7 @@ test('resume has semantic headings and working contact links', async ({
     '學歷與語言',
     '關於我',
   ]);
-  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(5);
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(6);
 
   await expect(
     page.getByRole('link', { name: 'kimbluesoul@gmail.com' }),

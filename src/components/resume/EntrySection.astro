@@ -48,7 +48,11 @@ const { data, headingId } = Astro.props;
                 )}
               </p>
             )}
-            <p class="body">{entry.body}</p>
+            <div class="body">
+              {entry.body.split(/\n\n/u).map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
             {entry.projects && (
               <ul class="projects">
                 {entry.projects.map((project) => (
@@ -68,7 +72,8 @@ const { data, headingId } = Astro.props;
 <style>
   .entry-section,
   .entries,
-  .entry-content {
+  .entry-content,
+  .body {
     display: grid;
   }
 
@@ -132,6 +137,7 @@ const { data, headingId } = Astro.props;
   }
 
   .body {
+    gap: var(--space-5);
     font-size: var(--resume-font-size-entry-body);
   }
 
