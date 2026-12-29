@@ -6,8 +6,8 @@ fan:
   label: 線上娛樂城・PC / H5 / App
   image: ../../assets/projects/88win/fan-card.jpg
 card:
-  stageSummary: 一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。
-  summary: &summary 和另一位設計師翻新並建立共用元件，一套撐起 6 個品牌模板；新品牌從約一個月縮短到一週完成換皮與套圖。
+  stageSummary: 和另一位設計師共建元件，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。
+  summary: &summary 和另一位設計師翻新 88Win 並建立共用元件，延伸出 6 個品牌模板；新品牌換配色、換圖片的時間從約一個月縮短到一週。
   tags: [已上線, UI設計, 互動設計, PC / H5 / App, 2025–2026]
   media:
     kind: composite
@@ -32,7 +32,7 @@ seo:
   title: 線上娛樂城 88Win｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 整理 PC、H5 與 App 的介面規則，讓不同裝置上的操作與視覺維持一致。
+  oneLiner: 把 PC、H5 與 App 的介面規則整理成同一套，再延伸成 6 個品牌模板。
   meta: 線上娛樂城　·　網站　·　UI 設計　·　互動設計　·　2025–2026
   media:
     kind: video
@@ -73,12 +73,12 @@ overview:
     - title: 和設計師一起翻新
       body: 我和另一位設計師一起翻新，把 icon、顏色、按鈕、卡片做成共用元件，讓版面模組化。PC 和 H5／App 仍各自設計，工作量比較多，但手機版的體驗不會被 PC 綁著。每改一個地方就同步到所有模板，並和前端講清楚每個畫面的標準。
     - title: 成果
-      body: 同一套元件延伸出 6 個品牌模板。新品牌的換皮與套圖從約一個月縮短到一週，需求來回修改的次數也變少了。
+      body: 同一套元件延伸出 6 個品牌模板。做一個新品牌，換配色、換圖片的工作從約一個月縮短到一週，需求來回修改的次數也變少了。
   outputs: [PC, H5, App, 營運活動]
 keyScreens:
   eyebrow: DESKTOP
-  heading: 資訊很多，**重點**要先被看見
-  subtitle: 娛樂城首頁什麼都想放。我排的順序是：先看活動，有沒有比別家優惠；再看遊戲，場館和遊戲有多少；接著是支援的裝置，多數玩家用手機和 H5；最後是平台的信任與保障。畫面再滿，也照順序被看見。
+  heading: 首頁東西很多，**先排順序**
+  subtitle: 娛樂城首頁什麼都想放。我排的順序是：先看活動，有沒有比別家優惠；再看遊戲，場館和遊戲有多少；接著是支援的裝置，多數玩家用手機和 H5；最後是平台的信任與保障。
   main:
     kind: video
     src: /media/88win/key-main.mp4
@@ -109,11 +109,11 @@ keyScreens:
         aspectRatio: 458.67 / 300
 mobile:
   eyebrow: MOBILE
-  heading: 畫面變小，**操作邏輯**不變
+  heading: 手機版是**另外設計**的
   subtitle: 手機放不下那麼多東西，所以次要資訊先收起來，存款、遊戲這些常用入口往前放。
   panels:
     - title: H5 首頁
-      caption: 依手機重新設計，不是把 PC 直接縮小
+      caption: 照手機的畫面重新排版
       media:
         kind: image
         src: ../../assets/projects/88win/mobile-h5-home.jpg
@@ -137,11 +137,11 @@ mobile:
         aspectRatio: 459 / 690
 motion:
   eyebrow: INTERACTION & MOTION
-  heading: 找遊戲的每一步，都有回應
+  heading: 先把找遊戲的流程做順
   subtitle: 玩家在 88Win 最常做的事就是找遊戲。從滑入類別、挑選廠商或遊戲，到進入遊戲，每一步的回饋我都先用 Prototype 試過節奏。
   steps:
     - title: 01　滑入遊戲類別
-      body: 滑過選單時列表跟著展開，選中的分類一眼就看得出來。
+      body: 滑過選單時列表跟著展開，也看得出目前選的是哪一類。
       media:
         kind: video
         src: /media/88win/motion-1.mp4
@@ -149,7 +149,7 @@ motion:
         alt: 滑入遊戲類別互動
         aspectRatio: 960 / 532
     - title: 02　選擇廠商／遊戲
-      body: 滑過遊戲卡片時給出回饋，知道這張點得到。
+      body: 滑過遊戲卡片時會有反應，讓人知道這張可以點。
       media:
         kind: video
         src: /media/88win/motion-2.mp4
@@ -166,8 +166,10 @@ motion:
         aspectRatio: 960 / 532
 details:
   eyebrow: COMPONENTS
-  heading: '**一套元件**，撐起所有頁面'
-  subtitle: 翻新時，我們把 Icon、顏色、按鈕、卡片都做成元件。實際換色時，顏色改好，畫面就換好了；icon 也只要替換元件裡的圖。剩下的時間花在圖片和特色化上，例如換掉分類切換和服務區塊的樣式，讓同一套版面換出不同的感受。
+  heading: |-
+    **改一次顏色**，
+    整套畫面跟著換
+  subtitle: 翻新時，我們把 Icon、顏色、按鈕、卡片都做成元件。實際換色時，顏色改好，畫面就換好了；icon 也只要替換元件裡的圖。剩下的時間花在圖片和每個品牌的特色上，例如換掉分類切換和服務區塊的樣式，讓同一套版面看起來不像同一個品牌。
   items:
     - eyebrow: ICON
       title: 功能入口 Icon
@@ -192,7 +194,7 @@ details:
           - { name: 淺主色（背景）100, hex: '#EFF8FF' }
     - eyebrow: CATEGORY
       title: 分類側欄
-      caption: 分類 icon 走活潑路線，圖案和配色都比較跳；選中時整顆換成主色藍，一眼就知道現在在哪個分類。
+      caption: 分類 icon 走活潑路線，圖案和配色都比較跳；選中時整顆換成主色藍，就知道現在在哪個分類。
       size: half
       media:
         kind: image
@@ -215,7 +217,7 @@ details:
           src: ../../assets/projects/88win/detail-card-lead-mobile.png
           alt: 88Win 遊戲圖卡片規格（方形）
           aspectRatio: 310 / 179
-        note: 等比例的遊戲圖面適應各裝置，不用額外重新作圖。
+        note: 同一張遊戲圖等比例縮放就能用在各裝置，不用重做。
         rest:
           kind: image
           src: ../../assets/projects/88win/detail-card-rest.png

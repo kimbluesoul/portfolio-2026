@@ -94,7 +94,10 @@ const fullWidthSpace = '\u3000';
     gap: var(--space-6);
   }
 
-  .groups,
+  .groups {
+    gap: var(--space-7);
+  }
+
   .education-blocks {
     gap: 0;
   }
@@ -111,7 +114,7 @@ const fullWidthSpace = '\u3000';
     );
   }
 
-  .group:last-child,
+  .group,
   .education-block:last-child {
     margin-block-end: 0;
   }
@@ -130,7 +133,7 @@ const fullWidthSpace = '\u3000';
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-2);
+    gap: var(--space-3) var(--space-2);
   }
 
   .tags li {
@@ -193,7 +196,12 @@ const fullWidthSpace = '\u3000';
   @media (width >= 48rem) {
     .details-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
       gap: var(--resume-space-details-gap);
+    }
+
+    .groups {
+      gap: var(--space-10);
     }
   }
 </style>

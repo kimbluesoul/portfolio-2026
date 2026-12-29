@@ -1239,12 +1239,18 @@ test.describe('desktop stage', () => {
       await expect
         .poll(() =>
           page
-            .locator('footer')
-            .evaluate((footer) =>
-              Math.abs(innerHeight - footer.getBoundingClientRect().bottom),
-            ),
+            .locator('#about')
+            .evaluate((about) => Math.abs(about.getBoundingClientRect().top)),
         )
-        .toBeLessThan(1);
+        .toBeLessThanOrEqual(1);
+      await expect(page.locator('#contact')).toBeInViewport();
+      expect(
+        await page
+          .locator('#contact')
+          .evaluate(
+            (footer) => footer.getBoundingClientRect().bottom - innerHeight,
+          ),
+      ).toBeGreaterThanOrEqual(-1);
     }
   });
 
@@ -1741,7 +1747,7 @@ test.describe('landscape touch scroll snapping', () => {
       .locator('.site-header')
       .getByRole('link', { name: 'Contact', exact: true });
 
-    // Check Contact from the hero on a fresh load first, before About has rendered.
+    // Check Contact from the hero on a fresh load, before scrolling into About.
     await contactLink.tap();
     await expect(page.locator('html')).not.toHaveAttribute('data-stage-jump');
     await waitForStageRest(page);

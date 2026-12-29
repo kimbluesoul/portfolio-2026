@@ -7,7 +7,8 @@
 - 現在：#191「順著停」（只有觸控裝置）已合併；R3 剩 PO 在實機上看
 - 在等：PO（用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
 
-## Status (2026-12-25)
+## Status (2026-12-29)
+- **Site-wide copy and resume update** (PO 2026-12-29, in this PR): replaces 99 copy strings across Home and all 7 case pages, updates `/resume/` (two-paragraph rendering for summary / experience / App entries, adds 「AI 協作 Dashboard（自用工具）」 under personal projects and 「實機驗收」 under skills) and regenerates `public/files/Syuan-Ci-Resume.pdf` (v4). For the changed strings, `src/content/site.yaml`, `src/content/resume.yaml` and `src/content/projects/*.yaml` are newer than `docs/specs/*.md` and `docs/content/home-copy.md`.
 - **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). No device result from the PO is recorded yet.
 - **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
 - **「順著停」 (R3)** (PO 2026-12-25, spec [`specs/home-stage.md`](specs/home-stage.md) 「Where the scroll stops on touch devices」, ARCHITECTURE v1.35): on landscape touch devices the stage comes to rest on a work; desktop scrolling is unchanged. Implementation #191, merged 2026-12-25.

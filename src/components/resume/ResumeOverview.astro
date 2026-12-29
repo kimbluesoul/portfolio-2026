@@ -8,13 +8,18 @@ interface Props {
 }
 
 const { facts, summary } = Astro.props;
+const paragraphs = summary.split(/\n\n/u);
 ---
 
 <reveal-on-view>
   <div class="resume-overview">
-    <p class="summary" data-reveal-item>
-      <AccentText text={summary} emphasis />
-    </p>
+    <div class="summary" data-reveal-item>
+      {paragraphs.map((paragraph) => (
+        <p>
+          <AccentText text={paragraph} emphasis />
+        </p>
+      ))}
+    </div>
     <dl class="facts">
       {facts.map((fact) => (
         <div class="fact" data-reveal-item>
@@ -35,6 +40,8 @@ const { facts, summary } = Astro.props;
   }
 
   .summary {
+    display: grid;
+    gap: var(--space-5);
     font-size: var(--resume-font-size-summary);
     line-height: var(--resume-line-height-summary);
   }
