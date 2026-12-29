@@ -247,10 +247,11 @@ const structuredData = createHomeStructuredData({
       flex: 1 0 auto;
     }
 
-    /* Resolve the Contact anchor and the scroll limit from the real heights
-       even when the user jumps straight there from the hero. */
+    /* Measure both sections for direct Contact jumps while preserving the
+       layout, paint and style containment provided by content-visibility. */
     work-stage + .about-reveal #about,
     body:has(work-stage) #contact {
+      contain: content;
       content-visibility: visible;
     }
 
