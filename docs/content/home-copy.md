@@ -1,5 +1,7 @@
 # Home — verbatim copy and assets (source of truth for M1)
 
+> **2026-12-29 (#193): the site copy was rewritten.** Where a string here differs from the YAML in `src/content/`, the YAML is right.
+
 - Prepared by: Claude (Architect), from Figma file `gNIygsBj4ODtt5gyY2Twij` via the Figma MCP, 2026-10-30
 - Desktop `360:3`, mobile `474:1057`. Desktop and mobile copy are identical unless noted.
 - Rule (ARCHITECTURE §5.1): use these strings **exactly**, including punctuation (full-width `，。；「」・`, en dash `–` in years, em dash `—` in card headings, `’` in `I’M`).

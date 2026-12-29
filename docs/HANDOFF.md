@@ -4,11 +4,11 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：#191「順著停」（只有觸控裝置）已合併；R3 剩 PO 在實機上看
+- 現在：#193 全站文案與履歷更新已合併（12-29）；R3 剩 PO 在實機上看
 - 在等：PO（用 iPhone、iPad 看正式站的「水退下去」；用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
 
 ## Status (2026-12-29)
-- **Site-wide copy and resume update** (PO 2026-12-29, in this PR): replaces 99 copy strings across Home and all 7 case pages, updates `/resume/` (two-paragraph rendering for summary / experience / App entries, adds 「AI 協作 Dashboard（自用工具）」 under personal projects and 「實機驗收」 under skills) and regenerates `public/files/Syuan-Ci-Resume.pdf` (v4). For the changed strings, `src/content/site.yaml`, `src/content/resume.yaml` and `src/content/projects/*.yaml` are newer than `docs/specs/*.md` and `docs/content/home-copy.md`.
+- **Site-wide copy and resume update** (PO 2026-12-29, #193, merged 2026-12-29, `d3d6b3d`): replaces 99 copy strings across Home and all 7 case pages, updates `/resume/` (two-paragraph rendering for summary / experience / App entries, adds 「AI 協作 Dashboard（自用工具）」 under personal projects and 「實機驗收」 under skills) and regenerates `public/files/Syuan-Ci-Resume.pdf` (v4). For the changed strings, `src/content/site.yaml`, `src/content/resume.yaml` and `src/content/projects/*.yaml` are newer than `docs/specs/*.md` and `docs/content/home-copy.md`: **for copy, the YAML wins**. Home About shows the same TOOLS / SKILLS tags as the resume (a unit test keeps them equal); the new tag spacing is in [`specs/resume.md`](specs/resume.md) and [`specs/home-stage.md`](specs/home-stage.md). About and the footer now lay out from the start on the stage (ARCHITECTURE v1.36).
 - **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). No device result from the PO is recorded yet.
 - **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
 - **「順著停」 (R3)** (PO 2026-12-25, spec [`specs/home-stage.md`](specs/home-stage.md) 「Where the scroll stops on touch devices」, ARCHITECTURE v1.35): on landscape touch devices the stage comes to rest on a work; desktop scrolling is unchanged. Implementation #191, merged 2026-12-25.
@@ -26,7 +26,7 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-**2026-12-25: R3 is built; what is left is the PO's device check.** #181 「換場」, #183, #186 「水退下去」, #189 and #191 「順著停」 are merged.
+**2026-12-29: #193 (copy and resume) is merged and needs nothing more. R3 is built; what is left is the PO's device check.** #181 「換場」, #183, #186 「水退下去」, #189 and #191 「順著停」 are merged.
 
 1. The PO checks the drain on an iPhone and the iPad: the wave is smooth both ways; the return lands on the same work, not at its top; no flash of Home in the last moment of the drain. On the desktop: a card in the hero fan opens with today's crossfade and no water (Claude's default, still to be confirmed).
 2. **Still open from #181** (not part of the #183 check list, except the portrait About jump): the PO checks on the iPad: portrait hero (no cut line in the pale cards), About jump (light header, eyebrow visible), rotation keeps the same work, first entry into 88WIN and BACK TO TOP in landscape. No result reported yet.
@@ -62,6 +62,7 @@ How to start: Figma exploration first, then a quick Artifact prototype for the m
 ## Backlog (non-blocking review findings)
 | Source | Item |
 |---|---|
+| #193 P3 | Splitting text into paragraphs on a blank line is written three times (`ResumeOverview.astro`, `EntrySection.astro`, `ResumeAbout.astro`); share it the next time resume paragraphs change |
 | #186 P2 | The drain has no end state held (`BaseLayout.astro`): Home could flash in the last frame. Theoretical, not seen; hold the end state if the PO sees it |
 | #186 P2 | The restored scroll position is held only until the transition ends: on a slow phone, Safari may still jump to the top of the work when the page loads later. Hold until load, release when the visitor scrolls |
 | #186 P2 | The 1600 × 900 case in `page-transitions.spec.ts` sometimes passes only on retry. Find the cause |

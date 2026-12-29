@@ -1,5 +1,7 @@
 # 88Win spec sheet
 
+> **2026-12-29 (#193): the site copy was rewritten.** Where a string here differs from the YAML in `src/content/`, the YAML is right.
+
 Figma: desktop `360:251`, mobile 390 `475:953`.
 
 88Win was implemented (PR #14) before spec sheets existed. Its copy was checked node by node in the PR #14 reviews, so this sheet only has the reference images and media slots. Spec sheets for M3 projects follow the full format in [README.md](README.md).

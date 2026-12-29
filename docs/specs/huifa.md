@@ -1,5 +1,7 @@
 # HUIFA spec sheet
 
+> **2026-12-29 (#193): the site copy was rewritten.** Where a string here differs from the YAML in `src/content/`, the YAML is right.
+
 Figma: desktop `360:2449`, mobile 390 `485:1693`. Transcribed by Claude on 2026-11-02 from the visible layers only. Hidden layers are never implemented (Q10).
 
 Content file: `src/content/projects/huifa.yaml`. Replace every `TODO(CONTENT)` with the values below, including `next` (its values come from the AMD frame, see [`amd.md`](amd.md) §09). Leave `card` and `seo` as they are.

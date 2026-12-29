@@ -1,5 +1,7 @@
 # Hwa Fong Tire spec sheet
 
+> **2026-12-29 (#193): the site copy was rewritten.** Where a string here differs from the YAML in `src/content/`, the YAML is right.
+
 Figma: desktop `360:1603`, mobile 390 `483:1298`. Transcribed by Claude on 2026-10-31 from the visible layers only. Hidden layers are never implemented (Q10).
 
 Content file: `src/content/projects/hwa-fong.yaml`. Replace every `TODO(CONTENT)` in it with the values below. Leave `card`, `seo`, and `next` as they are. They are already correct, and `next` describes Hwa Fong on the 88Win page.

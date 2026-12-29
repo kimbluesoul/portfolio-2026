@@ -10,7 +10,7 @@ There is no Figma frame. The approved prototype is the visual source: maths in [
 1. **Phone (below 48rem): full-screen colour blocks with normal scrolling.** No pinning, no wave, no card rotation.
 2. **Cards play today's video when the stage stands still**; while moving they show the still image. 88Win uses its desktop (PC) video only.
 3. **Work order: JHANYU and HUIFA swap** → 05 AMD, 06 JHANYU, 07 HUIFA, so two blues never follow each other.
-4. **Introduction, contact and resume stay.** The whole About section (heading, three paragraphs, Tools, Skills, 「View Resume」) and the whole footer (Email, LinkedIn, VIEW RESUME, BACK TO TOP) stay exactly as on `main`, as do the header links Work / About / Contact. The prototype's last screen was only a placeholder and is not built.
+4. **Introduction, contact and resume stay.** The whole About section (heading, three paragraphs, Tools, Skills, 「View Resume」) and the whole footer (Email, LinkedIn, VIEW RESUME, BACK TO TOP) stay exactly as on `main`, as do the header links Work / About / Contact. The prototype's last screen was only a placeholder and is not built. **Updated 2026-12-29 (PO, #193):** the About paragraphs changed, and Tools / Skills show the same tags as `/resume/`. Edge to edge: tag row → tag row 12 px; TOOLS → SKILLS 24 px at 1920, 28 px at 390; from 64rem each label is centred on its first tag row.
 
 ## Product Owner answers during review (2026-12-24, PR #181)
 1. **Low windows:** card and name shrink together so the name always stays clear of the header. 1920 × 1080 keeps the numbers below.
@@ -220,7 +220,7 @@ Paste the measured table in the PR (1920 × 1080 and 390 × 844).
 2. Hero at scroll 0, before the pointer moves: identical to `main` at 1920 and 390, apart from the new order of JHANYU and HUIFA in the fan. With a mouse at 1920, only the centre card tilts.
 3. Half-way between two works: both colours visible, the edge is not straight, the incoming name is cut by the wave.
 4. Start scrolling with DURO in the fan's centre: 88Win still arrives first.
-5. **About and footer:** after HUIFA the About heading, three paragraphs, Tools, Skills and 「View Resume」 (→ `/resume/`) are all visible; then the footer with Email, LinkedIn, VIEW RESUME and BACK TO TOP. Markup and text identical to `main`.
+5. **About and footer:** after HUIFA the About heading, three paragraphs, Tools, Skills and 「View Resume」 (→ `/resume/`) are all visible; then the footer with Email, LinkedIn, VIEW RESUME and BACK TO TOP. Copy as in `src/content/site.yaml`.
 6. Header About, Contact, Work and BACK TO TOP land correctly from every work, and **no other work's colour is painted on the way** (record the painted works during the jump).
 7. Case → 「← 所有作品」 and browser Back return to the same work, standing still, with the media morph. A reload in the middle of the stage shows the same work without a flash of the hero.
 8. A video plays only while its work stands still; no video request before `load`; after `load` only the current and next work.

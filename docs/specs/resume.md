@@ -1,5 +1,7 @@
 # Resume spec sheet (M4)
 
+> **2026-12-29 (#193): the site copy was rewritten.** Where a string here differs from the YAML in `src/content/`, the YAML is right.
+
 Design reference: [`public/files/Syuan-Ci-Resume.pdf`](../../public/files/Syuan-Ci-Resume.pdf), 2 pages (ARCHITECTURE §17 Q3). There is **no Figma frame** for this page; Figma `456:663` / `458:684` are job-site cover images, not this page. Transcribed by Claude on 2026-11-05.
 
 Route `/resume/` (`src/pages/resume.astro`). Content file: `src/content/resume.yaml` (new; schema in ARCHITECTURE §5.1 "Resume content"). Product Owner decisions on 2026-11-05: content width about 1080 px, a 「下載 PDF」 button beside the title, the MINMAX project tags link to the case pages, and scroll reveals on.
@@ -89,7 +91,7 @@ Section: heading `工作經歷`, eyebrow `EXPERIENCE`.
 
 ### 05 Skills and education
 Left column: heading `專長與工具`, eyebrow `SKILLS`.
-- group `SKILLS`: `UI 設計`, `Interaction`, `Motion`, `Prototype`, `RWD`, `設計規範與元件`
+- group `SKILLS`: `UI 設計`, `Interaction`, `Motion`, `Prototype`, `RWD`, `設計規範與元件`, `實機驗收`
 - group `TOOLS`: `Figma`, `Photoshop`, `Illustrator`, `HTML / CSS 基礎`, `AI 協作開發：Codex、Claude Code、Antigravity`, `AI 輔助素材與視覺探索`
 - note: `熟悉 Figma 介面設計、Prototype 與元件製作，擅長規劃網站的動態與互動效果；具 HTML／CSS 基礎概念，能理解前端實作方式並與工程師溝通。`
 
@@ -172,7 +174,8 @@ The PDF groups each block tightly and separates blocks clearly; equal gaps every
 
 - All five group labels are **brand blue** (`--color-text-brand`), 500, letter-spaced, as the type table says. #75 renders `EDUCATION`, `LANGUAGE`, `LOOKING FOR` grey: that is a defect.
 - `私立東海大學` is the only bold line in the education column (700). Every other line is 400.
-- The skills note starts one "last line → next block" step below the last TOOLS tag row.
+- **Tag groups (PO 2026-12-29, #193; replaces the table above for SKILLS / TOOLS only).** Edge to edge, desktop / 390: tag row → next tag row 12 / 12 px; last SKILLS row → `TOOLS` label 40 / 28 px; last TOOLS row → note 40 / 28 px.
+- From 48rem the two columns align to the top and keep their own height, so the skills column never stretches the education column (PO 2026-12-29, #193).
 
 ## Layout (mobile, below the 48rem switch)
 No 390 design exists. Q3: mobile **stacks** the two-column rows.
