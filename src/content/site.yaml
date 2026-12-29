@@ -40,14 +40,20 @@ site:
 
       這個作品集網站的規劃、設計和驗收是我做的，程式由 AI 寫。平常和 AI 合作的工作，我用自己設計的 Dashboard 管理。
     skills:
-      - UI
+      - UI 設計
       - Interaction
       - Motion
       - Prototype
+      - RWD
+      - 設計規範與元件
+      - 實機驗收
     tools:
       - Figma
       - Photoshop
       - Illustrator
+      - HTML / CSS 基礎
+      - AI 協作開發：Codex、Claude Code、Antigravity
+      - AI 輔助素材與視覺探索
     resumeLabel: View Resume
   contact:
     email: kimbluesoul@gmail.com
