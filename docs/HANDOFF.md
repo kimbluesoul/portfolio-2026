@@ -3,9 +3,9 @@
 > A status index, not a log (adopted 2026-11-05). Every agent reads it first and updates it when project state changes. Details live in specs, ADRs, ARCHITECTURE, and the PRs; link to them instead of copying them here. The M0–M2 implementation notes that used to be here are in the git history of this file (before PR #72). The text before the 2026-12-25 clean-up is in [`archive/HANDOFF-2026-12-25.md`](archive/HANDOFF-2026-12-25.md).
 
 ## 狀態卡
-- 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 進行中
-- 現在：#193 全站文案與履歷更新已合併（12-29）；R3 剩 PO 在實機上看
-- 在等：PO（用 iPad 看 #181 剩下幾項；決定 R3 要不要收尾）
+- 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 完成
+- 現在：R3 收尾（PO 12-29），這次改版完成；網站視為完成，沒有進行中的工作
+- 在等：沒有。下次可能只改文字
 
 ## Status (2026-12-29)
 - **Site-wide copy and resume update** (PO 2026-12-29, #193, merged 2026-12-29, `d3d6b3d`): replaces 99 copy strings across Home and all 7 case pages, updates `/resume/` (two-paragraph rendering for summary / experience / App entries, adds 「AI 協作 Dashboard（自用工具）」 under personal projects and 「實機驗收」 under skills) and regenerates `public/files/Syuan-Ci-Resume.pdf` (v4). For the changed strings, `src/content/site.yaml`, `src/content/resume.yaml` and `src/content/projects/*.yaml` are newer than `docs/specs/*.md` and `docs/content/home-copy.md`: **for copy, the YAML wins**. Home About shows the same TOOLS / SKILLS tags as the resume (a unit test keeps them equal); the new tag spacing is in [`specs/resume.md`](specs/resume.md) and [`specs/home-stage.md`](specs/home-stage.md). About and the footer now lay out from the start on the stage (ARCHITECTURE v1.36).
@@ -26,14 +26,12 @@
 | — | None | — |
 
 ## 下一個對話先做 (next conversation starts here)
-**2026-12-29: #193 (copy and resume) is merged and needs nothing more. R3 is built; what is left is the PO's device check.** #181 「換場」, #183, #186 「水退下去」, #189 and #191 「順著停」 are merged.
+**2026-12-29: the PO closed R3 and is satisfied with this version** (「R3收尾，我也覺得這次滿意了，下次可能再改字而已」). The site is done; no work is open. Do not propose new work unless the PO brings it.
 
-1. **Done 2026-12-29:** the PO checked 「水退下去」 and found no problem. Still to be confirmed: on the desktop, a card in the hero fan opens with today's crossfade and no water (Claude's default).
-2. **Still open from #181** (not part of the #183 check list, except the portrait About jump): the PO checks on the iPad: portrait hero (no cut line in the pale cards), About jump (light header, eyebrow visible), rotation keeps the same work, first entry into 88WIN and BACK TO TOP in landscape. No result reported yet.
-3. Two things from the PO's iPad recording were outside the #191 brief; causes not confirmed, look again on the iPad: about 0.7 s passes between the tap and the start of the water; once, at the start of a new swipe, the whole page dropped, showed white at the top and recovered in about 0.2 s.
-4. If a flash or a jump shows later, the first two #186 P2 rows in the Backlog are the likely causes: write a fix brief from them.
-5. If all is fine, the PO decides whether R3 is finished. The Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
-6. Never confirmed since 2026-12-17: `/work/sss/` at 1920 shows its hero on production, and `hero-showcase.CxQT_Jri_Z1yWv4J.avif` is 77,491 bytes.
+1. **If the PO wants text changes:** the text is in `src/content/site.yaml` (Home), `src/content/projects/*.yaml` (cases) and `src/content/resume.yaml` (resume). List old → new for the PO first, then one brief. Check line counts at 1920 and 390. Home About tags must equal the resume's (a unit test checks it). A resume change also needs a new PDF.
+2. **Not reported one by one when R3 was closed; act only if the PO sees a problem:** on the iPad, the portrait hero, the About jump, rotation, first entry into 88WIN and BACK TO TOP in landscape (#181); about 0.7 s between the tap and the water; one page drop with white at the top. Likely causes of a flash or jump: the first two #186 P2 rows in the Backlog. A card in the desktop hero fan keeps opening with a crossfade and no water (Claude's default, no objection from the PO).
+3. The Figma Home frames still show the old list and the old 06 / 07 order; ask the PO before touching them.
+4. Never confirmed since 2026-12-17: `/work/sss/` at 1920 shows its hero on production, and `hero-showcase.CxQT_Jri_Z1yWv4J.avif` is 77,491 bytes.
 
 **Cloud sessions (PO 2026-12-15 moved to a claude.ai/code cloud chat).** A cloud session sees only what is in this repo. It does **not** have: the PO's global preferences, `CLAUDE.local.md` and `collab-kit/` (both excluded from git on the PO's PC), Claude's memory, the `%LOCALAPPDATA%/Temp/pf-backup` scripts / briefs / prototype sources, the PO's asset drive `E:portfolio-assets`, or Windows tools (ffmpeg, Edge for Lighthouse). So in a cloud session: (a) reply to the PO in **Traditional Chinese**, plain language, step-by-step UI instructions when they must act in GitHub / Cloudflare / Figma, and end with a short 「你接下來要做的」 list; (b) roles stay: PO = product / design and merges PRs; Claude = architect + reviewer; Codex or Antigravity = implementer (briefs are one quoted Chinese paragraph and name the model: Codex default Sol · 中, Antigravity default Gemini 4 Neon · Medium); the PO OKs every brief before it is sent; (c) ask product / visual questions with a recommended option first, never decide a UI question silently; one workstream at a time; (d) media work (new files under `/media` need a new `.vN` name, ARCHITECTURE §9.2) and real-phone / Lighthouse measuring stay on the PO's PC; (e) doc-only PRs can merge without waiting for CI; any PR that changes the site must be all green first, since every merge to `main` deploys production at once and `main` has no branch protection.
 
@@ -134,7 +132,7 @@ Redesign 2026-12 (PO 2026-12-17) = R1–R3, from the parking lot above.
 | M5 Launch hardening | Done: 404 and sitemap (M0–M1), share preview #85 / #86, JSON-LD #89; no custom domain (PO) |
 | R1 首頁扇形 | 完成：phone vertical fan + desktop fan → list (#156, #168, merged 2026-12-16) |
 | R2 作品色調 | 完成：spec #177, implementation #178 (merged 2026-12-17) |
-| R3 個性與動態 | 進行中：Home 「換場」 (#181, #183) 「水退下去」 (#186) and 「順著停」 (#189, #191) merged 2026-12-25; the PO's device check is open |
+| R3 個性與動態 | 完成（PO 2026-12-29 收尾）：Home 「換場」 (#181, #183) 「水退下去」 (#186) and 「順著停」 (#189, #191) merged 2026-12-25 |
 
 ## Workflow
 Product Owner confirms the spec → Claude writes the task brief (AGENTS.md) → Codex implements, local gates green → PR (template: acceptance, not done, known limits, review focus) → 4 CI checks green → Claude reviews (P0–P3 + category) → one fix round → Claude re-reviews → Product Owner decides product / UI questions and merges.
