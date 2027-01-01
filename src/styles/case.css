@@ -626,14 +626,6 @@ figcaption strong {
   margin: 0;
 }
 
-.detail-card-note {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.9375rem;
-  font-weight: 400;
-  line-height: 1.6;
-}
-
 .color-swatches {
   display: grid;
   gap: var(--space-swatch-mobile-row);
@@ -1428,11 +1420,6 @@ a.link-card:focus-visible .link-arrow {
 
   .detail-card .detail-card-split .media-frame {
     margin: 0;
-  }
-
-  .detail-card-note {
-    font-size: 0.8125rem;
-    line-height: 1.6;
   }
 
   :is(.case-hero .layout-single, .visual-extension .variant-mosaic)
