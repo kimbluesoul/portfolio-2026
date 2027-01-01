@@ -4,11 +4,11 @@
 
 ## 狀態卡
 - 階段：M0 完成｜M1 完成｜M2 完成｜M3 完成｜M4 完成｜M5 完成｜R1 完成｜R2 完成｜R3 完成
-- 現在：R3 收尾（PO 12-29），這次改版完成；網站視為完成，沒有進行中的工作
+- 現在：第二輪文案已合併（#197，PO 01-02），網站視為完成，沒有進行中的工作
 - 在等：沒有。下次可能只改文字
 
-## Status (2027-01-01)
-- **Site-wide copy round 2** (PO 2026-12-29 & 2027-01-01, this PR): replaces 69 copy fields across Home, About and all 7 case pages, replaces the three Home About paragraphs, and removes the 88Win CARD split-media caption (`note`). `src/content/site.yaml` and `src/content/projects/*.yaml` stay newer than `docs/specs/*.md` and `docs/content/home-copy.md` for copy.
+## Status (2027-01-02)
+- **Site-wide copy round 2** (PO 2026-12-29 & 2027-01-01, #197, merged 2027-01-02 Taipei, `8fde142`): replaces 69 copy fields across Home, About and all 7 case pages, replaces the three Home About paragraphs, and removes the 88Win CARD split-media caption (`note`). The About heading cap on desktop is now `12.5cqi` (PO option A), because its second line has 8 characters. `src/content/site.yaml` and `src/content/projects/*.yaml` stay newer than `docs/specs/*.md` and `docs/content/home-copy.md` for copy.
 - **Site-wide copy and resume update** (PO 2026-12-29, #193, merged 2026-12-29, `d3d6b3d`): replaces 99 copy strings across Home and all 7 case pages, updates `/resume/` (two-paragraph rendering for summary / experience / App entries, adds 「AI 協作 Dashboard（自用工具）」 under personal projects and 「實機驗收」 under skills) and regenerates `public/files/Syuan-Ci-Resume.pdf` (v4). For the changed strings, `src/content/site.yaml`, `src/content/resume.yaml` and `src/content/projects/*.yaml` are newer than `docs/specs/*.md` and `docs/content/home-copy.md`: **for copy, the YAML wins**. Home About shows the same TOOLS / SKILLS tags as the resume (a unit test keeps them equal); the new tag spacing is in [`specs/resume.md`](specs/resume.md) and [`specs/home-stage.md`](specs/home-stage.md). About and the footer now lay out from the start on the stage (ARCHITECTURE v1.36).
 - **「水退下去」 (R3)** (PO 2026-12-25, spec [`specs/water-drain.md`](specs/water-drain.md), ARCHITECTURE v1.33): opening a case from a work colour on Home drains the colour behind a wavy edge; returning raises it. Implementation #186 (Codex, then Antigravity), merged 2026-12-25 (`78c45ab`). **Accepted by the PO on 2026-12-29** (「水退下去看完了沒問題」).
 - **Home stage 「換場」 (R3)** (PO 2026-12-24, spec [`specs/home-stage.md`](specs/home-stage.md), ARCHITECTURE v1.32): the Home work list becomes a full-screen stage, one colour per work. Implementation #181, merged 2026-12-25 (Taipei). iPad Safari fix #183, merged the same day (`a2897c5`): layout height `100svh` and paint height `100lvh` are separate, so the work colour reaches the bottom when the toolbar collapses.
@@ -24,7 +24,7 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| — | None | — |
+| #198 | Dependabot: 9 non-major package updates. Do not merge while red: `pnpm check` crashes on mismatched `@emnapi` versions (checked 2027-01-02). The site does not need it | A green run |
 
 ## 下一個對話先做 (next conversation starts here)
 **2026-12-29: the PO closed R3 and is satisfied with this version** (「R3收尾，我也覺得這次滿意了，下次可能再改字而已」). The site is done; no work is open. Do not propose new work unless the PO brings it.
@@ -61,6 +61,7 @@ How to start: Figma exploration first, then a quick Artifact prototype for the m
 ## Backlog (non-blocking review findings)
 | Source | Item |
 |---|---|
+| #197 P3 | `.detail-card-split-lead` in `case.css` (two places) has a `gap` with no effect now that the caption is gone; remove it the next time this card changes, keep the top padding |
 | #193 P3 | Splitting text into paragraphs on a blank line is written three times (`ResumeOverview.astro`, `EntrySection.astro`, `ResumeAbout.astro`); share it the next time resume paragraphs change |
 | #186 P2 | The drain has no end state held (`BaseLayout.astro`): Home could flash in the last frame. Theoretical, not seen; hold the end state if the PO sees it |
 | #186 P2 | The restored scroll position is held only until the transition ends: on a slow phone, Safari may still jump to the top of the work when the page loads later. Hold until load, release when the visitor scrolls |

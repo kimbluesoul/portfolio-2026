@@ -51,7 +51,7 @@ Add the new 390 gap as a token, e.g. `--space-home-hero-stack-mobile: 0.875rem`,
 |---|---|---|---|
 | 390 layout, label → heading gap (16), section padding | — | unchanged | `803:2071` |
 | Desktop columns (≥ 64rem) | `37% 50%`, space-between | **`37.75% 50%`**, space-between (heading column 652 of 1728; body still starts at 50 %, x 960 at 1920) | `803:1856` 652 w, `803:1859` x 864 |
-| Desktop heading size | token | `min(var(--font-size-about-display), 14.7cqi)` with the intro column as an inline-size container (ARCHITECTURE §10 already allows container queries). Reason: at 96 px each line is ≈ 648 px, which only just fits a 652 px column and would wrap at 1920 when a classic scrollbar takes 15 px, and at every narrower desktop. 14.7cqi keeps each authored line on one line in any column width. With option C (70 px) the token is below the cap at 1920 (cap ≈ 95); keep the cap as the safety net for narrow desktops | — |
+| Desktop heading size | token | `min(var(--font-size-about-display), 12.5cqi)` with the intro column as an inline-size container (ARCHITECTURE §10 already allows container queries). Reason: at 96 px each line is ≈ 648 px, which only just fits a 652 px column and would wrap at 1920 when a classic scrollbar takes 15 px, and at every narrower desktop. 12.5cqi keeps each authored line on one line in any column width (was 14.7cqi; lowered in #197, PO 2027-01-01 option A, because the second line now has 8 characters). With option C (70 px) the token is below the cap at 1920 (cap ≈ 81); keep the cap as the safety net for narrow desktops | — |
 | Label → heading gap (desktop 20) | — | unchanged | `803:1856` |
 
 ## Acceptance
