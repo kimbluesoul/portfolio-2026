@@ -6,7 +6,7 @@ fan:
   label: 匯發營造・企業網站
   image: ../../assets/projects/huifa/fan-card.jpg
 card:
-  stageSummary: 從品牌 Logo 的開場開始，設計全站的捲動與轉場。
+  stageSummary: 以品牌 Logo 動畫開場，捲動與轉場的節奏貫穿全站。
   summary: &summary 客戶覺得一般網站太普通，希望特別一點。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線後和設計稿幾乎一樣。
   tags: [已上線, UI設計, Motion, 企業網站, 2024–2025]
   media:
@@ -30,7 +30,7 @@ hero:
   title: HUIFA
   titleSizeMobile: 76
   headline: 匯發營造**企業網站**設計
-  subtitle: 客戶覺得一般網站到處都是，希望特別一點。我設計整個網站的動態與轉場，做完回頭看，才發現它就像一份會動的簡報。
+  subtitle: 客戶希望跳脫一般企業網站的制式呈現。全站動態與轉場由我設計，成品如同會動的簡報。
   stats:
     - { label: ROLE, value: UI / Motion }
     - { label: PLATFORM, value: 企業網站 }
@@ -51,16 +51,16 @@ overview:
     **像一份會動的簡報**
   blocks:
     - title: 背景
-      body: 這個案子把瀏覽的體驗放在操作效率前面。代價是門檻變高：有些地方不容易看出能點擊，捲動時也難預期內容從哪裡出現。
+      body: 本案將瀏覽體驗置於操作效率之前，代價是學習門檻提高：部分元素不易辨識為可點擊，捲動時內容出現的位置較難預期。
     - title: 過程
-      body: 我先找類似網站給客戶參考，再把動態做進原型讓客戶看效果。最後客戶很滿意成果。
+      body: 先提供類似網站供客戶參考，再將動態製作成原型呈現效果；客戶對最終成果十分滿意。
     - title: 挑戰
-      body: 最難的是把客戶的資料放進這樣的版面：每段都要排得合理，文字又不能顯得單薄。
+      body: 最大挑戰在於將客戶資料置入此種版面：每段配置需合理，文字量亦不能顯得單薄。
   outputs: [企業網站, Motion]
 keyScreens:
   eyebrow: DESKTOP
   heading: 從 **Logo** 開場
-  subtitle: 客戶希望由品牌 Logo 帶出轉場，我找了線稿風格的建築來搭配。往下捲之後，內容一個區塊一個區塊出現。
+  subtitle: 依客戶期望，以品牌 Logo 帶出轉場，搭配線稿風格建築圖像；往下捲動，內容逐區塊呈現。
   main:
     kind: video
     src: /media/huifa/key-main.mp4
@@ -92,7 +92,7 @@ keyScreens:
 motion:
   eyebrow: INTERACTION & MOTION
   heading: 往下捲，就像翻頁
-  subtitle: 動態由我設計，並在原型中示範怎麼動，前端再依原型還原。手機版的捲動效果較少，我設計首頁的呈現，其餘由前端調整成適合手機的瀏覽方式。
+  subtitle: 動態由我設計並於原型中示範，前端依原型還原。手機版捲動效果較少，首頁呈現由我設計，其餘由前端調整為適合手機的瀏覽方式。
   steps:
     - title: 01　一頁一畫面
       body: 每個區塊都是一個完整畫面，像簡報一樣一頁講一件事。
@@ -114,7 +114,7 @@ details:
   variant: compare
   eyebrow: DETAILS
   heading: 分鏡和**上線後**的對照
-  subtitle: 上方是我畫給前端的分鏡，下方是上線後的樣貌，兩者幾乎一模一樣。
+  subtitle: 上方為交付前端的分鏡，下方為上線後樣貌，兩者幾乎一致。
   items:
     - label: DESIGN DRAFT
       media:
@@ -144,7 +144,7 @@ visualExtension:
 links:
   eyebrow: FROM FIGMA TO LIVE
   heading: 從設計稿到正式上線
-  subtitle: 想直接操作看看的話，這裡有 Figma 原型和正式網站。
+  subtitle: Figma 原型與正式網站皆可直接操作體驗。
   cards:
     - kind: prototype
       eyebrow: FIGMA PROTOTYPE

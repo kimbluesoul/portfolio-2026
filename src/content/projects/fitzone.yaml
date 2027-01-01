@@ -6,7 +6,7 @@ fan:
   label: 健身房・品牌網站
   image: ../../assets/projects/fitzone/fan-card.jpg
 card:
-  stageSummary: 把 Logo 裡的心跳線拆出來，用在圖示、按鈕和動態上，配色延續健身房的黑與黃。
+  stageSummary: Logo 裡的心跳線，延伸成全站的圖示、按鈕與動態語言；配色沿用品牌的黑與黃。
   summary: &summary 健身房 FITZONE 品牌網站的介面與 Motion 設計。顏色取自 Logo 和健身房現場，並把 Logo 裡的心跳線用在圖示、按鈕和動態上。
   tags: [已上線, UI設計, Motion, 品牌網站, 2024–2025]
   media:
@@ -30,7 +30,7 @@ hero:
   title: FITZONE
   titleSizeMobile: 76
   headline: 健身房**品牌網站**設計
-  subtitle: 客戶給了很大的發揮空間。我從 Logo 和健身房現場的色調出發，把品牌特色、四大特點和課程，整理成一個節奏比較快的網站。
+  subtitle: 客戶給予高度發揮空間。以 Logo 與健身房現場色調為基礎，將品牌特色、四大特點與課程內容，整理為節奏明快的網站。
   stats:
     - { label: ROLE, value: UI / Motion }
     - { label: PLATFORM, value: 品牌網站 }
@@ -55,16 +55,16 @@ overview:
     **加上 Logo 裡的心跳**
   blocks:
     - title: 背景
-      body: 客戶對網站沒有太多限制，主要希望把四大特點、品牌特色和課程內容清楚呈現，視覺和動態的方向幾乎都交給我決定。
+      body: 客戶對網站限制不多，主要希望四大特點、品牌特色與課程內容清楚呈現，視覺與動態方向幾乎全由我決定。
     - title: 視覺延伸
-      body: 顏色從 Logo 來，也參考了很多健身房現場的黑黃色調和裝潢。客戶重視品牌，內容又一直提到 60 分鐘、心肺訓練和後燃效應，所以我選了 Logo 的 O 裡那條心跳線當主要識別，拆出來用在整站的圖示和按鈕上。
+      body: 配色取自 Logo，並參考健身房現場的黑黃色調與裝潢。客戶重視品牌，內容反覆提及 60 分鐘、心肺訓練與後燃效應，因此選定 Logo 中 O 的心跳線為主要識別，延伸至整站圖示與按鈕。
     - title: 挑戰
-      body: 發揮空間大，反而要先替網站定下方向。我參考他們的母品牌和其他運動品牌，也提醒自己，資料和課程一定要看得清楚。一開始我把課程排得比較前面，客戶看過後調整了順序，我才知道他們更想先強調品牌、給人的感受和主要目標。
+      body: 發揮空間大，反而需先為網站定下方向。參考其母品牌與其他運動品牌，同時確保資料與課程清晰易讀。初期將課程排在較前位置，客戶檢視後調整順序，藉此確認其優先順序為品牌、感受與主要目標。
   outputs: [品牌網站, Motion]
 keyScreens:
   eyebrow: DESKTOP
   heading: 先讓人知道**這裡在做什麼**
-  subtitle: 首頁用滿版影片和高對比的黑黃配色開場，四大特點緊接在下面。
+  subtitle: 首頁滿版影片與高對比黑黃配色先行，四大特點緊接其後。
   main:
     kind: video
     src: /media/fitzone/key-main.mp4
@@ -96,7 +96,7 @@ keyScreens:
 motion:
   eyebrow: INTERACTION & MOTION
   heading: 動作要快，也要看得清楚
-  subtitle: 我想讓逛這個網站的感覺像上一堂高強度訓練，所以動作都短而俐落。我先用 Prototype 定好節奏再交給前端。有些效果實作上做不到，上線版比設計稿簡化，但我堅持把動態留下來。
+  subtitle: 瀏覽體驗比照高強度訓練的節奏，動態短而俐落；先以 Prototype 定義節奏，再交付前端。部分效果受實作限制，上線版較設計稿簡化，但仍保留動態。
   steps:
     - title: 01　心跳識別
       body: 心跳線會出現在 Logo、圖示和按鈕上，操作時也看得到。
@@ -132,7 +132,7 @@ visualExtension:
 links:
   eyebrow: FROM FIGMA TO LIVE
   heading: 從設計稿到正式上線
-  subtitle: 想直接操作看看的話，這裡有 Figma 原型和正式網站。
+  subtitle: Figma 原型與正式網站皆可直接操作體驗。
   cards:
     - kind: prototype
       eyebrow: FIGMA PROTOTYPE

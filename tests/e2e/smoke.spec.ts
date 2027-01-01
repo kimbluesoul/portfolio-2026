@@ -543,7 +543,7 @@ test('home uses the approved copy, links, and card assets', async ({
   await expect(heading).toHaveAccessibleName('UI/UX designer, SYUAN CI');
   await expect(page.locator('.phone-name')).toHaveText('周泫淇');
   await expect(page.locator('.phone-focus')).toHaveText(
-    '介面設計・設計系統・互動設計・動態設計',
+    '介面・系統・互動・動態・設計',
   );
   await expect(
     page.locator('.hero-eyebrow, .hero-introduction, .credentials'),
@@ -557,17 +557,17 @@ test('home uses the approved copy, links, and card assets', async ({
     [
       '88Win',
       '線上娛樂城',
-      '和另一位設計師共建元件，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。',
+      '和另一位設計師共建元件系統，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。',
     ],
     [
       'DURO',
       '華豐輪胎',
-      '讓胎紋看得清楚、輪胎好搜尋，再用越野場景和滾動動態帶出耐用可靠的感覺。',
+      '胎紋清晰呈現、產品易於搜尋，越野場景與滾動動態呼應產品的耐用定位。',
     ],
     [
       'FITZONE',
       '健身房',
-      '把 Logo 裡的心跳線拆出來，用在圖示、按鈕和動態上，配色延續健身房的黑與黃。',
+      'Logo 裡的心跳線，延伸成全站的圖示、按鈕與動態語言；配色沿用品牌的黑與黃。',
     ],
     [
       'SSS',
@@ -577,14 +577,14 @@ test('home uses the approved copy, links, and card assets', async ({
     [
       'AMD',
       '康健生醫',
-      '客群在海外，所以先設計英文版；首頁產品從線稿變成實物照片。',
+      '以海外客群為主，先完成英文版；首頁產品以線稿呈現，滑鼠移入時切換為實際產品圖。',
     ],
     [
       'JHANYU',
       '展裕建設',
-      '把 Logo 的斜角和品牌橘放大成色塊，16 個服務步驟用連接線串起來。',
+      '以 Logo 的斜角與品牌橘為主視覺色塊，16 個服務步驟以連接線串聯成完整的服務流程。',
     ],
-    ['HUIFA', '匯發營造', '從品牌 Logo 的開場開始，設計全站的捲動與轉場。'],
+    ['HUIFA', '匯發營造', '以品牌 Logo 動畫開場，捲動與轉場的節奏貫穿全站。'],
   ];
   for (const [index, copy] of expectedCardCopy.entries()) {
     // textContent: copy fidelity must not depend on reveal (opacity) state.
@@ -879,9 +879,7 @@ test('88Win renders the M2 case template and pending-media contract', async ({
   await expect(
     page.locator('.detail-card source[media="(width < 48rem)"]'),
   ).toHaveCount(4);
-  await expect(page.locator('.detail-card-note')).toHaveText(
-    '同一張遊戲圖等比例縮放就能用在各裝置，不用重做。',
-  );
+  await expect(page.locator('.detail-card-note')).toHaveCount(0);
   await expect(page.locator('.case-hero .hero-showcase')).toHaveCount(1);
   await expect(
     page.locator('.visual-extension .visual-grid > .media-frame'),
@@ -1339,27 +1337,18 @@ test('88Win CARD split keeps the approved image and text geometry', async ({
       height: width === 1920 ? 1080 : 844,
     });
     await page.goto('/work/88win/');
-    const card = page
-      .locator('.detail-card')
-      .filter({ hasText: '同一張遊戲圖' });
+    const card = page.locator('.detail-card').filter({ hasText: '同一張圖' });
     await card.scrollIntoViewIfNeeded();
 
     const geometry = await card.evaluate((element) => {
       const bounds = (selector: string) =>
         element.querySelector<HTMLElement>(selector)!.getBoundingClientRect();
       const lead = bounds('.detail-card-split-lead .media-frame');
-      const note = bounds('.detail-card-note');
       const rest = bounds(':scope > .detail-card-split > .media-frame');
-      const noteStyle = getComputedStyle(
-        element.querySelector<HTMLElement>('.detail-card-note')!,
-      );
       return {
         lead: { width: lead.width, height: lead.height },
         rest: { width: rest.width, height: rest.height },
-        leadToNote: note.top - lead.bottom,
-        noteToRest: rest.top - note.bottom,
-        noteFontSize: noteStyle.fontSize,
-        noteLineHeight: noteStyle.lineHeight,
+        leadToRest: rest.top - lead.bottom,
       };
     });
 
@@ -1368,18 +1357,12 @@ test('88Win CARD split keeps the approved image and text geometry', async ({
       expect(geometry.lead.height).toBeCloseTo(213, 0);
       expect(geometry.rest.width).toBeCloseTo(892, 0);
       expect(geometry.rest.height).toBeCloseTo(300, 0);
-      expect(geometry.leadToNote).toBeCloseTo(28, 0);
-      expect(geometry.noteFontSize).toBe('15px');
-      expect(geometry.noteLineHeight).toBe('24px');
     } else {
       expect(geometry.lead.width).toBeCloseTo(310, 0);
       expect(geometry.lead.height).toBeCloseTo(179, 0);
       expect(geometry.rest.width).toBeCloseTo(310, 0);
       expect(geometry.rest.height).toBeCloseTo(475, 0);
-      expect(geometry.leadToNote).toBeCloseTo(16, 0);
-      expect(geometry.noteToRest).toBeCloseTo(16, 0);
-      expect(geometry.noteFontSize).toBe('13px');
-      expect(geometry.noteLineHeight).toBe('20.8px');
+      expect(geometry.leadToRest).toBeCloseTo(16, 0);
     }
   }
 
@@ -1811,14 +1794,14 @@ const figmaSectionHeights390 = {
   // 88Win `475:953`.
   '/work/88win/': [
     ['Hero', 784],
-    // Figma 475:1003 = 843; measured site height after copy update = 841.
-    ['Overview', 841],
+    // Figma 475:1003 = 843; copy update 2027-01-01, was 841
+    ['Overview', 815],
     // Figma 475:1003 = 843 / 475:1037 = 812.14, copy update 2026-11-08
     ['Key Screens', 812],
     ['Mobile / RWD', 717],
     ['Interaction & Motion', 792],
-    // site height after copy update 2026-11-08; copy update 2026-12-29, was 3351
-    ['Details', 3386, 16],
+    // site height after copy update 2026-11-08; copy update 2026-12-29, was 3351; copy update 2027-01-01, was 3386
+    ['Details', 3328, 16],
     ['Visual Extension', 410],
     ['Links', 659],
     ['Next Project', 530],
@@ -1826,44 +1809,46 @@ const figmaSectionHeights390 = {
   // Hwa Fong `483:1298`.
   '/work/hwa-fong/': [
     ['Hero', 846],
-    // Figma 483:1372 = 843, copy update 2026-11-09
-    ['Overview', 843],
+    // Figma 483:1372 = 843, copy update 2026-11-09; copy update 2027-01-01, was 843
+    ['Overview', 815],
     // copy update 2026-12-29, was 807
     ['Key Screens', 759],
     // 比 Figma 矮是因為影片比例較扁（2528 / 1216，PO 2026-11-03）。
     // Figma 483:1431 = 841, copy update 2026-11-09; copy update 2026-12-29, was 813
     ['Interaction & Motion', 720],
     ['Visual Extension', 410],
-    // Figma 483:1475 = 651, copy update 2026-11-09
-    ['Links', 651],
+    // Figma 483:1475 = 651, copy update 2026-11-09; copy update 2027-01-01, was 651
+    ['Links', 625],
     ['Next Project', 469],
   ],
   // FITZONE `484:1339`.
   '/work/fitzone/': [
     ['Hero', 810],
-    // Figma 484:1398 = 843, copy update 2026-11-09; copy update 2026-12-29, was 843
-    ['Overview', 866],
+    // Figma 484:1398 = 843, copy update 2026-11-09; copy update 2026-12-29, was 843; copy update 2027-01-01, was 866
+    ['Overview', 815],
     // Flatter 2528 / 1216 key and motion videos (PO 2026-11-03); Key Screens
     // is lower than Figma's 760.
     ['Key Screens', 731],
-    // Figma 484:1459 = 864; lower because of the flatter motion video, copy update 2026-11-09
-    ['Interaction & Motion', 837],
+    // Figma 484:1459 = 864; lower because of the flatter motion video, copy update 2026-11-09; copy update 2027-01-01, was 837
+    ['Interaction & Motion', 812],
     ['Visual Extension', 410],
-    ['Links', 627],
+    // copy update 2027-01-01, was 627
+    ['Links', 601],
     // copy update 2026-12-29, was 490
     ['Next Project', 519],
   ],
   // SSS `484:1580`.
   '/work/sss/': [
     ['Hero', 811],
-    // Figma 484:1654 = 817, copy update 2026-11-09.
-    ['Overview', 817],
+    // Figma 484:1654 = 817, copy update 2026-11-09; copy update 2027-01-01, was 817
+    ['Overview', 764],
     // Flatter video; Figma 484:1684 = 781, copy update 2026-11-09.
     ['Key Screens', 751],
     // Flatter video; Figma 484:1712 = 812, copy update 2026-11-09; copy update 2026-12-29, was 784.
     ['Interaction & Motion', 763],
     ['Visual Extension', 410],
-    ['Links', 627],
+    // copy update 2027-01-01, was 627
+    ['Links', 601],
     // copy update 2026-12-29, was 469
     ['Next Project', 498],
   ],
@@ -1877,8 +1862,8 @@ const figmaSectionHeights390 = {
     // Two steps and flatter 2528 / 1216 videos (PO 2026-11-03); Figma 713.
     ['Interaction & Motion', 685],
     ['Visual Extension', 410],
-    // Demo copy update, cards not equal height (PO 2026-11-17).
-    ['Links', 627],
+    // Demo copy update, cards not equal height (PO 2026-11-17); copy update 2027-01-01, was 627
+    ['Links', 601],
     // copy update 2026-12-29, was 469
     ['Next Project', 498],
   ],
@@ -1886,29 +1871,32 @@ const figmaSectionHeights390 = {
   '/work/amd/': [
     // copy update 2026-12-29, was 811
     ['Hero', 835],
-    // Figma 485:1536 = 843, copy update 2026-11-09; copy update 2026-12-29, was 843.
-    ['Overview', 892],
+    // Figma 485:1536 = 843, copy update 2026-11-09; copy update 2026-12-29, was 843; copy update 2027-01-01, was 892
+    ['Overview', 790],
     // Figma 485:1566 = 812, copy update 2026-11-09; copy update 2026-12-29, was 812.
     ['Key Screens', 784],
-    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 705; copy update 2026-12-29, was 685.
-    ['Interaction & Motion', 725],
+    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 705; copy update 2026-12-29, was 685; copy update 2027-01-01, was 725
+    ['Interaction & Motion', 700],
     ['Visual Extension', 410],
-    ['Links', 627],
+    // copy update 2027-01-01, was 627
+    ['Links', 601],
     // copy update 2026-12-29, was 469
     ['Next Project', 498],
   ],
   // HUIFA `485:1693`.
   '/work/huifa/': [
-    ['Hero', 704],
+    // copy update 2027-01-01, was 704
+    ['Hero', 677],
     // Figma 485:1767 = 713, copy update 2026-11-09.
     ['Overview', 713],
-    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 786.
-    ['Key Screens', 756],
+    // Flatter 2528 / 1216 videos (PO 2026-11-03); Figma 786; copy update 2027-01-01, was 756
+    ['Key Screens', 730],
     // Two steps and flatter 2528 / 1216 videos (PO 2026-11-03); Figma 792.
     ['Interaction & Motion', 662],
     ['Details', 714],
     ['Visual Extension', 410],
-    ['Links', 627],
+    // copy update 2027-01-01, was 627
+    ['Links', 601],
     ['Next Project', 469],
   ],
 } as const;

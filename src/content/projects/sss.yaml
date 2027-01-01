@@ -30,7 +30,7 @@ hero:
   title: SSS
   titleSizeMobile: 76
   headline: 超透明提案**展覽活動頁**設計
-  subtitle: 素材不多，主視覺只有一張 SSS 的圖。我把圖裡的元素拆開、各自動起來，再用視差滾動讓內容陸續進場，希望大家願意往下看。
+  subtitle: 素材有限，主視覺僅一張 SSS 圖像。將圖中元素拆解、分別賦予動態，並以視差滾動帶動內容陸續進場，引導訪客往下瀏覽。
   stats:
     - { label: ROLE, value: UI / Interaction }
     - { label: PLATFORM, value: 展覽活動頁 }
@@ -55,16 +55,16 @@ overview:
     **那就讓它動起來**
   blocks:
     - title: 背景
-      body: 這是寶舖建設「SSS 超透明提案」展覽的活動頁。剛拿到需求和素材時覺得有些普通，主要就是一張 SSS 的圖，照片也不多。
+      body: 本案為寶舖建設「SSS 超透明提案」展覽活動頁。素材以一張 SSS 主視覺圖為主，照片數量有限。
     - title: 讓主視覺動起來
-      body: 看到 SSS 主視覺時，就覺得它動起來一定更有趣。我在每個 S 裡挑出適合動的元素，讓它們平均分散；箭頭、手指、放大鏡這些比較大的圖案會移動，視線自然會跟過去。
+      body: SSS 主視覺適合以動態呈現。在每個 S 中挑選適合動的元素，均勻分布；箭頭、手指、放大鏡等較大圖案的移動，自然引導視線跟隨。
     - title: 挑戰
-      body: 素材有限，又要讓人願意看、願意互動，是這個案子最大的難題。我找了其他網站的類似案例給前端參考，讓對方知道我要的視差效果是什麼樣子。客戶很喜歡網頁的動態、互動和逛起來的感覺。
+      body: 素材有限，同時需吸引訪客停留與互動，是本案最大的挑戰。提供其他網站的類似案例供前端參考，明確傳達預期的視差效果。客戶對最終的動態、互動與瀏覽體驗給予高度肯定。
   outputs: [活動頁面, 互動設計]
 keyScreens:
   eyebrow: DESKTOP
   heading: 一進站，SSS 就**動起來**
-  subtitle: 首頁直接放會動的主視覺，搭配展覽的標語「世界唯一專為健康・安全建築解析的展覽」。
+  subtitle: 動態主視覺置於首頁，搭配展覽標語「世界唯一專為健康・安全建築解析的展覽」。
   main:
     kind: video
     src: /media/sss/key-main.mp4
@@ -96,7 +96,7 @@ keyScreens:
 motion:
   eyebrow: INTERACTION & MOTION
   heading: 每一次滾動，都有新東西
-  subtitle: 整個網站用了很多視差滾動。超透明理念、旅程導覽和建物知情權，都是邊往下捲邊看到的。
+  subtitle: 全站大量運用視差滾動，超透明理念、旅程導覽與建物知情權等內容，隨捲動陸續呈現。
   steps:
     - title: 01　進站動畫
       body: 寶舖的圓形 Logo 繞進畫面定位，再帶出展覽資訊，最後銜接進網站。客戶很喜歡，後續的新展覽也沿用這套動畫。
@@ -132,7 +132,7 @@ visualExtension:
 links:
   eyebrow: FROM FIGMA TO LIVE
   heading: 從設計稿到正式上線
-  subtitle: 想直接操作看看的話，這裡有 Figma 原型和正式網站。
+  subtitle: Figma 原型與正式網站皆可直接操作體驗。
   cards:
     - kind: prototype
       eyebrow: FIGMA PROTOTYPE

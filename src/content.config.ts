@@ -90,7 +90,6 @@ const projects = defineCollection({
       kind: z.literal('split'),
       lead: imageMedia,
       leadMobile: imageMedia,
-      note: z.string().min(1),
       rest: imageMedia,
       restMobile: imageMedia,
     });

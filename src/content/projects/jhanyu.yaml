@@ -6,7 +6,7 @@ fan:
   label: 展裕建設・企業網站
   image: ../../assets/projects/jhanyu/fan-card.jpg
 card:
-  stageSummary: 把 Logo 的斜角和品牌橘放大成色塊，16 個服務步驟用連接線串起來。
+  stageSummary: 以 Logo 的斜角與品牌橘為主視覺色塊，16 個服務步驟以連接線串聯成完整的服務流程。
   summary: &summary 展裕建設企業網站。把 Logo 的斜角和品牌橘放大成色塊，三條服務流程、共 16 個步驟用連接線串起來。
   tags: [已上線, UI設計, 品牌延伸, 企業網站, '2024']
   media:
@@ -30,7 +30,7 @@ hero:
   title: JHANYU
   titleSizeMobile: 76
   headline: 展裕建設**企業網站**設計
-  subtitle: 我覺得展裕的 Logo 很好發揮，於是把屋頂般的斜角延伸成版面的色塊與分割，再大面積使用品牌橘，讓整個網站一看就是展裕建設。
+  subtitle: 展裕的 Logo 具高度延伸性：屋頂般的斜角發展為版面色塊與分割，大面積運用品牌橘，使整站具備明確的品牌識別。
   stats:
     - { label: ROLE, value: UI / 品牌延伸 }
     - { label: PLATFORM, value: 企業網站 }
@@ -51,20 +51,20 @@ hero:
       aspectRatio: 390 / 312
 overview:
   heading: |-
-    把 Logo 的斜角和橘色，
+    Logo 的斜角與橘色，
     **放大到整個版面**
   blocks:
     - title: 背景
-      body: 建築本身有沒有識別度，要看是什麼類型的建案，Logo 則是每家都不一樣。展裕的 Logo 很適合延伸，所以我從它開始設計。
+      body: 建築的識別度因建案類型而異，Logo 則是各家最明確的差異。展裕的 Logo 適合延伸，設計即由此展開。
     - title: 品牌延伸
-      body: 亮橘是展裕的品牌色，我試著大面積使用。怕橘色太搶，排色塊時會先想好重點放哪裡，再和白色背景交替；手機版的色塊則縮成一小區。客戶很喜歡這種整塊的重點感。
+      body: 亮橘為展裕品牌色，採大面積運用。為避免橘色過於搶眼，色塊配置先確立重點位置，再與白色背景交替；手機版色塊則縮減為小面積。客戶特別喜歡此種整塊式的重點呈現。
     - title: 挑戰
-      body: 服務流程有三條、共 16 個步驟，客戶只提供文字和步驟。照一般方式排列會很枯燥，所以我用連接線把步驟串起來，照著線看就知道順序。
+      body: 服務流程共三條、16 個步驟，客戶僅提供文字與步驟內容。以連接線串聯各步驟，順序一目了然，避免制式排列的枯燥感。
   outputs: [企業網站, 品牌延伸]
 keyScreens:
   eyebrow: DESKTOP
   heading: 首頁先看到**建案**
-  subtitle: 最上面放建案實景大圖，往下的「關於展裕」和品牌理念，用 Logo 延伸的斜角橘色塊串起來。
+  subtitle: 建案實景大圖為首頁主視覺，其後「關於展裕」與品牌理念，以 Logo 延伸的斜角橘色塊串聯。
   main:
     kind: video
     src: /media/jhanyu/key-main.mp4
@@ -96,7 +96,7 @@ keyScreens:
 motion:
   eyebrow: SERVICE FLOW
   heading: 16 個步驟，怎麼排才不無聊
-  subtitle: 這個案子動態不多，我把重點放在服務流程。先後順序看連接線，圖示讓版面活潑一點。線條圖示取自圖庫，我再一個一個調成一致的樣子。
+  subtitle: 本案動態較少，重點置於服務流程：連接線標示先後順序，圖示增添版面活潑感。線條圖示取自圖庫，逐一調整為一致樣式。
   steps:
     - title: 01　圖示化步驟
       body: 每個步驟都配一個線條圖示，不細讀文字也能看懂大概。
@@ -124,7 +124,7 @@ visualExtension:
 links:
   eyebrow: FROM DESIGN TO LIVE
   heading: 從設計稿到正式上線
-  subtitle: 想直接看看的話，這裡有原本的設計稿和正式網站，兩者幾乎沒有差別。
+  subtitle: 設計稿與正式網站皆可直接查看，兩者幾乎無差異。
   cards:
     - kind: demo
       eyebrow: DESIGN DEMO

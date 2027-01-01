@@ -6,7 +6,7 @@ fan:
   label: 華豐輪胎・品牌網站
   image: ../../assets/projects/hwa-fong/fan-card.jpg
 card:
-  stageSummary: 讓胎紋看得清楚、輪胎好搜尋，再用越野場景和滾動動態帶出耐用可靠的感覺。
+  stageSummary: 胎紋清晰呈現、產品易於搜尋，越野場景與滾動動態呼應產品的耐用定位。
   summary: &summary 華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。
   tags: [已上線, UI設計, 互動設計, 品牌網站, 2024–2025]
   media:
@@ -30,7 +30,7 @@ hero:
   title: HWA FONG TIRE
   titleSizeMobile: 56
   headline: 華豐輪胎**品牌網站**設計
-  subtitle: 華豐的輪胎從二輪做到四輪，種類很多。我從「DURO for Durability」出發，做出耐用可靠的感覺，再把搜尋放在隨時找得到的地方。
+  subtitle: 華豐輪胎涵蓋二輪至四輪，產品種類豐富。以「DURO for Durability」為核心概念，呈現耐用可靠的品牌定位，搜尋功能則固定於隨手可及的位置。
   stats:
     - { label: ROLE, value: UI / Interaction }
     - { label: PLATFORM, value: 品牌網站 }
@@ -55,16 +55,16 @@ overview:
     **先讓人找得到**
   blocks:
     - title: 背景
-      body: 客戶希望參考其他輪胎品牌的網站，要有方便的搜尋功能，盡可能呈現輪胎種類、清楚的胎紋與產品，同時傳達華豐輪胎可靠的品牌形象。搜尋器放在首頁和產品頁，也固定在上方的 Header，隨時都找得到。
+      body: 客戶希望參考其他輪胎品牌網站，具備便利的搜尋功能，完整呈現輪胎種類、胎紋與產品，並傳達華豐可靠的品牌形象。搜尋器置於首頁與產品頁，並固定於上方 Header，確保隨時可用。
     - title: 過程
-      body: 一開始做得有點卡，畫面比較像小型企業，不夠大器。後來把整個畫面做大，就順了。過程中我也越來越認識各種輪胎，邊做邊加進可以互動的 Motion，做得很享受。
+      body: 初期畫面尺度偏小，呈現效果接近小型企業，不夠大器；後來放大整體畫面比例，視覺張力隨之成立。過程中逐步熟悉各類輪胎，並陸續加入互動 Motion，是做得很投入的一個專案。
     - title: 品牌與產品
-      body: 胎紋要展示清楚，這點和其他輪胎品牌一樣。不一樣的是華豐要強調「可靠」和豐富的產品線，所以我用越野場景和標語帶出品牌感，再用小 icon 把五大類輪胎分開。
+      body: 胎紋清晰展示是輪胎品牌的共通要求；華豐的差異在於強調「可靠」與豐富的產品線。以越野場景與標語建立品牌印象，五大類輪胎則以小 icon 區分。
   outputs: [品牌網站, 互動設計]
 keyScreens:
   eyebrow: DESKTOP
   heading: 先看到**品牌**，旁邊就是輪胎
-  subtitle: 打開首頁，先看到越野場景和「DURO for Durability」，主打輪胎就放在右側，不用往下找。
+  subtitle: 首頁以越野場景與「DURO for Durability」開場，主打輪胎置於右側，無需捲動即可看到。
   main:
     kind: video
     src: /media/hwa-fong/key-main.mp4
@@ -96,7 +96,7 @@ keyScreens:
 motion:
   eyebrow: INTERACTION & MOTION
   heading: 滾動，點亮 DURO
-  subtitle: DURO 的每個字母都有代表的單字。呈現的方式有很多種，我選了滾動，因為輪胎本來就是一直在滾的東西。往下捲，字母就一個一個亮起來。
+  subtitle: DURO 的每個字母各有代表單字。呈現方式有許多選擇，我選了滾動——輪胎本來就是滾動的。頁面往下捲，字母逐一點亮。
   steps:
     - title: 01　逐字點亮
       body: 每亮一個字母，就帶出它代表的單字和意義。
@@ -132,7 +132,7 @@ visualExtension:
 links:
   eyebrow: FROM FIGMA TO LIVE
   heading: 從設計稿到正式上線
-  subtitle: 想直接操作看看的話，這裡有 Figma 原型和正式網站。
+  subtitle: Figma 原型與正式網站皆可直接操作體驗。
   cards:
     - kind: prototype
       eyebrow: FIGMA PROTOTYPE

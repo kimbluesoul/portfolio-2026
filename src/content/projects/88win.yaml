@@ -6,7 +6,7 @@ fan:
   label: 線上娛樂城・PC / H5 / App
   image: ../../assets/projects/88win/fan-card.jpg
 card:
-  stageSummary: 和另一位設計師共建元件，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。
+  stageSummary: 和另一位設計師共建元件系統，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。
   summary: &summary 和另一位設計師翻新 88Win 並建立共用元件，延伸出 6 個品牌模板；新品牌換配色、換圖片的時間從約一個月縮短到一週。
   tags: [已上線, UI設計, 互動設計, PC / H5 / App, 2025–2026]
   media:
@@ -44,7 +44,7 @@ hero:
   title: 88WIN
   titleSizeMobile: 76
   headline: PC・H5・App **跨裝置**介面設計
-  subtitle: PC 和 H5／App 是分開設計的兩套畫面，我把介面規則整理成同一套，換裝置也認得出是同一個產品。
+  subtitle: PC 與 H5／App 為兩套獨立設計的畫面，介面規則統一整理，跨裝置維持一致的產品識別。
   stats:
     - { label: ROLE, value: UI / Interaction }
     - { label: PLATFORM, value: PC・H5・App }
@@ -69,16 +69,16 @@ overview:
     延伸到**三個裝置**
   blocks:
     - title: 從零開始的第一版
-      body: 88Win 的第一版是我從零開始設計的，PC 和 H5／App 是兩套分開的畫面，加起來一百多頁。平台還要延伸成多個品牌，每做一個新品牌就要花上約一個月，也很難維持一致。
+      body: 88Win 第一版由我從零設計，PC 與 H5／App 為兩套獨立畫面，合計一百多頁。平台需延伸為多個品牌，每個新品牌製作約需一個月，且難以維持一致性。
     - title: 和設計師一起翻新
-      body: 我和另一位設計師一起翻新，把 icon、顏色、按鈕、卡片做成共用元件，讓版面模組化。PC 和 H5／App 仍各自設計，工作量比較多，但手機版的體驗不會被 PC 綁著。每改一個地方就同步到所有模板，並和前端講清楚每個畫面的標準。
+      body: 與另一位設計師共同翻新，將 icon、顏色、按鈕與卡片建立為共用元件，版面全面模組化。PC 與 H5／App 維持各自設計，工作量較高，但手機版體驗不受 PC 版面限制。元件修改同步至所有模板，並與前端逐一確認每個畫面的標準。
     - title: 成果
-      body: 同一套元件延伸出 6 個品牌模板。做一個新品牌，換配色、換圖片的工作從約一個月縮短到一週，需求來回修改的次數也變少了。
+      body: 同一套元件延伸出 6 個品牌模板；新品牌換配色與圖片的製作時間，由約一個月縮短至一週，需求往返修改的次數也隨之減少。
   outputs: [PC, H5, App, 營運活動]
 keyScreens:
   eyebrow: DESKTOP
   heading: 首頁東西很多，**先排順序**
-  subtitle: 娛樂城首頁什麼都想放。我排的順序是：先看活動，有沒有比別家優惠；再看遊戲，場館和遊戲有多少；接著是支援的裝置，多數玩家用手機和 H5；最後是平台的信任與保障。
+  subtitle: 娛樂城首頁資訊量大，排序依玩家決策順序：先是活動優惠，其次是遊戲與場館數量，接著是支援裝置（多數玩家使用手機與 H5），最後是平台的信任與保障。
   main:
     kind: video
     src: /media/88win/key-main.mp4
@@ -110,7 +110,7 @@ keyScreens:
 mobile:
   eyebrow: MOBILE
   heading: 手機版是**另外設計**的
-  subtitle: 手機放不下那麼多東西，所以次要資訊先收起來，存款、遊戲這些常用入口往前放。
+  subtitle: 手機版面有限，次要資訊收合呈現，存款、遊戲等常用入口優先排列。
   panels:
     - title: H5 首頁
       caption: 照手機的畫面重新排版
@@ -138,7 +138,7 @@ mobile:
 motion:
   eyebrow: INTERACTION & MOTION
   heading: 先把找遊戲的流程做順
-  subtitle: 玩家在 88Win 最常做的事就是找遊戲。從滑入類別、挑選廠商或遊戲，到進入遊戲，每一步的回饋我都先用 Prototype 試過節奏。
+  subtitle: 找遊戲是玩家最高頻的操作。滑入類別、挑選廠商或遊戲、進入遊戲，每一步的回饋節奏都先以 Prototype 驗證。
   steps:
     - title: 01　滑入遊戲類別
       body: 滑過選單時列表跟著展開，也看得出目前選的是哪一類。
@@ -169,11 +169,11 @@ details:
   heading: |-
     **改一次顏色**，
     整套畫面跟著換
-  subtitle: 翻新時，我們把 Icon、顏色、按鈕、卡片都做成元件。實際換色時，顏色改好，畫面就換好了；icon 也只要替換元件裡的圖。剩下的時間花在圖片和每個品牌的特色上，例如換掉分類切換和服務區塊的樣式，讓同一套版面看起來不像同一個品牌。
+  subtitle: 翻新時，icon、顏色、按鈕與卡片皆建立為元件。換色僅需修改色票，整套畫面同步更新；icon 替換元件內的圖形即可。節省的時間投入圖片與各品牌特色，例如調整分類切換與服務區塊的樣式，使同一套版面呈現不同品牌識別。
   items:
     - eyebrow: ICON
       title: 功能入口 Icon
-      caption: 整套 icon 都是我自己設計、自己調色的。灰色是未選、藍色是選中，功能入口和底部導覽用同一種立體質感。
+      caption: 整套 icon 由我設計與調色：灰色為未選狀態、藍色為選中狀態，功能入口與底部導覽採用一致的立體質感。
       size: half-tall
       media:
         kind: image
@@ -182,7 +182,7 @@ details:
         aspectRatio: 637 / 550
     - eyebrow: COLOR
       title: 顏色
-      caption: 以主色為中心，往深、淺兩側延伸。名稱裡的 100、200、300 代表深淺階層，工程師對照色票時直接用名稱就能找到對應色碼，不用猜。
+      caption: 以主色為中心，向深、淺兩側延伸；名稱中的 100、200、300 代表深淺階層，工程師依名稱即可對照色碼。
       size: half
       media:
         kind: swatches
@@ -194,7 +194,7 @@ details:
           - { name: 淺主色（背景）100, hex: '#EFF8FF' }
     - eyebrow: CATEGORY
       title: 分類側欄
-      caption: 分類 icon 走活潑路線，圖案和配色都比較跳；選中時整顆換成主色藍，就知道現在在哪個分類。
+      caption: 分類 icon 採活潑的圖案與配色；選中時整體切換為主色藍，明確標示目前所在分類。
       size: half
       media:
         kind: image
@@ -203,7 +203,7 @@ details:
         aspectRatio: 1320 / 300
     - eyebrow: CARD
       title: 遊戲圖面
-      caption: 遊戲圖（方形）用同一張圖等比例縮放，各裝置共用；遊戲廠商圖（長方形）分成 PC 與 H5／App 兩種版本。另一種廠商圖只用在 PC 版，分成選中與未選中兩種狀態。
+      caption: 遊戲圖（方形）以同一張圖等比例縮放，各裝置共用；廠商圖（長方形）分 PC 與 H5／App 兩種版本，另有一種僅用於 PC 版，含選中與未選中兩種狀態。
       size: full
       media:
         kind: split
@@ -217,7 +217,6 @@ details:
           src: ../../assets/projects/88win/detail-card-lead-mobile.png
           alt: 88Win 遊戲圖卡片規格（方形）
           aspectRatio: 310 / 179
-        note: 同一張遊戲圖等比例縮放就能用在各裝置，不用重做。
         rest:
           kind: image
           src: ../../assets/projects/88win/detail-card-rest.png
@@ -230,7 +229,7 @@ details:
           aspectRatio: 310 / 475
     - eyebrow: HEADER
       title: 導覽列
-      caption: 登入前引導登入，登入後直接顯示餘額和存、提、轉、VIP 入口。
+      caption: 登入前引導登入；登入後直接顯示餘額與存、提、轉、VIP 入口。
       size: third
       media:
         kind: image
@@ -239,7 +238,7 @@ details:
         aspectRatio: 373 / 148
     - eyebrow: BUTTON
       title: 按鈕
-      caption: 依照擺放的區域和狀態設計不同按鈕，像一般、選中、停用，每個位置都有對應的樣式。
+      caption: 依擺放區域與狀態設計對應樣式，涵蓋一般、選中與停用等狀態。
       size: third
       media:
         kind: image
@@ -248,7 +247,7 @@ details:
         aspectRatio: 811 / 376
     - eyebrow: NAVIGATION
       title: 導覽
-      caption: App／H5 的底部導覽列。常用入口固定在底部，中間的首頁用圓形按鈕突出。
+      caption: App／H5 底部導覽列：常用入口固定於底部，中央首頁以圓形按鈕突出。
       size: third
       media:
         kind: image
@@ -265,7 +264,7 @@ visualExtension:
 links:
   eyebrow: PROTOTYPE
   heading: 直接操作原型
-  subtitle: PC 和 H5／App 的 Figma 原型都可以點擊操作，看實際的頁面與互動。
+  subtitle: PC 與 H5／App 的 Figma 原型皆可點擊操作，呈現實際頁面與互動。
   cards:
     - kind: prototype
       eyebrow: PC PROTOTYPE
