@@ -2426,7 +2426,7 @@ test('1024 home premium headings keep their two-line layout', async ({
 
   await checkDesktopHeroType(page, 1024);
   await page.locator('#about-heading').scrollIntoViewIfNeeded();
-  expect(await lineCount('#about-heading')).toBeCloseTo(3, 1);
+  expect(await lineCount('#about-heading')).toBeCloseTo(2, 1);
 });
 
 test('motion steps support roving keyboard navigation', async ({ page }) => {
