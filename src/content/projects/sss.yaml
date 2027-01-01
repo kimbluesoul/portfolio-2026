@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/sss/fan-card.jpg
 card:
   stageSummary: 主視覺只有一張圖，我把元素拆開、各自動起來，讓人想往下看。
-  summary: &summary 寶舖建設「SSS 超透明提案」展覽活動頁。主視覺只有一張圖，我把元素拆開、各自動起來，再用視差滾動帶著人往下看。
+  summary: &summary 寶舖建設「SSS 超透明提案」展覽活動頁。主視覺僅一張圖，元素拆解後分別賦予動態，視差滾動引導訪客往下瀏覽。
   tags: [已上線, UI設計, 互動設計, 活動頁面, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 超透明提案 SSS｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 寶舖建設「SSS 超透明提案」展覽活動頁。主視覺只有一張圖，我把元素拆開、各自動起來，再用視差滾動帶著人往下看。
+  oneLiner: 寶舖建設「SSS 超透明提案」展覽活動頁。主視覺僅一張圖，元素拆解後分別賦予動態，視差滾動引導訪客往下瀏覽。
   meta: 超透明提案　·　活動頁面　·　UI 設計　·　互動設計　·　2024–2025
   media:
     kind: video

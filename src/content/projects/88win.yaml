@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/88win/fan-card.jpg
 card:
   stageSummary: 和另一位設計師共建元件系統，延伸出 6 套品牌模板，新品牌的製作從約一個月縮短到一週。
-  summary: &summary 和另一位設計師翻新 88Win 並建立共用元件，延伸出 6 個品牌模板；新品牌換配色、換圖片的時間從約一個月縮短到一週。
+  summary: &summary 與另一位設計師共同翻新 88Win，建立共用元件並延伸出 6 個品牌模板；新品牌換配色與圖片的製作時間，由約一個月縮短至一週。
   tags: [已上線, UI設計, 互動設計, PC / H5 / App, 2025–2026]
   media:
     kind: composite
@@ -32,7 +32,7 @@ seo:
   title: 線上娛樂城 88Win｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 把 PC、H5 與 App 的介面規則整理成同一套，再延伸成 6 個品牌模板。
+  oneLiner: PC、H5 與 App 介面規則統一整理，延伸出 6 個品牌模板。
   meta: 線上娛樂城　·　網站　·　UI 設計　·　互動設計　·　2025–2026
   media:
     kind: video

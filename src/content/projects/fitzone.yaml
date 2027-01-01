@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/fitzone/fan-card.jpg
 card:
   stageSummary: Logo 裡的心跳線，延伸成全站的圖示、按鈕與動態語言；配色沿用品牌的黑與黃。
-  summary: &summary 健身房 FITZONE 品牌網站的介面與 Motion 設計。顏色取自 Logo 和健身房現場，並把 Logo 裡的心跳線用在圖示、按鈕和動態上。
+  summary: &summary 健身房 FITZONE 品牌網站的介面與 Motion 設計。配色取自 Logo 與健身房現場，Logo 中的心跳線延伸至圖示、按鈕與動態。
   tags: [已上線, UI設計, Motion, 品牌網站, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 健身房 FITZONE｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 顏色取自 Logo 和健身房現場，再把 Logo 裡的心跳線用在圖示、按鈕和動態上。
+  oneLiner: 配色取自 Logo 與健身房現場，Logo 中的心跳線延伸至圖示、按鈕與動態。
   meta: 健身房品牌網站　·　UI 設計　·　Motion　·　2024–2025
   media:
     kind: video

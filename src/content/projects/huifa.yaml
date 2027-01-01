@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/huifa/fan-card.jpg
 card:
   stageSummary: 以品牌 Logo 動畫開場，捲動與轉場的節奏貫穿全站。
-  summary: &summary 客戶覺得一般網站太普通，希望特別一點。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線後和設計稿幾乎一樣。
+  summary: &summary 客戶希望跳脫一般企業網站的制式呈現。以品牌 Logo 動畫開場，全站捲動與轉場由我設計，上線後與設計稿幾乎一致。
   tags: [已上線, UI設計, Motion, 企業網站, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 匯發營造 HUIFA｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 客戶覺得一般網站太普通，希望特別一點。我從品牌 Logo 的開場開始，設計全站的捲動與轉場，上線後和設計稿幾乎一樣。
+  oneLiner: 客戶希望跳脫一般企業網站的制式呈現。以品牌 Logo 動畫開場，全站捲動與轉場由我設計，上線後與設計稿幾乎一致。
   meta: 匯發營造　·　企業網站　·　UI 設計　·　Motion　·　2024–2025
   media:
     kind: video
