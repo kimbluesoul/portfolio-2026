@@ -1880,8 +1880,8 @@ const figmaSectionHeights390 = {
     ['Visual Extension', 410],
     // copy update 2027-01-01, was 627
     ['Links', 601],
-    // copy update 2026-12-29, was 469
-    ['Next Project', 498],
+    // copy update 2026-12-29, was 469; copy update 2027-01-02, was 498
+    ['Next Project', 473],
   ],
   // HUIFA `485:1693`.
   '/work/huifa/': [
