@@ -29,7 +29,7 @@ Site-wide text ink tokens (refined 2026-12): `--ink-900: #1c2333` (`--color-text
 | Home Chinese display | 104 / 126.88 px (1.22), −0.01em; proportional `5.417vw`, 42 px floor | 42 / 51.24 px (1.22), −0.01em (3 lines) | Noto Sans TC 500 | spec option C; `803:1804`, `803:1888`; type refine |
 | Home introduction | 18 / 28.8 px (1.6) | 15 / 24 px (1.6) | Noto Sans TC 400 | `360:9`, `474:1073`; type refine |
 | Section cue | 14 / 18 px | 12 / 15 px | Instrument Sans 700 / 500 | `360:25`, `474:1258` |
-| About display | 70 / 85.4 px (1.22), −0.01em; capped at `14.7cqi` of the heading column | 35 / 42.7 px (1.22), −0.01em | Noto Sans TC 500 | spec option C; `803:1858`, `803:2073`; type refine |
+| About display | 70 / 85.4 px (1.22), −0.01em; capped at `12.5cqi` of the heading column (was 14.7; the second line has 8 characters since #197) | 35 / 42.7 px (1.22), −0.01em | Noto Sans TC 500 | spec option C; `803:1858`, `803:2073`; type refine |
 | About body | 20 / 36 px | 15 / 26.25 px | Noto Sans TC 400 | `451:670`, `474:1261` |
 | Project card title | 30 / 39 px | 22 / 30 px | Instrument Sans 500 + Noto Sans TC 500 | `465:1040`, `474:1130`; type refine |
 | Project card summary | 20 / 34 px (1.7) | 15 / 25.5 px (1.7) | Noto Sans TC 400, text-primary | `465:1043`, `474:1133`; type refine |
