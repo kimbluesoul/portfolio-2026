@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/hwa-fong/fan-card.jpg
 card:
   stageSummary: 胎紋清晰呈現、產品易於搜尋，越野場景與滾動動態呼應產品的耐用定位。
-  summary: &summary 華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。
+  summary: &summary 華豐輪胎品牌網站。以越野場景呈現耐用可靠的品牌定位，胎紋與五大類輪胎清晰展示，滾動逐一點亮 DURO 四個字母。
   tags: [已上線, UI設計, 互動設計, 品牌網站, 2024–2025]
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 華豐輪胎 Hwa Fong Tire｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。
+  oneLiner: 華豐輪胎品牌網站。以越野場景呈現耐用可靠的品牌定位，胎紋與五大類輪胎清晰展示，滾動逐一點亮 DURO 四個字母。
   meta: 華豐輪胎　·　品牌網站　·　UI 設計　·　互動設計　·　2024–2025
   media:
     kind: video

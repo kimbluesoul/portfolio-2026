@@ -7,7 +7,7 @@ fan:
   image: ../../assets/projects/jhanyu/fan-card.jpg
 card:
   stageSummary: 以 Logo 的斜角與品牌橘為主視覺色塊，16 個服務步驟以連接線串聯成完整的服務流程。
-  summary: &summary 展裕建設企業網站。把 Logo 的斜角和品牌橘放大成色塊，三條服務流程、共 16 個步驟用連接線串起來。
+  summary: &summary 展裕建設企業網站。以 Logo 斜角與品牌橘為主視覺色塊，三條服務流程、共 16 個步驟以連接線串聯。
   tags: [已上線, UI設計, 品牌延伸, 企業網站, '2024']
   media:
     kind: video
@@ -18,7 +18,7 @@ seo:
   title: 展裕建設 JHANYU｜周泫淇 Syuan Ci
   description: *summary
 next:
-  oneLiner: 展裕建設企業網站。把 Logo 的斜角和品牌橘放大成色塊，三條服務流程、共 16 個步驟用連接線串起來。
+  oneLiner: 展裕建設企業網站。以 Logo 斜角與品牌橘為主視覺色塊，三條服務流程、共 16 個步驟以連接線串聯。
   meta: 展裕建設　·　企業網站　·　UI 設計　·　品牌延伸　·　2024
   media:
     kind: video

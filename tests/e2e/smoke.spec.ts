@@ -896,7 +896,7 @@ test('88Win renders the M2 case template and pending-media contract', async ({
   ).toHaveAttribute('href', /node-id=14925-16976/u);
   await expect(
     page.getByText(
-      '華豐輪胎品牌網站。用越野場景帶出耐用可靠的感覺，把胎紋和五大類輪胎展示清楚，再用滾動點亮 DURO 四個字母。',
+      '華豐輪胎品牌網站。以越野場景呈現耐用可靠的品牌定位，胎紋與五大類輪胎清晰展示，滾動逐一點亮 DURO 四個字母。',
       { exact: true },
     ),
   ).toBeVisible();
@@ -1880,8 +1880,8 @@ const figmaSectionHeights390 = {
     ['Visual Extension', 410],
     // copy update 2027-01-01, was 627
     ['Links', 601],
-    // copy update 2026-12-29, was 469
-    ['Next Project', 498],
+    // copy update 2026-12-29, was 469; copy update 2027-01-02, was 498
+    ['Next Project', 473],
   ],
   // HUIFA `485:1693`.
   '/work/huifa/': [
