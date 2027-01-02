@@ -25,7 +25,6 @@
 ## Open PRs
 | PR | What | Waiting on |
 |---|---|---|
-| #198 | Dependabot: 9 non-major package updates. Do not merge while red: `pnpm check` crashes on mismatched `@emnapi` versions (checked 2027-01-02). The site does not need it | A green run |
 
 ## 下一個對話先做 (next conversation starts here)
 **2026-12-29: the PO closed R3 and is satisfied with this version** (「R3收尾，我也覺得這次滿意了，下次可能再改字而已」). The site is done; no work is open. Do not propose new work unless the PO brings it.
